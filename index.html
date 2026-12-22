@@ -30,7 +30,7 @@
 <script>
 "use strict";
 // ============================================================
-//  GLOBIA 2.0 — demo: plaza central + Bosque Brote
+//  NILO Y LOS CINCO PORTALES
 //  Juego original (personajes, arte y niveles propios).
 // ============================================================
 const W = 1280, H = 720;
@@ -71,8 +71,10 @@ const ov = (a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function wrapText(t,maxW,font){g.font=font;const words=t.split(' ');const lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w;if(g.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;}if(l)lines.push(l);return lines;}
-function text(t,x,y,size,color,align='left',font=FONT_B,weight=800){g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(t,x,y);}
-function outlined(t,x,y,size,color,stroke,align='center',lw=8){g.font=`800 ${size}px ${FONT_T}`;g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=stroke;g.strokeText(t,x,y);g.fillStyle=color;g.fillText(t,x,y);}
+const VOFF={};
+function voff(){ const f=g.font; let v=VOFF[f]; if(v===undefined){ g.textBaseline='middle'; const m=g.measureText('Hxo'); v=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2; if(!isFinite(v)) v=0; if(assetsReady) VOFF[f]=v; } return v; }
+function text(t,x,y,size,color,align='left',font=FONT_B,weight=800){g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(t,x,y+voff());}
+function outlined(t,x,y,size,color,stroke,align='center',lw=8){g.font=`800 ${size}px ${FONT_T}`;g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=stroke;const vo=voff();g.strokeText(t,x,y+vo);g.fillStyle=color;g.fillText(t,x,y+vo);}
 
 // ---------------- guardado ----------------
 const SAVE_KEY = 'globia2-demo-v1';
@@ -450,7 +452,12 @@ function spawnGemPop(x,y){ pops.push({x,y,vx:rnd(-180,180),vy:rnd(-620,-380),t:0
 // ============================================================
 //  ACTUALIZACIÓN
 // ============================================================
+let assetsReady=false, fontsReady=false;
+try{ Promise.all(['800 20px "Baloo 2"','600 20px "Baloo 2"','800 20px "Nunito"','600 20px "Nunito"'].map(f=>document.fonts.load(f))).then(()=>{ fontsReady=true; },()=>{ fontsReady=true; }); }catch(e){ fontsReady=true; }
+setTimeout(()=>{ fontsReady=true; },5000);
+function checkAssets(){ if(assetsReady) return true; const v=Object.values(IMG); if(fontsReady && v.length && v.every(im=>im.complete)) assetsReady=true; return assetsReady; }
 function update(dt){
+  if(!checkAssets()){ tTitle=0; return; }
   gt+=dt;
   if(pressed.mute){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); }
   if(pressed.music){ save.musicOff=Sfx.toggleMusic(); persist(); }
@@ -710,13 +717,13 @@ function drawShop(){
   spr(IMG.bombo,90,180,150);
   outlined(shopFrom==='title'?'Tu mochila':'La forja de Bombo',W/2,70,48,C.sun,C.ink);
   text(`Tienes ${SHOP.filter(shopOwned).length} de ${SHOP.length} cosas. Cambia tus gemas por poderes y skins: se guardan para siempre.`,W/2,118,19,C.cream,'center');
-  if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,820,140,220,62); g.fillStyle=C.sun; if(ok(IMG.hud_gem)) g.drawImage(IMG.hud_gem,846,152,24,38); else drawGemShape(858,171,14); outlined(String(save.wallet||0),880,172,28,'#FFF6DE','#3B2416','left',6);
+  if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,176,38,200,58); g.fillStyle=C.sun; if(ok(IMG.hud_gem)) g.drawImage(IMG.hud_gem,202,50,22,35); else drawGemShape(213,67,13); outlined(String(save.wallet||0),236,68,26,'#FFF6DE','#3B2416','left',6);
   g.fillStyle=C.ink; rr(1040,40,190,56,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1040,40,190,56,20); g.stroke(); text('Cerrar  ✕',1135,68,20,C.cream,'center',FONT_T);
   SHOP.forEach((it,i)=>{ const r=shopRect(i); const own=shopOwned(it), eq=it.kind==='skin'&&save.skin===it.id, sel=i===shopSel; const afford=(save.wallet||0)>=it.price;
     g.fillStyle= own? '#2E6B4F' : '#3B2A55'; rr(r.x,r.y,r.w,r.h,20); g.fill(); g.strokeStyle= sel? C.sun : (own?'#7BD88F':'#6a5a9a'); g.lineWidth= sel?6:3; rr(r.x,r.y,r.w,r.h,20); g.stroke();
-    shopIcon(it,r.x+r.w/2,r.y+62);
-    text(it.name,r.x+r.w/2,r.y+124,19,C.cream,'center',FONT_T);
-    wrapText(it.desc,240,`700 14px ${FONT_B}`).slice(0,2).forEach((l,k)=>text(l,r.x+r.w/2,r.y+150+k*18,14,'#e6dcff','center',FONT_B,700));
+    shopIcon(it,r.x+r.w/2,r.y+56);
+    text(it.name,r.x+r.w/2,r.y+112,19,C.cream,'center',FONT_T);
+    wrapText(it.desc,240,`700 14px ${FONT_B}`).slice(0,2).forEach((l,k)=>text(l,r.x+r.w/2,r.y+136+k*17,14,'#e6dcff','center',FONT_B,700));
     const lab = own ? (it.kind==='skin' ? (eq?'Equipada':'Equipar') : 'Conseguido ✓') : `${it.price} gemas`;
     g.fillStyle= own? '#7BD88F' : (afford? C.sun : '#8a7fae'); rr(r.x+60,r.y+r.h-34,r.w-120,26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
   if(shopMsg){ g.globalAlpha=clamp(shopMsg.life*2,0,1); g.fillStyle=C.cream; rr(W/2-330,650,660,46,23); g.fill(); text(shopMsg.t,W/2,673,19,shopMsg.c,'center',FONT_T); g.globalAlpha=1; }
@@ -1231,7 +1238,7 @@ function drawDialogBox(line){
 }
 
 const QSC={x:210,y:-14,w:860}; QSC.h=QSC.w*299/539; QSC.ix=QSC.x+0.19*QSC.w; QSC.iw=0.62*QSC.w; QSC.iy=QSC.y+0.21*QSC.h; QSC.ih=0.57*QSC.h;
-const QPL={x:190,w:900,h:82,y0:452,gap:88};
+const QPL={x:190,w:900,h:82,y0:444,gap:86};
 function drawPlank(x,y,w,h){ const im=IMG.ui_plank; if(!ok(im)){ g.fillStyle='#8B5A2B'; rr(x,y,w,h,14); g.fill(); return; }
   const sw=im.naturalWidth, sh=im.naturalHeight, cap=70, dc=cap*h/sh;
   g.drawImage(im,0,0,cap,sh,x,y,dc,h); g.drawImage(im,cap,0,sw-2*cap,sh,x+dc,y,w-2*dc,h); g.drawImage(im,sw-cap,0,cap,sh,x+w-dc,y,dc,h); }
@@ -1243,17 +1250,19 @@ function drawQuestion(){
   const cx=QSC.ix+QSC.iw/2;
   const ctxT = m.ctx.type==='boss' ? '¡'+(L.boss&&L.boss.name||'La Zarza')+' se defiende! Acierta y carga el Rayo de idea' : m.ctx.type==='cross' ? (L.cross.label||'El cruce: acierta y se abre el puente alto') : (m.ctx.chest.hidden?'Cofre secreto':'Cofre de idea');
   g.font=`800 16px ${FONT_T}`; const pw=Math.min(QSC.iw, g.measureText(ctxT+'  ·  '+q.cat).width+40);
-  g.fillStyle=m.ctx.type==='boss'?C.danger:'#5B3A8C'; rr(cx-pw/2,QSC.iy+2,pw,32,16); g.fill(); text(ctxT+'  ·  '+q.cat,cx,QSC.iy+18,16,C.cream,'center',FONT_T);
+  const PT=98, PB=344;   // zona útil del pergamino (entre los dos listones)
+  g.fillStyle=m.ctx.type==='boss'?C.danger:'#5B3A8C'; rr(cx-pw/2,PT,pw,30,15); g.fill(); text(ctxT+'  ·  '+q.cat,cx,PT+15,16,C.cream,'center',FONT_T);
   if(!m.answered){
-    const ql=wrapText(q.q,QSC.iw,`800 26px ${FONT_B}`); const y0=QSC.iy+56+Math.max(0,(4-ql.length))*16;
-    ql.slice(0,5).forEach((l,i)=>text(l,cx,y0+i*33,26,'#3B2414','center'));
-    text('Pulsa 1, 2 o 3, o toca una tabla',cx,QSC.iy+QSC.ih-8,16,'#7a5a3a','center');
+    const ql=wrapText(q.q,QSC.iw-20,`800 26px ${FONT_B}`).slice(0,5); const a0=PT+44, a1=PB-34, lh=33; const y0=(a0+a1)/2-(ql.length-1)*lh/2;
+    ql.forEach((l,i)=>text(l,cx,y0+i*lh,26,'#3B2414','center'));
+    text('Pulsa 1, 2 o 3, o toca una tabla',cx,PB-14,15,'#7a5a3a','center');
   } else {
-    const okA=m.answered.ok;
-    outlined(okA?'¡Correcto!':'No era esa',cx,QSC.iy+58,30,okA?'#5BD6A0':'#FF7A7F','#3B2414','center',6);
-    const ml=wrapText(q.exp,QSC.iw,`700 17px ${FONT_B}`); ml.slice(0,7).forEach((l,i)=>text(l,cx,QSC.iy+96+i*22,17,'#3B2414','center',FONT_B,700));
-    const by=QSC.iy+QSC.ih-26; g.fillStyle='#3B2414'; rr(cx-120,by,240,40,20); g.fill(); text(okA?'¡A por más!  ▸':'Seguir  ▸',cx,by+20,19,C.cream,'center',FONT_T);
-    if(okA){ drawCardIcon(cx+150,by+20); text('+1 carta',cx+172,by+20,16,'#5B3A8C','left'); } }
+    const okA=m.answered.ok; const bh=38, by=PB-bh;
+    const ml=wrapText(q.exp,QSC.iw-30,`700 17px ${FONT_B}`).slice(0,6); const a0=PT+40, a1=by-12, lh=23, th=34, bl=th+8+ml.length*lh; const y0=Math.max(a0,(a0+a1)/2-bl/2);
+    outlined(okA?'¡Correcto!':'No era esa',cx,y0+th/2,30,okA?'#5BD6A0':'#FF7A7F','#3B2414','center',6);
+    ml.forEach((l,i)=>text(l,cx,y0+th+8+lh/2+i*lh,17,'#3B2414','center',FONT_B,700));
+    g.fillStyle='#3B2414'; rr(cx-115,by,230,bh,bh/2); g.fill(); text(okA?'¡A por más!  ▸':'Seguir  ▸',cx,by+bh/2,19,C.cream,'center',FONT_T);
+    if(okA){ g.fillStyle='#FFF3D6dd'; rr(cx-QSC.iw/2+6,by+3,118,32,16); g.fill(); drawCardIcon(cx-QSC.iw/2+26,by+bh/2); text('+1 carta',cx-QSC.iw/2+46,by+bh/2,16,'#5B3A8C','left'); } }
   for(let i=0;i<3;i++){ const o=m.opts[i]; const y=QPL.y0+i*QPL.gap, x=QPL.x, w=QPL.w, h=QPL.h; const sel=!m.answered && m.sel===i;
     if(sel){ g.save(); g.shadowColor='#FFD86B'; g.shadowBlur=26; g.fillStyle='#FFD86B'; rr(x+6,y+6,w-12,h-12,16); g.fill(); g.restore(); }
     drawPlank(x,y,w,h);
@@ -1313,27 +1322,15 @@ function drawResults(){
 
 function drawTitle(){
   const t=tTitle;
-  if(ok(IMG.cover)&&ok(IMG.logo)){ const z=1.06+Math.sin(t*0.25)*0.03; g.save(); g.translate(W/2,H/2); g.scale(z,z); g.drawImage(IMG.cover,-W/2,-H/2,W,H); g.restore();
+  { const z=1.06+Math.sin(t*0.25)*0.03; g.save(); g.translate(W/2,H/2); g.scale(z,z); g.drawImage(IMG.cover,-W/2,-H/2,W,H); g.restore();
     const sh=g.createLinearGradient(0,0,0,300); sh.addColorStop(0,'#1F1B5Caa'); sh.addColorStop(1,'#1F1B5C00'); g.fillStyle=sh; g.fillRect(0,0,W,300);
     { const bob=Math.sin(t*2)*5; if(ok(IMG.logo)){ const lh=300, lw=lh*IMG.logo.naturalWidth/IMG.logo.naturalHeight, sc=1+Math.sin(t*1.6)*0.015; g.save(); g.translate(W/2,8+lh/2+bob); g.scale(sc,sc); g.drawImage(IMG.logo,-lw/2,-lh/2,lw,lh); g.restore(); }
       else { outlined('NILO',W/2,98+bob,120,C.sun,C.ink,'center',18); outlined('y los Cinco Portales',W/2,178+bob,48,'#FFF6DE',C.ink,'center',10); } }
     { const oc=orbCount(); if(oc){ g.fillStyle='#1F1B5Caa'; rr(W/2-130,596,260,34,17); g.fill(); text(save.ended?'¡Reino recuperado!':`${Math.min(5,oc)} de 5 orbes recuperados`,W/2,613,19,C.cream,'center',FONT_T); } }
     const bt=Math.floor(t*2)%2; g.fillStyle='#1F1B5Ccc'; rr(W/2-210,640,420,52,26); g.fill(); if(bt) text(isTouch?'Toca para empezar':'Pulsa ENTER para empezar',W/2,666,24,C.cream,'center',FONT_T);
-    text('Videojuegos · Streaming · Gamificación · Minecraft Education',20,H-14,14,'#ffffffcc','left'); return; } g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); { const n=Object.values(IMG).filter(im=>im.complete&&im.naturalWidth).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); } return; const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#2B2680'); sky.addColorStop(1,'#FF8A6B'); g.fillStyle=sky; g.fillRect(0,0,W,H);
-  for(let i=0;i<60;i++){ g.fillStyle='#ffffff'+(i%3?'55':'aa'); g.fillRect((i*211)%W,(i*97)%380,2,2); }
-  cam.x=t*40; cam.y=0; layerHills(0.3,520,'#3FAE7A',120,0.004,1); layerHills(0.6,580,'#2F9E6F',90,0.006,2);
-  const bounce=Math.abs(Math.sin(t*3))*-30;
-  outlined('NILO',W/2,190+Math.sin(t*2)*6,130,C.sun,C.ink,'center',18); outlined('y los Cinco Portales',W/2,270,48,'#FFF6DE',C.ink,'center',10);
-  text('2.0',W/2+300,140,48,C.coral,'center',FONT_T);
-  text('La travesía de los cinco mundos · Demo: el Bosque Brote',W/2,310,26,C.cream,'center',FONT_T);
-  // héroes
-  if(!spr(IMG[bounce<-8?'nilo_jump':'nilo_idle'],W/2-120,600+bounce,130)) { P.vx=200; P.onGround=true; drawNilo(W/2-120,520+bounce,1,1,1,0,1,t); }
-  drawVera(W/2+40,600); drawBombo(W/2+170,600); drawChispa(W/2-40,420+Math.sin(t*3)*10,1.2);
-  const blink = Math.floor(t*2)%2; if(blink) { text(isTouch?'Toca para empezar':'Pulsa ENTER para empezar',W/2,668,26,C.cream,'center',FONT_T); }
-  text('Videojuegos · Streaming · Gamificación · Minecraft Education',20,H-20,14,'#ffffff99','left');
-}
-
-function drawPause(){ g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,200,72,C.sun,C.ink);
+    text('Videojuegos · Streaming · Gamificación · Minecraft Education',20,H-14,14,'#ffffffcc','left'); return; } }
+function drawLoading(){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); const n=Object.values(IMG).filter(im=>im.complete).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); }
+function drawPause(){ g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,150,72,C.sun,C.ink);
   const ctl=['← → moverse','ESPACIO / Z saltar (mantén para saltar más)','SHIFT / K rodar · X girar: rompe cajas y enemigos','↓ agacharse (y salta: supersalto) · ↓ en el aire: culetazo','E / ENTER interactuar · Q álbum · M sonido'];
   ctl.forEach((c,i)=>text(c,W/2,268+i*30-30,20,C.cream,'center'));
   g.fillStyle=C.sun; rr(490,380+40,300,64,22); g.fill(); text('Seguir',640,412+40,26,C.ink,'center',FONT_T);
@@ -1350,6 +1347,7 @@ function frame(now){
 }
 function render(){
   g.setTransform(1,0,0,1,0,0);
+  if(!assetsReady){ drawLoading(); return; }
   if(scene==='title'){ drawTitle(); drawBagBtn(); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
