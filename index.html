@@ -18,6 +18,12 @@
   #tl{left:18px;bottom:22px}#tr{left:108px;bottom:22px}
   #tj{right:18px;bottom:22px;width:92px;height:92px}#tk{right:122px;bottom:30px}#ts{right:122px;bottom:112px}#td{left:63px;bottom:112px}#ta{right:40px;bottom:130px;width:60px;height:60px;font-size:16px}
   #tm{right:16px;top:14px;width:52px;height:52px;font-size:15px}
+  #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
+  #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
+  #rot .ph:after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#FFF6DE}
+  @keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+  #rot small{font:700 16px Nunito,system-ui,sans-serif;opacity:.8;max-width:300px}
+  #rotBtn{font:800 19px "Baloo 2",Nunito,system-ui,sans-serif;color:#2B1B4A;background:#FFD23F;border:4px solid #2B1B4A;border-radius:18px;padding:10px 22px}
 </style>
 </head>
 <body>
@@ -27,6 +33,7 @@
   <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb" id="td" data-k="down">▼</div>
   <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="ta" data-k="act">OK</div><div class="tb" id="tm" data-k="album">▤</div>
 </div>
+<div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
 "use strict";
 // ============================================================
@@ -40,7 +47,8 @@ const FONT_T = '"Baloo 2", "Nunito", system-ui, sans-serif';
 const FONT_B = '"Nunito", system-ui, sans-serif';
 
 function fit(){
-  const s = Math.min(innerWidth / W, innerHeight / H);
+  const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
+  const s = Math.min(vw / W, vh / H);
   cv.style.width = (W * s) + 'px'; cv.style.height = (H * s) + 'px';
 }
 addEventListener('resize', fit); fit();
@@ -332,7 +340,7 @@ let letterbox=0;
 
 function startLevel(id){
   const WD = WORLDS[id];
-  L = id==='bosque' ? makeForest() : (WD ? WD.make() : makeHub());
+  L = id==='tutorial' ? makeTutorial() : (id==='bosque' ? makeForest() : (WD ? WD.make() : makeHub()));
   if(WD){ L.world=id; L.name=WD.name; } pops=[]; tip=null; letterbox=0; P.cartOn=false; P.safe=null; P.air=AIRMAX;
   P.maxHearts = save.up.heart?4:3; P.reset(L.spawn.x, L.spawn.y); P.hearts=P.maxHearts;
   parts=[]; rings=[]; floaters=[];
@@ -342,6 +350,10 @@ function startLevel(id){
     banner = {title:'Mundo '+WD.n, sub:WD.name, t:3.2};
     Sfx.music(L.music||'forest');
     worldIntro(id);
+  } else if(id==='tutorial'){
+    run = {gems:0, cards:0, time:0, falls:0, secret:false, cardsGot:{}, answered:{}};
+    banner = {title:'Sendero de Prueba', sub:'Aprende a moverte', t:3};
+    Sfx.music('forest');
   } else {
     run = null;
     banner = {title:'Plaza de los Portales', sub: save.ended? '¡El color ha vuelto al reino!' : (orbCount()? `${Math.min(5,orbCount())} de 5 orbes recuperados` : 'Recupera los Orbes de idea'), t:2.6};
@@ -475,7 +487,8 @@ function update(dt){
   if(scene==='story'){ updateStory(); return; }
   if(scene==='controls'){ updateControls(); return; }
   if(socialUpdate(dt)) return;
-  if(scene==='title'){ tTitle+=dt; if(pressed.bag || hit(W-230,630,200,60)){ Sfx.unlock(); openShop('title'); return; } if(pressed.album || hit(18,634,198,56)){ Sfx.unlock(); openStory('title'); return; } if(pressed.spin || hit(222,634,198,56)){ Sfx.unlock(); openControls('title'); return; } if(pressed.fire || hit(836,634,198,56)){ Sfx.unlock(); openRank('title'); return; } if(hit(18,16,300,60)){ Sfx.unlock(); openProfile('title'); return; } if(pressed.act||pressed.jump||click){ Sfx.unlock(); if(!save.profile){ openProfile('start'); return; } if(!save.seenIntro){ scene='intro'; dialog={i:0,lines:INTRO}; } else startLevel('hub'); } return; }
+  if(entradaUpdate(dt)) return;
+  if(scene==='title'){ tTitle+=dt; if(pressed.bag || hit(W-230,630,200,60)){ Sfx.unlock(); openShop('title'); return; } if(pressed.album || hit(18,634,198,56)){ Sfx.unlock(); openStory('title'); return; } if(pressed.spin || hit(222,634,198,56)){ Sfx.unlock(); openControls('title'); return; } if(pressed.fire || hit(836,634,198,56)){ Sfx.unlock(); openRank('title'); return; } if(hit(18,16,300,60)){ Sfx.unlock(); openProfile('title'); return; } if(pressed.act||pressed.jump||click){ Sfx.unlock(); if(!save.profile){ openProfile('start'); return; } firstStart(); } return; }
   if(scene==='intro'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ save.seenIntro=true; persist(); dialog=null; startLevel('hub'); } } return; }
   if(scene==='dialog'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ const cb=dialog.done; dialog=null; scene='play'; cb&&cb(); } } return; }
   if(scene==='question'){ updateQuestion(dt); return; }
@@ -1222,6 +1235,7 @@ function drawWorld(){
   for(const gm of L.gems) drawGem(gm);
   if(L.bridgeGems && L.cross && L.cross.bridge) for(const gm of L.bridgeGems) drawGem(gm);
   for(const p of pops){ const x=p.x-cam.x,y=p.y-cam.y; if(ok(IMG.gem)) g.drawImage(IMG.gem,x-9,y-13,18,27); else { g.fillStyle=C.sun; drawGemShape(x,y,10); } }
+  if(L.id==='tutorial') drawTutorialProps();
   if(L.id==='hub'){ for(const p of L.portals) drawPortal(p);
     const a=L.album; const ax=a.x-cam.x, ay=a.y-cam.y; const cx=ax+a.w/2, fy=Math.sin(gt*2)*5;
     if(ok(IMG.hud_card)){ const gl=g.createRadialGradient(cx,ay+a.h/2+fy,6,cx,ay+a.h/2+fy,70); gl.addColorStop(0,'#FFE9A8aa'); gl.addColorStop(1,'#FFE9A800'); g.fillStyle=gl; g.beginPath(); g.arc(cx,ay+a.h/2+fy,70,0,7); g.fill();
@@ -1438,7 +1452,7 @@ function drawTitle(){
 function drawLoading(){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); const n=Object.values(IMG).filter(im=>im.complete).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); }
 let pauseSel=0;
 function bankRun(){ if(run && L && L.id!=='hub'){ save.wallet=(save.wallet||0)+run.gems; persist(); } }
-function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')},{t:'Clasificación',act:()=>openRank('pause')}]; if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); b.forEach((x,i)=>x.y=238+i*68); return b; }
+function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')},{t:'Clasificación',act:()=>openRank('pause')}]; if(L && L.id==='hub') b.push({t:'Repetir el tutorial',act:()=>startTutorial()}); if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); b.forEach((x,i)=>x.y=238+i*68); return b; }
 function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,96,64,C.sun,C.ink);
   text('¿No recuerdas los botones? Entra en "Controles": teclado, mando y móvil.',W/2,178,19,C.cream,'center');
   pauseBtns().forEach((b,i)=>{ const sel=i===pauseSel; g.fillStyle=sel?C.sun:C.cream; rr(470,b.y,340,56,20); g.fill(); if(sel){ g.strokeStyle=C.ink; g.lineWidth=4; rr(470,b.y,340,56,20); g.stroke(); } text(b.t,640,b.y+28,23,C.ink,'center',FONT_T); });
@@ -1459,6 +1473,7 @@ function render(){
   if(scene==='story'){ drawStory(); return; }
   if(scene==='controls'){ drawControls(); return; }
   if(socialRender()) return;
+  if(entradaRender()) return;
   if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(18,634,198,56); text('La historia',117,662,20,'#FFF6DE','center',FONT_T); drawPlank(222,634,198,56); text('Controles',321,662,20,'#FFF6DE','center',FONT_T); drawPlank(836,634,198,56); text('Clasificación',935,662,20,'#FFF6DE','center',FONT_T); drawProfileChip(18,16); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
@@ -1478,6 +1493,7 @@ document.fonts && document.fonts.ready.then(()=>{});
 window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){return L;}, get run(){return run;}, startLevel, answer, closeQuestion, get modal(){return modal;}, set scene(v){scene=v;}, get save(){return save;}, noteDeath, keys, pressed, get cam(){return cam;}, get dialog(){return dialog;}, step(n){ for(let i=0;i<n;i++){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; } }, render, persist, finishWorld, get gt(){return gt;}};
 </script>
 <script src="social.js"></script>
+<script src="entrada.js"></script>
 <script src="mundos.js"></script>
 </body>
 </html>

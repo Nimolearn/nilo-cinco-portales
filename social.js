@@ -39,9 +39,10 @@ function socOnFinish(res){ save.stats.plays=(save.stats.plays||0)+1; save.stats.
 
 // ---------------- red ----------------
 let rankData = [], rankState = NET_URL ? 'idle' : 'local', netTimer = null;
+function netRecord(prof){ const keep = save.profile; if(prof) save.profile = prof; const rec = socRecord(); rec.reflText = Object.assign({}, save.refl); rec.v = 2; rec.key = save.profile.key||'';
+  const copy = JSON.parse(JSON.stringify(save)); if(copy.profile) delete copy.profile.key; rec.save = copy; save.profile = keep; return rec; }
 function netPush(extra){ if(!NET_URL || !save.profile) return; clearTimeout(netTimer);
-  netTimer = setTimeout(()=>{ const rec = socRecord(); rec.reflText = Object.assign({}, save.refl); rec.v = 1;
-    try{ fetch(NET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)}).catch(()=>{}); }catch(e){} }, 600); }
+  netTimer = setTimeout(()=>{ try{ fetch(NET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(netRecord())}).catch(()=>{}); }catch(e){} }, 2500); }
 function netTop(){ if(!NET_URL){ rankState='local'; return; } rankState='loading';
   try{ fetch(NET_URL+'?top=200').then(r=>r.json()).then(d=>{ rankData = Array.isArray(d.players)?d.players:[]; rankState='ok'; }).catch(()=>{ rankState='error'; }); }catch(e){ rankState='error'; } }
 function rankRows(){ const me = save.profile ? socRecord() : null; const rows = rankData.filter(r=>!me || r.id!==me.id).slice(); if(me){ me.me=true; rows.push(me); }
@@ -65,31 +66,53 @@ function drawFlag(ci,x,y,w,h){ const c = COUNTRIES[ci]||COUNTRIES[COUNTRIES.leng
 function drawBadge(bi,x,y,r,sel){ g.fillStyle = sel ? C.sun : '#2B2680'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.strokeStyle = sel ? '#FFFFFF' : '#5B55C8'; g.lineWidth = sel?4:3; g.stroke();
   const im = IMG[BADGES[bi]||BADGES[0]]; if(ok(im)){ const k=Math.min(r*1.35/im.naturalWidth, r*1.35/im.naturalHeight); g.drawImage(im,x-im.naturalWidth*k/2,y-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k); } }
 
-// ---------------- ficha de jugador ----------------
+// ---------------- ficha de jugador y cuenta (apodo + clave) ----------------
+// La clave nunca sale del dispositivo: se guarda y se envía solo su huella (SHA-256 con el apodo).
 let pf = null;
-function openProfile(from){ const p = save.profile || {name:'',country:0,badge:0}; pf = {from, name:p.name, country:p.country, badge:p.badge, err:''}; scene='profile'; Sfx.play('select');
-  const el = socInput('name','input',14); el.placeholder='Tu apodo'; el.value = p.name; el.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); profileSave(); } e.stopPropagation(); }; }
-function profileSave(){ const name = (socEl.name.value||'').replace(/\s+/g,' ').trim().slice(0,14);
+async function socKey(name, pass){ const txt = name.toLowerCase()+'|'+pass+'|nilo-portales';
+  try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  catch(e){ let h1=0x811c9dc5, h2=0x1b873593; for(let i=0;i<txt.length;i++){ const c=txt.charCodeAt(i); h1=Math.imul(h1^c,16777619); h2=Math.imul(h2+c,2246822519)^(h2>>>13); } return 'f'+(h1>>>0).toString(16)+(h2>>>0).toString(16); } }
+function netCall(body){ if(!NET_URL) return Promise.resolve(null);
+  return fetch(NET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>null); }
+function openProfile(from){ const p = save.profile || {name:'',country:0,badge:0}; pf = {from, name:p.name, country:p.country, badge:p.badge, err:'', login:false, busy:false}; scene='profile'; Sfx.play('select');
+  const el = socInput('name','input',14); el.placeholder='Tu apodo'; el.value = p.name; const pw = socInput('pass','input',16); pw.type='password'; pw.value=''; pw.placeholder = p.key ? 'Sin cambios' : 'Tu clave';
+  el.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); pw.focus(); } e.stopPropagation(); }; pw.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); profileSave(); } e.stopPropagation(); }; }
+function profileDone(){ socHide(); Sfx.play('ok'); const from = pf.from; pf = null; if(from==='start') firstStart(); else scene = from; }
+async function profileSave(){ if(!pf || pf.busy) return; const name = (socEl.name.value||'').replace(/\s+/g,' ').trim().slice(0,14), pass = socEl.pass.value||'', old = save.profile;
   if(name.length<2){ pf.err='Escribe un apodo de 2 letras o más.'; Sfx.play('ko'); return; }
-  const id = (save.profile && save.profile.id) || ('n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
-  save.profile = {id, name, country:pf.country, badge:pf.badge}; persist(); netPush(); socHide(); Sfx.play('ok'); const from = pf.from; pf = null;
-  if(from==='start'){ if(!save.seenIntro){ scene='intro'; dialog={i:0,lines:INTRO}; } else startLevel('hub'); } else scene = from; }
+  if(pass.length<4 && (pf.login || !(old && old.key) || (old && name!==old.name))){ pf.err = (old && old.key && !pf.login) ? 'Si cambias el apodo, escribe también tu clave.' : 'Escribe una clave de 4 letras o números como mínimo.'; Sfx.play('ko'); return; }
+  pf.busy=true; pf.err=''; const key = pass ? await socKey(name, pass) : old.key; if(!pf) return;
+  if(pf.login){ const r = await netCall({op:'login', name, key}); if(!pf) return; pf.busy=false;
+    if(r && r.ok && r.save){ const fresh = {orbs:{}, cards:{}, best:{}, seenIntro:false, wallet:0, up:{}, skins:{clasico:true}, skin:'clasico'}; for(const k in save) delete save[k]; Object.assign(save, fresh, r.save); save.profile = Object.assign({}, save.profile, {id:r.id, name, key}); persist(); profileDone(); return; }
+    if(!r && old && old.key===key && old.name.toLowerCase()===name.toLowerCase()){ profileDone(); return; }
+    pf.err = r ? 'El apodo o la clave no coinciden.' : (NET_URL ? 'No hay conexión. Prueba otra vez en un momento.' : 'Esa cuenta no está en este dispositivo.'); Sfx.play('ko'); return; }
+  const id = (old && old.id) || ('n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)), prof = {id, name, country:pf.country, badge:pf.badge, key};
+  if(NET_URL && (!old || !old.key || old.name!==name || old.key!==key)){ const rec = netRecord(prof); rec.op = 'register'; if(old && old.key) rec.oldKey = old.key; const r = await netCall(rec); if(!pf) return;
+    if(r && !r.ok){ pf.busy=false; pf.err = r.err==='taken' ? 'Ese apodo ya existe. Elige otro o entra con "Ya tengo cuenta".' : 'No se ha podido guardar. Prueba otra vez.'; Sfx.play('ko'); return; } }
+  pf.busy=false; save.profile = prof; persist(); netPush(); profileDone(); }
+function profileLogout(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function profileRects(){ const cs = COUNTRIES.map((c,i)=>({i,x:120+(i%6)*176,y:258+Math.floor(i/6)*48,w:168,h:40})); const bs = BADGES.map((b,i)=>({i,x:164+i*88,y:478,r:36})); return {cs,bs}; }
-function updateProfile(){ const {cs,bs} = profileRects();
-  if(click){ for(const c of cs) if(hit(c.x,c.y,c.w,c.h)){ pf.country=c.i; Sfx.play('select'); } for(const b of bs) if(hit(b.x-b.r,b.y-b.r,b.r*2,b.r*2)){ pf.badge=b.i; Sfx.play('select'); }
-    if(hit(470,584,340,68)) profileSave(); else if(pf && pf.from!=='start' && hit(1100,30,150,50)){ socHide(); scene=pf.from; pf=null; } return; }
-  if(pressed.act) profileSave(); else if(pressed.pause && pf.from!=='start'){ socHide(); scene=pf.from; pf=null; } }
-function drawProfile(){ socBG(); outlined('Tu ficha de jugador',W/2,62,46,C.sun,C.ink);
-  text('Así te verán los demás en la clasificación. Usa un apodo, no tu nombre real.',W/2,112,19,C.cream,'center');
-  text('Apodo',120,166,22,C.sun,'left',FONT_T); socPlace(socEl.name,230,138,420,56,28);
-  if(pf.err) text(pf.err,670,166,18,'#FFB4B6','left');
-  text('País',120,234,22,C.sun,'left',FONT_T); const {cs,bs} = profileRects();
-  cs.forEach(c=>{ const sel=c.i===pf.country; g.fillStyle = sel ? C.sun : '#2B2680'; rr(c.x,c.y,c.w,c.h,12); g.fill(); if(sel){ g.strokeStyle='#fff'; g.lineWidth=3; rr(c.x,c.y,c.w,c.h,12); g.stroke(); }
-    drawFlag(c.i,c.x+10,c.y+9,34,22); text(COUNTRIES[c.i][0],c.x+54,c.y+c.h/2,16,sel?C.ink:C.cream,'left'); });
-  text('Insignia',120,424,22,C.sun,'left',FONT_T); bs.forEach(b=>drawBadge(b.i,b.x,b.y,b.r,b.i===pf.badge));
-  socBtn(470,584,340,68, pf.from==='start' ? 'Guardar y jugar ▸' : 'Guardar ▸', true);
-  if(pf.from!=='start') socBtn(1100,30,150,50,'Cerrar ✕',false,false);
-  text('No hace falta contraseña. Tu ficha se guarda en este dispositivo.',W/2,680,16,'#ffffffaa','center'); }
+function profileToggle(){ pf.login=!pf.login; pf.err=''; Sfx.play('select'); }
+function updateProfile(){ const {cs,bs} = profileRects(), start = pf.from==='start';
+  if(click){ if(!pf.login){ for(const c of cs) if(hit(c.x,c.y,c.w,c.h)){ pf.country=c.i; Sfx.play('select'); } for(const b of bs) if(hit(b.x-b.r,b.y-b.r,b.r*2,b.r*2)){ pf.badge=b.i; Sfx.play('select'); } }
+    if(hit(470,584,340,68)) profileSave(); else if(start && hit(970,30,280,50)) profileToggle(); else if(!start && hit(1100,30,150,50)){ socHide(); scene=pf.from; pf=null; }
+    else if(!start && NET_URL && save.profile && save.profile.key && hit(30,30,250,50)) profileLogout(); return; }
+  if(pressed.act) profileSave(); else if(pressed.pause && !start){ socHide(); scene=pf.from; pf=null; } }
+function drawProfile(){ socBG(); const start = pf.from==='start', has = save.profile && save.profile.key; outlined(pf.login ? 'Entra con tu cuenta' : (start ? 'Crea tu cuenta de jugador' : 'Tu ficha de jugador'),W/2,62,46,C.sun,C.ink);
+  text(pf.login ? 'Escribe el apodo y la clave que elegiste. Recuperarás tus orbes, gemas y cartas.' : 'Así te verán los demás en la clasificación. Usa un apodo, no tu nombre real.',W/2,112,19,C.cream,'center');
+  text('Apodo',120,166,22,C.sun,'left',FONT_T); socPlace(socEl.name,216,138,360,56,28); text('Clave',620,166,22,C.sun,'left',FONT_T); socPlace(socEl.pass,706,138,330,56,28);
+  if(pf.err) text(pf.err,216,212,17,'#FFB4B6','left'); else if(pf.busy) text('Comprobando...',216,212,17,C.cream,'left');
+  if(pf.login){ g.fillStyle='#2B2680'; rr(240,270,800,250,24); g.fill(); if(ok(IMG.chispa)) spr(IMG.chispa,330,470+Math.sin(gt*3)*5,120);
+    wrapText('Tu partida viaja contigo: entra desde cualquier ordenador, tableta o móvil y sigue donde lo dejaste.',560,`800 22px ${FONT_B}`).forEach((l,i)=>text(l,430,340+i*32,22,C.cream,'left',FONT_B,800));
+    text('¿Has olvidado la clave? Pídele a tu profe que la reinicie.',430,470,17,'#ffffffaa','left'); }
+  else { text('País',120,234,22,C.sun,'left',FONT_T); const {cs,bs} = profileRects();
+    cs.forEach(c=>{ const sel=c.i===pf.country; g.fillStyle = sel ? C.sun : '#2B2680'; rr(c.x,c.y,c.w,c.h,12); g.fill(); if(sel){ g.strokeStyle='#fff'; g.lineWidth=3; rr(c.x,c.y,c.w,c.h,12); g.stroke(); }
+      drawFlag(c.i,c.x+10,c.y+9,34,22); text(COUNTRIES[c.i][0],c.x+54,c.y+c.h/2,16,sel?C.ink:C.cream,'left'); });
+    text('Insignia',120,424,22,C.sun,'left',FONT_T); bs.forEach(b=>drawBadge(b.i,b.x,b.y,b.r,b.i===pf.badge)); }
+  socBtn(470,584,340,68, pf.login ? 'Entrar ▸' : (start ? 'Crear y jugar ▸' : 'Guardar ▸'), true);
+  if(start) socBtn(970,30,280,50, pf.login ? 'Crear cuenta nueva' : 'Ya tengo cuenta', false, false); else socBtn(1100,30,150,50,'Cerrar ✕',false,false);
+  if(!start && NET_URL && has) socBtn(30,30,250,50,'Cambiar de jugador',false,false);
+  text(pf.login ? 'Solo se guardan tu apodo y tu progreso. Nunca tu nombre real.' : (NET_URL ? 'Apunta tu clave: con ella sigues tu partida en cualquier dispositivo.' : 'Con tu clave nadie más puede usar tu apodo. La partida se guarda en este dispositivo.'),W/2,680,16,'#ffffffaa','center'); }
 function drawProfileChip(x,y){ const p = save.profile; g.fillStyle='#1F1B5Ccc'; rr(x,y,300,60,30); g.fill(); g.strokeStyle='#ffffff55'; g.lineWidth=2; rr(x,y,300,60,30); g.stroke();
   if(!p){ text('Crea tu ficha de jugador',x+150,y+30,18,C.cream,'center',FONT_T); return; }
   const r = socRecord(); drawBadge(p.badge,x+32,y+30,24,false); text(p.name,x+66,y+21,20,C.cream,'left',FONT_T); drawFlag(p.country,x+66,y+38,22,14); text(`Nivel ${r.level} · ${r.points} puntos`,x+96,y+45,14,C.sun,'left'); }
@@ -224,4 +247,5 @@ function socialUpdate(dt){ if(scene==='profile'){ updateProfile(); return true; 
   if(socEl.name && socEl.name.style.display!=='none') socHide(); return false; }
 function socialRender(){ if(scene==='profile'){ drawProfile(); return true; } if(scene==='review'){ drawReview(); return true; } if(scene==='reflect'){ drawReflect(); return true; } if(scene==='rank'){ drawRank(); return true; } return false; }
 addEventListener('resize',()=>{ if(scene!=='profile' && scene!=='reflect') socHide(); });
-window.__social = {setRank(d){ rankData=d; rankState='ok'; }, openProfile, openReview, openReflect, openRank, socRecord, get rv(){return rv;}, get rk(){return rk;}, reviewPick, get el(){return socEl;}};
+{ const p0 = persist; persist = function(){ p0(); netPush(); }; }
+window.__social = {socKey, setRank(d){ rankData=d; rankState='ok'; }, openProfile, openReview, openReflect, openRank, socRecord, get rv(){return rv;}, get rk(){return rk;}, reviewPick, get el(){return socEl;}};
