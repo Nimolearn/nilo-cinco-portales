@@ -15,9 +15,9 @@ document.getElementById('rotBtn').addEventListener('click', ()=>{ const d = docu
     Promise.resolve(p).then(()=>screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(()=>{}).then(()=>setTimeout(()=>{ fit(); rotCheck(); },300)); }catch(e){} });
 
 // ---------------- "Nimolearn presenta" ----------------
-let splashT = 0, splashGo = false, splashJ = null;
+let splashT = 0, splashGo = false, splashJ = null; let splashKey=false; addEventListener('keydown',()=>{ splashKey=true; }); addEventListener('pointerdown',()=>{ splashKey=true; });
 // La sintonía de Nimolearn necesita un gesto del jugador (los navegadores no dejan sonar nada antes): primero "Pulsa para empezar".
-function updateSplash(dt){ if(!assetsReady) return; if(!splashGo){ splashT += dt; if(click||pressed.act||pressed.jump||pressed.pause||pressed.up||pressed.down||pressed.left||pressed.right){ splashGo=true; splashT=0; try{ Sfx.unlock&&Sfx.unlock(); splashJ=new Audio('assets/nimolearn_jingle.mp3'); splashJ.volume=0.9; splashJ.muted=Sfx.muted; splashJ.play().catch(()=>{}); }catch(e){} } return; }
+function updateSplash(dt){ if(!assetsReady) return; if(!splashGo){ splashT += dt; if(splashT<0.3) splashKey=false; if(splashKey||click||pressed.act||pressed.jump){ splashGo=true; splashT=0; try{ Sfx.unlock&&Sfx.unlock(); splashJ=new Audio('assets/nimolearn_jingle.mp3'); splashJ.volume=0.9; splashJ.muted=Sfx.muted; splashJ.play().catch(()=>{}); }catch(e){} } return; }
   splashT += dt; if(splashT>3.8 || (splashT>0.5 && (click||pressed.act||pressed.jump||pressed.pause))){ scene='title'; tTitle=0; } }
 function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(!splashGo){ const im=IMG.nimolearn; g.globalAlpha=0.22; if(ok(im)){ const h=400, w=h*im.naturalWidth/im.naturalHeight; g.drawImage(im,W/2-w/2,296-h/2,w,h); } g.globalAlpha=0.7+0.3*Math.sin(splashT*4); outlined(isTouch?'Toca para empezar':'Pulsa cualquier tecla para empezar',W/2,600,30,C.cream,'#120f33','center',6); g.globalAlpha=1; return; }
   const t=splashT, a=clamp(t/0.6,0,1)*clamp((3.8-t)/0.5,0,1), k=0.92+0.08*(1-Math.pow(1-clamp(t/1.2,0,1),3));
