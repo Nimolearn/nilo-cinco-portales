@@ -2,7 +2,7 @@
 // Comparte el ámbito global con index.html y mundos.js.
 
 // Dirección del guardado común (Apps Script de la hoja de Google). Vacía = solo en este dispositivo.
-const NET_URL = '';
+const NET_URL = 'https://script.google.com/macros/s/AKfycbwAf2q2Co0CuaqWHS-VDolMuWKASS82-jxiTInop-pShUhUXhczpFFuNDQgwlvDhUvfjA/exec';
 
 const COUNTRIES = [
   ['España','h',['#AA151B','#F1BF00','#F1BF00','#AA151B']], ['México','v',['#006847','#FFFFFF','#CE1126']], ['Argentina','h',['#74ACDF','#FFFFFF','#74ACDF']],
