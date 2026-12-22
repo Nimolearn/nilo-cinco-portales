@@ -807,8 +807,8 @@ function updateCamera(dt){
   let tx = P.x + P.w/2 - W/2 + cam.look;
   if(L.chase && L.chase.active) tx = Math.max(tx, L.chase.x - 80);
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead){ tx = lerp(tx, L.boss.arenaL - 10 + (L.boss.arenaR-L.boss.arenaL-W)/2 + 10, 0.85); }
-  if(P.x<4){ P.x=4; if(P.vx<0) P.vx=0; }
-  cam.x = lerp(cam.x, clamp(tx,0,L.w-W), dt*6);
+  const camL=L.camL||0; if(P.x<camL+4){ P.x=camL+4; if(P.vx<0) P.vx=0; }
+  cam.x = lerp(cam.x, clamp(tx,camL,L.w-W), dt*6);
   let ty = clamp(P.y - H*0.55, L.camTop===undefined?-620:L.camTop, 0); if(L.boss && L.boss.camY!==undefined && L.boss.state!=='sleep' && !L.boss.dead) ty=L.boss.camY;
   cam.y = lerp(cam.y, ty, dt*4);
   if(L.id==='hub'){ cam.x=0; cam.y=0; }
