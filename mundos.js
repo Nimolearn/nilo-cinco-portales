@@ -71,7 +71,7 @@ function loadImgs(list, ext='png'){ list.forEach(n=>{ const im=new Image(); im.s
 const TILE={ lago:{dirt:['#4a717d','#1f2f34'],platTop:0.08}, volcan:{dirt:['#4a2b27','#1f1210'],platTop:0.088}, cumbre:{dirt:['#7d94a5','#343e45'],platTop:0.086}, gruta:{dirt:['#3e3355','#1a1523'],platTop:0.082}, castillo:{dirt:['#666765','#2b2b2a'],platTop:0.063} };
 function tileInfo(){ const t=L&&TILE[L.world]; return (t&&ok(IMG[L.world+'_ground']))?t:{}; }
 loadImgs(['ctrl_pad','ctrl_phone','ctrl_keys']);
-loadImgs(['nilo_dj','nilo_dive','nilo_win','nilo_win2','nilo_dance']);
+loadImgs(['nilo_dj','nilo_dive','nilo_win','nilo_win2','nilo_dance','nilo_fire','nilo_glide','nilo_glide2']);
 loadImgs(['vera_hi','vera_talk','vera_happy','bombo_hi','bombo_talk','bombo_happy','vera_scared','vera_sad','bombo_scared','bombo_sad','hub_castle','hub_step']);
 loadImgs(['lago_plat','volcan_ground','volcan_block','volcan_plat','cumbre_ground','cumbre_block','cumbre_plat','gruta_ground','gruta_block','gruta_plat','castillo_ground','castillo_block','castillo_plat']);
 function worldArt(k){ if(!L||!L.world) return null; const im=IMG[L.world+'_'+k]; return ok(im)?im:null; }
@@ -149,7 +149,7 @@ ENEMY_AI.slide=(e,dt,dx,dy,adx)=>{ e.vy=(e.vy||0)+PHYS.grav*dt; e.warn=false;
   if(e.mode==='slide'){ const ahead={x:e.vx>0?e.x+e.w+2:e.x-4,y:e.y+e.h+4,w:2,h:6}; let floor=false; for(const sd of L.solids) if(ov(ahead,sd)) floor=true; if(!floor && e.onGround){ e.mode='tired'; e.mt=1.3; e.vx=0; } } };
 // murciélago: cuelga del techo y se lanza cuando pasas por debajo
 ENEMY_AI.hang=(e,dt,dx,dy,adx)=>{ e.warn=false;
-  if(e.mode==='calm'){ e.vx=0; if(adx<230 && dy>20 && dy<420 && e.cd<=0){ e.mode='warn'; e.mt=0.4; } }
+  if(e.mode==='calm'){ e.vx=0; if(adx<230 && dy>20 && dy<(EDEF[e.skin].range||420) && e.cd<=0){ e.mode='warn'; e.mt=0.4; } }
   else if(e.mode==='warn'){ e.warn=true; if(e.mt<=0){ e.mode='dive'; e.mt=1.0; const tx=P.x+P.w/2, ty=P.y+P.h/2; const d=Math.hypot(tx-(e.x+e.w/2),ty-(e.y+e.h/2))||1; e.dvx=(tx-(e.x+e.w/2))/d*520; e.dvy=(ty-(e.y+e.h/2))/d*520; Sfx.play('slam'); } }
   else if(e.mode==='dive'){ e.x+=e.dvx*dt; e.y+=e.dvy*dt; e.vx=e.dvx; if(e.mt<=0) e.mode='back'; }
   else if(e.mode==='back'){ e.x=lerp(e.x,e.x0,dt*2.2); e.y=lerp(e.y,e.y0,dt*2.2); e.vx=e.x0-e.x; if(Math.hypot(e.x0-e.x,e.y0-e.y)<10){ e.mode='calm'; e.cd=1.6; e.x=e.x0; e.y=e.y0; } } };
@@ -261,7 +261,7 @@ const BGFALL = {lago:['#0b4f7a','#0e86a8','#073a5c'],volcan:['#3a1420','#a8431f'
 function drawWorldBG(){
   const im=worldArt('bg'); const col=BGFALL[L.world];
   if(im){ g.fillStyle=col[2]; g.fillRect(0,0,W,H); const par=L.bgPar||0.12, off=cam.x*par, oy=Math.round(-cam.y*(L.bgParY||0.06))-(L.bgOy||10); const start=Math.floor(off/W);
-    for(let i=start;i<=start+1;i++){ const x=Math.round(i*W-off); if(L.bgFilt) g.filter=L.bgFilt; if(i%2===0) g.drawImage(im,x,oy,W,H+(L.bgExtra||40)); else { g.save(); g.translate(x+W,oy); g.scale(-1,1); g.drawImage(im,0,0,W,H+(L.bgExtra||40)); g.restore(); } g.filter='none'; } }
+    for(let i=start;i<=start+1;i++){ const x=Math.round(i*W-off); if(L.bgFilt) g.filter=L.bgFilt; if(i%2===0) g.drawImage(im,x-1,oy,W+2,H+(L.bgExtra||40)); else { g.save(); g.translate(x+W+1,oy); g.scale(-1,1); g.drawImage(im,0,0,W+2,H+(L.bgExtra||40)); g.restore(); } g.filter='none'; } }
   else { const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,col[0]); sky.addColorStop(0.6,col[1]); sky.addColorStop(1,col[2]); g.fillStyle=sky; g.fillRect(0,0,W,H);
     layerHills(0.15,420,col[2]+'aa',140,0.004,1); layerHills(0.3,500,col[2],110,0.006,2); }
   if(L.drawBG2) L.drawBG2();
@@ -738,19 +738,21 @@ addQuestions('cumbre',[
  {id:'c8',ej:"Tu profe os da cuatro dibujitos en la pizarra y, al ponerlos, entráis todos en su mundo.",tema:4,cat:'Minecraft Education',card:'Modo multijugador',q:'¿Qué hace falta para que una clase juegue junta en el mismo mundo?',ok:'Que un jugador aloje el mundo y comparta el código de acceso',ko:['Que todos usen el mismo ordenador','Comprar un servidor para cada alumno'],exp:'Quien aloja genera un código de cuatro imágenes. El resto lo introduce y entra, siempre que sean del mismo centro.'},
 ]);
 loadImgs(['cumbre_bg'],'jpg');
-loadImgs(['pingu','pingu_atk','pingu_ko','bolin','bolin_atk','bolin_ko','sbat','sbat_atk','sbat_ko','b_cumbre','b_cumbre_atk','b_cumbre_hurt','b_cumbre_dizzy','b_cumbre_happy','b_cumbre_ball']);
+loadImgs(['pingu','pingu_atk','pingu_ko','bolin','bolin_atk','bolin_ko','sbat','sbat_atk','sbat_ko','b_cumbre','b_cumbre_atk','b_cumbre_hurt','b_cumbre_dizzy','b_cumbre_happy','b_cumbre_ball','cumbre_alud']);
 Sfx.addFile('cumbre','assets/music_cumbre.mp3');
 SPEAKERS.cumbre=['Ventisco','#DDF3FF'];
 EDEF.pingu={ai:'slide',w:44,h:48,dh:66,col:'#3d4a6b',angry:e=>e.mode==='warn'||e.mode==='slide',pose:e=>e.mode==='slide'?{rot:(e.vx>0?1:-1)*1.2,oy:-8}:{},foot:4};
 EDEF.bolin={ai:'bud',w:46,h:40,vx:-60,dh:58,col:'#e9f6ff',col2:'#9fd0ff',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,foot:4};
-EDEF.sbat={ai:'hang',w:42,h:36,dh:58,col:'#8fb8e6',angry:e=>e.mode==='warn'||e.mode==='dive',foot:12};
+EDEF.sbat={ai:'hang',w:46,h:44,dh:86,col:'#8fb8e6',angry:e=>e.mode!=='calm',foot:8,range:600,pose:e=>e.mode==='back'?{sc:0.9}:{}};   // halcón de hielo: vigila posado y se lanza en picado
 
-function drawAvalanche(ch){ const base=L.ground-cam.y;
-  if(ch.active){ const x=ch.x-cam.x; g.fillStyle='#F4FBFF'; g.beginPath(); g.moveTo(x-900,base+60); g.lineTo(x-900,base-420); for(let i=0;i<=10;i++){ const k=i/10; g.lineTo(x-520+k*640, base-420+k*k*380+Math.sin(gt*9+i*1.7)*22); } g.lineTo(x+150,base+60); g.fill();
-    g.fillStyle='#CFE8FA'; for(let i=0;i<9;i++){ const a=gt*5+i*0.9, r=46+((i*13)%30); g.beginPath(); g.arc(x+60-i*62+Math.cos(a)*14, base-40-((i*47)%260)+Math.sin(a)*14, r,0,7); g.fill(); }
-    g.fillStyle='#fff'; for(let i=0;i<7;i++){ const a=gt*7+i*1.3; g.beginPath(); g.arc(x+110-i*40+Math.cos(a)*10,base-30-((i*61)%150),28,0,7); g.fill(); }
-    if(Math.random()<0.7) parts.push({x:ch.x+rnd(40,160),y:L.ground-rnd(0,160),vx:rnd(80,260),vy:rnd(-220,-40),life:0.5,max:0.5,color:'#fff',size:rnd(3,8),grav:500}); }
-  if(ch.fall){ const x=ch.end+60-cam.x; g.fillStyle='#F4FBFF'; g.beginPath(); g.ellipse(x-260,base+10,300,70,0,Math.PI,0); g.fill(); } }
+function drawAvalanche(ch){ const base=L.ground-cam.y, im=IMG.cumbre_alud;
+  if(ch.active){ const x=ch.x-cam.x;
+    if(ok(im)){ const hh=560+Math.sin(gt*7)*10, ww=hh*im.naturalWidth/im.naturalHeight, bx=x+190+Math.sin(gt*11)*5, by=base+44; const lx=bx-ww;
+      if(lx>-20){ const sg=g.createLinearGradient(0,by-hh*0.8,0,by); sg.addColorStop(0,'#F3FAFD'); sg.addColorStop(1,'#CFE3EE'); g.fillStyle=sg; g.fillRect(-20,by-hh*0.79,lx+26,hh*0.79+30); }
+      g.drawImage(im,lx,by-hh,ww,hh); }
+    else { g.fillStyle='#F4FBFF'; g.beginPath(); g.moveTo(x-900,base+60); g.lineTo(x-900,base-420); for(let i=0;i<=10;i++){ const k=i/10; g.lineTo(x-520+k*640, base-420+k*k*380+Math.sin(gt*9+i*1.7)*22); } g.lineTo(x+150,base+60); g.fill(); }
+    if(Math.random()<0.7) parts.push({x:ch.x+rnd(40,190),y:L.ground-rnd(0,160),vx:rnd(80,260),vy:rnd(-220,-40),life:0.5,max:0.5,color:'#fff',size:rnd(3,8),grav:500}); }
+  if(ch.fall){ const x=ch.end+60-cam.x; if(ok(im)){ const hh=230, ww=hh*im.naturalWidth/im.naturalHeight; g.save(); g.beginPath(); g.rect(x-ww-40,base-hh,ww+80,hh+2); g.clip(); g.drawImage(im,x-ww+30,base-hh*0.62,ww,hh); g.restore(); } else { g.fillStyle='#F4FBFF'; g.beginPath(); g.ellipse(x-260,base+10,300,70,0,Math.PI,0); g.fill(); } } }
 
 function makeCumbre(){
   const lv=baseLevel('cumbre',9200), b=LB(lv), G=600;
@@ -767,7 +769,7 @@ function makeCumbre(){
   b.sign(1940,'Cuando sople el viento, agáchate con ↓ o espera');
   b.plat(2080,540,150); b.plat(2310,500,150); b.plat(2540,540,150);
   b.zone('wind',1980,60,820,560,{fx:-300,per:5,dur:2.1,ph:1}); b.gemRow(2100,480,3,44); b.gemRow(2330,440,3,44); b.gemRow(2560,480,3,44);
-  b.enemy('sbat',2350,120); b.block(2250,60,260,50);
+  b.enemy('sbat',2350,106); b.block(2250,150,260,50);
   b.check(2880); b.enemy('pingu',3120,G-48); b.block(3300,480,180,120); b.gemRow(3320,420,3,50); b.enemy('bolin',3560,G-40); b.crate(3700,G-46,2); b.crate(3700,G-92,1);
   b.block(3760,120,180,60); b.haz('drop',3800,180,40,76); b.haz('drop',3880,180,40,76); b.chest(3930,G,'c2');
   // las corrientes de aire
