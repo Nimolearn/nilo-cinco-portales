@@ -38,6 +38,7 @@ function loadImgs(list, ext='png'){ list.forEach(n=>{ const im=new Image(); im.s
 // suelos, bloques y plataformas propios de cada mundo (tools/tiles.py los genera y da estos valores)
 const TILE={ lago:{dirt:['#4a717d','#1f2f34'],platTop:0.08}, volcan:{dirt:['#4a2b27','#1f1210'],platTop:0.088}, cumbre:{dirt:['#7d94a5','#343e45'],platTop:0.086}, gruta:{dirt:['#3e3355','#1a1523'],platTop:0.082}, castillo:{dirt:['#666765','#2b2b2a'],platTop:0.063} };
 function tileInfo(){ const t=L&&TILE[L.world]; return (t&&ok(IMG[L.world+'_ground']))?t:{}; }
+loadImgs(['ctrl_pad','ctrl_phone','ctrl_keys']);
 loadImgs(['vera_hi','vera_talk','vera_happy','bombo_hi','bombo_talk','bombo_happy']);
 loadImgs(['lago_plat','volcan_ground','volcan_block','volcan_plat','cumbre_ground','cumbre_block','cumbre_plat','gruta_ground','gruta_block','gruta_plat','castillo_ground','castillo_block','castillo_plat']);
 function worldArt(k){ if(!L||!L.world) return null; const im=IMG[L.world+'_'+k]; return ok(im)?im:null; }

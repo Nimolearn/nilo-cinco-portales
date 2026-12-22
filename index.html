@@ -116,6 +116,13 @@ const KEYMAP = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Arr
   Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
 addEventListener('keydown',e=>{const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; Sfx.unlock();});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code]; if(!k) return; keys[k]=false;});
+// mando (Gamepad API, disposición estándar)
+const PADMAP={0:'jump',1:'roll',2:'spin',3:'act',4:'album',5:'fire',6:'bag',7:'roll',8:'album',9:'pause',12:'up',13:'down',14:'left',15:'right'};
+const padPrev={}; let padSeen=false;
+function pollPad(){ let gp=null; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p && p.connected){ gp=p; break; } }catch(e){} if(!gp) return;
+  const now={}; for(const i in PADMAP){ const b=gp.buttons[i]; if(b && (b.pressed||b.value>0.5)) now[PADMAP[i]]=true; }
+  const ax=gp.axes[0]||0, ay=gp.axes[1]||0; if(ax<-0.4) now.left=true; if(ax>0.4) now.right=true; if(ay<-0.6) now.up=true; if(ay>0.6) now.down=true;
+  for(const k of ['jump','roll','spin','act','album','fire','bag','pause','up','down','left','right']){ if(now[k] && !padPrev[k]){ if(!keys[k]) pressed[k]=true; keys[k]=true; padSeen=true; Sfx.unlock(); } else if(!now[k] && padPrev[k]) keys[k]=false; padPrev[k]=!!now[k]; } }
 // táctil
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints>0;
 if(isTouch) document.getElementById('touch').style.display='block';
@@ -466,14 +473,15 @@ function update(dt){
   if(banner){ banner.t-=dt; if(banner.t<=0) banner=null; }
   if(tip&&tip.t>0) tip.t-=dt;
   if(scene==='story'){ updateStory(); return; }
-  if(scene==='title'){ tTitle+=dt; if(pressed.bag || hit(W-230,630,200,60)){ Sfx.unlock(); openShop('title'); return; } if(pressed.album || hit(30,634,214,56)){ Sfx.unlock(); openStory('title'); return; } if(pressed.act||pressed.jump||click){ Sfx.unlock(); if(!save.seenIntro){ scene='intro'; dialog={i:0,lines:INTRO}; } else startLevel('hub'); } return; }
+  if(scene==='controls'){ updateControls(); return; }
+  if(scene==='title'){ tTitle+=dt; if(pressed.bag || hit(W-230,630,200,60)){ Sfx.unlock(); openShop('title'); return; } if(pressed.album || hit(18,634,198,56)){ Sfx.unlock(); openStory('title'); return; } if(pressed.spin || hit(222,634,198,56)){ Sfx.unlock(); openControls('title'); return; } if(pressed.act||pressed.jump||click){ Sfx.unlock(); if(!save.seenIntro){ scene='intro'; dialog={i:0,lines:INTRO}; } else startLevel('hub'); } return; }
   if(scene==='intro'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ save.seenIntro=true; persist(); dialog=null; startLevel('hub'); } } return; }
   if(scene==='dialog'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ const cb=dialog.done; dialog=null; scene='play'; cb&&cb(); } } return; }
   if(scene==='question'){ updateQuestion(dt); return; }
   if(scene==='shop'){ updateShop(); return; }
   if(scene==='play' && pressed.bag){ openShop('play'); return; }
   if(scene==='album'){ updateAlbum(); return; }
-  if(scene==='pause'){ const bs=pauseBtns(); if(pressed.up) pauseSel=(pauseSel+bs.length-1)%bs.length; if(pressed.down) pauseSel=(pauseSel+1)%bs.length; let go=null; if(pressed.pause) go=bs[0]; if(pressed.act) go=bs[pauseSel%bs.length]; if(click) for(const b of bs) if(hit(470,b.y,340,56)) go=b; if(go){ Sfx.play('select'); pauseSel=0; go.act(); } return; }
+  if(scene==='pause'){ const bs=pauseBtns(); if(pressed.up) pauseSel=(pauseSel+bs.length-1)%bs.length; if(pressed.down) pauseSel=(pauseSel+1)%bs.length; let go=null; if(pressed.pause) go=bs[0]; if(pressed.act||pressed.jump) go=bs[pauseSel%bs.length]; if(click) for(const b of bs) if(hit(470,b.y,340,56)) go=b; if(go){ Sfx.play('select'); pauseSel=0; go.act(); } return; }
   if(scene==='results'){ if(pressed.act||pressed.jump||(click&&hit(490,580,300,90))){ startLevel('hub'); } return; }
   if(scene==='ending'){ updateEnding(dt); return; }
   if(scene!=='play') return;
@@ -1319,6 +1327,49 @@ function updateAlbum(){
   if(click) for(let i=0;i<n;i++){ const t=albumTile(i); if(hit(t.x,t.y,t.w,t.h)) albumSel=i; }
   if(albumSel!==s0) Sfx.play('select');
 }
+// ---------------- manual de controles ----------------
+let ctrlFrom='play', ctrlTab=0;
+const CTRL_TABS=['Teclado','Mando','Móvil'];
+const CTRL_ROWS=[
+ ['Moverse',            ['←','→','~o','A','D'],            ['~Cruceta o palanca izquierda'],      ['◀','▶']],
+ ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['⤒']],
+ ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','⤒']],
+ ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['⤒','~en el aire']],
+ ['Rodar',              ['SHIFT','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
+ ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['🌀']],
+ ['Agacharse',          ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
+ ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
+ ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['⤒','⤒','~y','▼']],
+ ['Hablar y entrar',    ['E','~o','ENTER'],                ['@t'],                                ['OK']],
+ ['Bola de fuego (forja)',['F','~o','C'],                  ['R1'],                                ['🔥']],
+ ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
+ ['Pausa y menú',       ['ESC'],                           ['OPTIONS'],                           ['☰']],
+];
+const PAD_BTN=[['t',0.76,0.226],['s',0.69,0.33],['o',0.828,0.33],['x',0.76,0.434]];
+function openControls(from){ ctrlFrom=from; ctrlTab = padSeen?1:(isTouch?2:0); scene='controls'; Sfx.play('select'); }
+function updateControls(){ if(pressed.left){ ctrlTab=(ctrlTab+2)%3; Sfx.play('select'); } if(pressed.right){ ctrlTab=(ctrlTab+1)%3; Sfx.play('select'); }
+  if(click){ for(let i=0;i<3;i++) if(hit(60+i*176,96,164,50)){ ctrlTab=i; Sfx.play('select'); return; } if(hit(1100,10,160,50)){ scene=ctrlFrom; Sfx.play('select'); } return; }
+  if(pressed.pause||pressed.act||pressed.jump||pressed.album){ scene=ctrlFrom; Sfx.play('select'); } }
+function padSym(x,y,k){ const col={x:'#3F7BE0',o:'#E5484D',s:'#C652B5',t:'#1E9E6A'}[k]; g.fillStyle='#b9a98a'; g.beginPath(); g.arc(x,y+1.5,14,0,7); g.fill(); g.fillStyle='#FFF6DE'; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=col; g.lineWidth=3.2; g.lineJoin='round'; g.beginPath();
+  if(k==='x'){ g.moveTo(x-5,y-5); g.lineTo(x+5,y+5); g.moveTo(x+5,y-5); g.lineTo(x-5,y+5); } else if(k==='o'){ g.arc(x,y,6,0,7); } else if(k==='s'){ g.rect(x-5.5,y-5.5,11,11); } else { g.moveTo(x,y-7); g.lineTo(x+6.5,y+5); g.lineTo(x-6.5,y+5); g.closePath(); } g.stroke(); }
+function ctrlTokens(tk,x,y){ for(const t of tk){ if(t[0]==='~'){ const tt=t.slice(1); g.font=`700 15px ${FONT_B}`; const w=g.measureText(tt).width; text(tt,x,y,15,'#d9d3f5','left',FONT_B,700); x+=w+8; }
+    else if(t[0]==='@'){ padSym(x+13,y,t[1]); x+=34; }
+    else { g.font=`800 15px ${FONT_B}`; const w=Math.max(30,g.measureText(t).width+18); g.fillStyle='#b9a98a'; rr(x,y-13,w,29,7); g.fill(); g.fillStyle='#FFF6DE'; rr(x,y-14,w,26,7); g.fill(); text(t,x+w/2,y-1,15,'#3B2414','center'); x+=w+8; } } }
+function drawControls(){
+  g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(ok(IMG.cover)){ g.globalAlpha=0.2; g.drawImage(IMG.cover,0,0,W,H); g.globalAlpha=1; }
+  outlined('Cómo se juega',W/2,40,40,C.sun,C.ink,'center',7);
+  g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
+  CTRL_TABS.forEach((t,i)=>{ const x=60+i*176, sel=i===ctrlTab; g.fillStyle=sel?C.sun:'#3B2A55'; rr(x,96,164,50,18); g.fill(); if(!sel){ g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(x,96,164,50,18); g.stroke(); } text(t,x+82,121,21,sel?C.ink:C.cream,'center',FONT_T); });
+  // dibujo del aparato
+  const im=IMG[['ctrl_keys','ctrl_pad','ctrl_phone'][ctrlTab]]; g.fillStyle='#1F1B5Ccc'; rr(60,166,500,474,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(60,166,500,474,24); g.stroke();
+  if(ok(im)){ const mw=440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); if(ctrlTab===1){ for(const [k,fx,fy] of PAD_BTN) padSym(ix+fx*w,iy+fy*h,k); } }
+  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, SHIFT y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta aparecen los botones en pantalla. Juega con el aparato en horizontal.'][ctrlTab];
+  wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
+  // tabla de acciones
+  const px=590, py=96, pw=630, rh=40; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
+  CTRL_ROWS.forEach((r,i)=>{ const y=py+12+i*rh+rh/2; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(px+10,y-rh/2+2,pw-20,rh-4,10); g.fill(); } text(r[0],px+26,y,17,C.cream,'left',FONT_T); ctrlTokens(r[1+ctrlTab],px+268,y); });
+  text('← → o toca una pestaña para cambiar · ENTER para cerrar',W/2,H-22,15,'#ffffffaa','center');
+}
 let storyFrom='play';
 function openStory(from){ storyFrom=from; scene='story'; Sfx.play('select'); }
 function updateStory(){ if(pressed.album||pressed.pause||pressed.act||pressed.jump||click){ scene=storyFrom; Sfx.play('select'); } }
@@ -1385,10 +1436,9 @@ function drawTitle(){
 function drawLoading(){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); const n=Object.values(IMG).filter(im=>im.complete).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); }
 let pauseSel=0;
 function bankRun(){ if(run && L && L.id!=='hub'){ save.wallet=(save.wallet||0)+run.gems; persist(); } }
-function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'La historia',act:()=>openStory('pause')}]; if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); b.forEach((x,i)=>x.y=352+i*68); return b; }
+function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')}]; if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); b.forEach((x,i)=>x.y=238+i*68); return b; }
 function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,96,64,C.sun,C.ink);
-  const ctl=['← → moverse · ESPACIO / Z saltar (mantén para saltar más)','SHIFT / K rodar · X girar: rompe cajas y enemigos','↓ agacharse (y salta: supersalto) · ↓ en el aire: culetazo','Doble salto y ↓: culetazo meteoro que revienta todo alrededor','E / ENTER interactuar · Q álbum · B mochila · M música · N sonido'];
-  ctl.forEach((c,i)=>text(c,W/2,172+i*29,19,C.cream,'center'));
+  text('¿No recuerdas los botones? Entra en "Controles": teclado, mando y móvil.',W/2,178,19,C.cream,'center');
   pauseBtns().forEach((b,i)=>{ const sel=i===pauseSel; g.fillStyle=sel?C.sun:C.cream; rr(470,b.y,340,56,20); g.fill(); if(sel){ g.strokeStyle=C.ink; g.lineWidth=4; rr(470,b.y,340,56,20); g.stroke(); } text(b.t,640,b.y+28,23,C.ink,'center',FONT_T); });
   text('↑ ↓ para elegir · ENTER para aceptar · ESC para seguir',W/2,H-22,15,'#ffffffaa','center'); }
 
@@ -1397,7 +1447,7 @@ function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pa
 // ============================================================
 let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
-  let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt;
+  pollPad(); let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt;
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
   render(); requestAnimationFrame(frame);
 }
@@ -1405,7 +1455,8 @@ function render(){
   g.setTransform(1,0,0,1,0,0);
   if(!assetsReady){ drawLoading(); return; }
   if(scene==='story'){ drawStory(); return; }
-  if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(30,634,214,56); text('La historia',137,662,21,'#FFF6DE','center',FONT_T); return; }
+  if(scene==='controls'){ drawControls(); return; }
+  if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(18,634,198,56); text('La historia',117,662,20,'#FFF6DE','center',FONT_T); drawPlank(222,634,198,56); text('Controles',321,662,20,'#FFF6DE','center',FONT_T); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
   if(scene==='results'){ drawResults(); return; }
