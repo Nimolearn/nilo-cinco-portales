@@ -14,6 +14,21 @@ const WORLDS = {
   castillo:{n:6,name:'Castillo Gris',orb:'Alegría',make:()=>makeCastillo(),done:'¡Castillo Gris conquistado!',doneSub:'El Sr. Aburrido se ha reído por primera vez. El color vuelve a todo el reino.'},
 };
 const WORLD_ORDER = ['bosque','lago','volcan','cumbre','gruta','castillo'];
+// poderes que da cada orbe (sirven para volver a mundos ya hechos y llegar a sus secretos)
+const POWERS = {
+  bosque:{k:'glide',name:'Planeo de bufanda',how:'Mantén ESPACIO en el aire para caer despacio y llegar más lejos.'},
+  lago:{k:'lung',name:'Pulmón de pez',how:'Bajo el agua el aire te dura el doble.'},
+  volcan:{k:'ember',name:'Embestida de brasa',how:'Tu voltereta (SHIFT) rompe los bloques de hielo y la roca agrietada.'},
+  cumbre:{k:'grip',name:'Botas de escarcha',how:'Ya casi no resbalas en el hielo.'},
+  gruta:{k:'light',name:'Luz de Chispa',how:'Chispa alumbra mucho más en la oscuridad.'},
+};
+function pw(k){ return !!(save.pw && save.pw[k]); }
+function grantPower(w){ const p=POWERS[w]; if(!p) return null; save.pw=save.pw||{}; if(save.pw[p.k]) return null; save.pw[p.k]=true; return p; }
+function drawPowerNote(p){ const y=H-128; g.fillStyle='#1F1B5Cee'; rr(W/2-430,y,860,64,18); g.fill(); g.strokeStyle=C.sun; g.lineWidth=3; rr(W/2-430,y,860,64,18); g.stroke(); outlined('Poder nuevo: '+p.name,W/2,y+20,24,C.sun,C.ink,'center',5); text(p.how+' Vuelve a otros mundos: hay secretos que ahora alcanzas.',W/2,y+46,15,C.cream,'center'); }
+function hitBrk(s){ if(pw(s.brk)){ const k=L.solids.indexOf(s); if(k>=0) L.solids.splice(k,1); burst(s.x+s.w/2,s.y+s.h/2,36,s.col||'#DDF3FF',340,0.6,6,700); addShake(10); Sfx.play('crate'); floatText(s.x+s.w/2,s.y-20,'¡Paso abierto!',C.sun); }
+  else if(!s.told||gt-s.told>2){ s.told=gt; floatText(s.x+s.w/2,s.y-20,'Hace falta la '+POWERS.volcan.name+' (Volcán de Brasa)',C.cream); Sfx.play('ko'); } }
+function drawBrk(s,x,y){ g.fillStyle=s.ice?'#bfe6ffcc':'#6b5a5a'; rr(x,y,s.w,s.h,10); g.fill(); g.strokeStyle=s.ice?'#ffffff':'#2a1c1c'; g.lineWidth=4; rr(x,y,s.w,s.h,10); g.stroke(); g.strokeStyle=s.ice?'#7fc8ff':'#FF9F43'; g.lineWidth=3; g.beginPath(); g.moveTo(x+s.w*0.3,y+6); g.lineTo(x+s.w*0.5,y+s.h*0.4); g.lineTo(x+s.w*0.35,y+s.h*0.65); g.lineTo(x+s.w*0.6,y+s.h-6); g.moveTo(x+s.w*0.5,y+s.h*0.4); g.lineTo(x+s.w*0.78,y+s.h*0.3); g.stroke(); }
+function stash(b,lv,G,ice){ b.block(-170,G-170,60,170,{brk:'ember',draw:drawBrk,ice}); b.block(-380,G-230,270,60); b.crate(-330,G-46,4); b.crate(-284,G-46,4); b.crate(-330,G-92,4); b.gemRow(-300,G-150,3,40); lv.secretZones.push({x:-380,y:G-170,w:210,h:170,id:'alijo'}); }
 function portalOpen(w){ const i=WORLD_ORDER.indexOf(w); return i<=0 || !!save.orbs[WORLD_ORDER[i-1]] || !!save.orbs[w]; }
 QUESTIONS.forEach(q=>{ q.mundo='bosque'; });
 function addQuestions(mundo, list){ list.forEach(q=>{ q.mundo=mundo; QUESTIONS.push(q); QMAP[q.id]=q; }); }
@@ -148,14 +163,14 @@ function updateSwim(dt){
   let cx=0, cy=0; const pb={x:P.x,y:P.y,w:P.w,h:P.h};
   for(const z of L.zones){ if(z.kind==='current' && ov(pb,z)){ cx+=z.fx||0; cy+=z.fy||0; } }
   const k=P.rolling>0?0.35:1; pushX(P,cx*k*dt); pushY(P,cy*k*dt);
-  moveBody(P,dt,{dropping:true, onWall:(s)=>{ if(P.rolling>0 && s.alive!==undefined) breakCrate(s); }});
+  moveBody(P,dt,{dropping:true, onWall:(s)=>{ if(P.rolling>0 && s.alive!==undefined) breakCrate(s); else if(P.rolling>0 && s.brk) hitBrk(s); }});
   // salir del agua con impulso
   if(P.y+P.h*0.5<=L.waterY){ P.wasSwim=false; if(keys.jump||keys.up){ P.vy=-640; Sfx.play('jump'); } burst(P.x+P.w/2,L.waterY,12,'#DDF6FF',260,0.45,4,500); }
   P.sx=lerp(P.sx,1,dt*12); P.sy=lerp(P.sy,1,dt*12);
   // aire
   let vent=false; for(const z of L.zones) if(z.kind==='air' && ov(pb,{x:z.x-10,y:z.y-260,w:z.w+20,h:z.h+260})) vent=true;
   if(vent){ if(P.air<AIRMAX-0.5 && (!P.ventS||gt-P.ventS>0.5)){ P.ventS=gt; Sfx.play('gem'); } P.air=Math.min(AIRMAX,P.air+dt*22); }
-  else if(!(L.boss&&L.boss.dead)){ P.air-=dt; if(P.air<6 && Math.floor(P.air*2)!==Math.floor((P.air+dt)*2)) Sfx.play('select');
+  else if(!(L.boss&&L.boss.dead)){ P.air-=dt*(pw('lung')?0.5:1); if(P.air<6 && Math.floor(P.air*2)!==Math.floor((P.air+dt)*2)) Sfx.play('select');
     if(P.air<=0){ P.air=AIRMAX*0.45; noteDeath('air'); P.hearts--; P.inv=1.4; Sfx.play('hurt'); addShake(8); flash=0.2; floatText(P.x+P.w/2,P.y-30,'¡Sin aire!',C.cream); if(P.hearts<=0) loseLife(); } }
   if(Math.random()<0.06) bubbles(P.x+P.w/2+P.face*14,P.y+10,1);
   let px=P.x+P.w/2-P.face*8, py=P.y+P.h/2+10; for(let i=0;i<P.scarf.length;i++){ const s=P.scarf[i]; s.x=lerp(s.x,px-P.face*7,0.5); s.y=lerp(s.y,py+2,0.5); px=s.x; py=s.y; }
@@ -189,6 +204,7 @@ function updateExtras(dt,pb,pc){
   // viento
   for(const z of L.zones){ if(z.kind==='wind'){ const c=(gt+(z.ph||0))%(z.per||5); z.on=c<(z.dur||2.4); z.warn=c>(z.per||5)-0.8; if(z.on && ov(pb,z)){ pushX(P,z.fx*dt*(P.onGround?(P.crouch?0.15:0.55):1)); } if(z.on && Math.random()<0.5) parts.push({x:z.x+rnd(0,z.w),y:z.y+rnd(0,z.h),vx:z.fx*2.2,vy:rnd(-10,10),life:0.5,max:0.5,color:'#ffffffaa',size:rnd(2,5),grav:0}); } }
   for(const z of L.zones){ if(z.kind==='up' && ov(pb,z) && !P.pound){ const tgt=keys.jump?-z.f:150; P.vy=lerp(P.vy,tgt,dt*5)-PHYS.grav*dt; P.djUsed=false; P.spinUsed=0; if(!P.upS||gt-P.upS>0.45){ P.upS=gt; parts.push({x:P.x+P.w/2+rnd(-20,20),y:P.y+P.h,vx:0,vy:-260,life:0.5,max:0.5,color:'#ffffffcc',size:4,grav:0}); } } }
+  if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>170 && !P.pound && L.id!=='hub'){ P.vy=170; if(Math.random()<0.3) parts.push({x:P.x+P.w/2-P.face*18,y:P.y+14,vx:-P.face*40,vy:-30,life:0.35,max:0.35,color:'#8FD3FFcc',size:4,grav:0}); }
   // cristales de luz
   for(const l of L.lights){ l.t+=dt; if(!l.on && Math.hypot(l.x-pc.x,l.y-pc.y)<64){ l.on=true; Sfx.play('gem'); Sfx.play('check'); burst(l.x,l.y,18,'#C9B8FF',260,0.5,4,0); floatText(l.x,l.y-40,'¡Luz!',C.sun); } }
   if(L.cart) updateCart(dt);
@@ -262,7 +278,7 @@ function drawOverlay(){ if(!L||!L.movers) return;
       if(sy>-10){ g.strokeStyle='#E8FBFFcc'; g.lineWidth=4; g.beginPath(); for(let x=0;x<=W;x+=16){ const yy=sy+Math.sin((x+cam.x)*0.03+gt*2.2)*4; x?g.lineTo(x,yy):g.moveTo(x,yy); } g.stroke(); } } }
   if(L.dark){ if(!darkCv){ darkCv=document.createElement('canvas'); darkCv.width=W/2; darkCv.height=H/2; } const d=darkCv.getContext('2d'); d.globalCompositeOperation='source-over'; d.clearRect(0,0,W/2,H/2); d.fillStyle=`rgba(8,5,22,${L.dark})`; d.fillRect(0,0,W/2,H/2); d.globalCompositeOperation='destination-out';
     const hole=(x,y,r)=>{ const gr=d.createRadialGradient(x/2,y/2,r*0.12,x/2,y/2,r/2); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,0)'); d.fillStyle=gr; d.beginPath(); d.arc(x/2,y/2,r/2,0,7); d.fill(); };
-    hole(P.x+P.w/2-cam.x,P.y+P.h/2-cam.y,(L.lightR||230)+Math.sin(gt*5)*6);
+    hole(P.x+P.w/2-cam.x,P.y+P.h/2-cam.y,(L.lightR||230)*(pw('light')?1.5:1)+Math.sin(gt*5)*6);
     for(const l of L.lights) if(l.on) hole(l.x-cam.x,l.y-cam.y,l.r*2);
     if(L.fire) for(const f of L.fire) hole(f.x-cam.x,f.y-cam.y,160);
     if(L.boss && L.boss.state!=='sleep') hole(L.boss.lx!==undefined?L.boss.lx-cam.x:W/2,L.boss.ly!==undefined?L.boss.ly-cam.y:H/2,L.boss.lr||900);
@@ -339,12 +355,12 @@ function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<44; L.gateNear=ne
   if(near) for(const p of L.portals) p.near=false;
   return false; }
 function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(); const by=L.ground-cam.y;
-  // nube con puerta
-  const fy=Math.sin(gt*1.5)*5; g.save(); g.globalAlpha=open?1:0.55;
-  const im=IMG.hub_gate; if(ok(im)){ if(!open) g.filter='grayscale(1) brightness(0.8)'; spr(im,x,by-250+fy+120,150); }
+  // puerta del castillo
+  const im=IMG.hub_gate; const fy=ok(im)?70:Math.sin(gt*1.5)*5; g.save(); g.globalAlpha=open?1:0.55;
+  if(ok(im)){ if(!open) g.filter='grayscale(1) brightness(0.8)'; spr(im,x,by+6,175); }
   else { g.fillStyle=open?'#f4f1ff':'#b9bccb'; cloudShape(x,by-200+fy,1.0); g.fillStyle=open?'#6a5acd':'#6b6f80'; rr(x-20,by-246+fy,40,54,18); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; rr(x-20,by-246+fy,40,54,18); g.stroke(); g.fillStyle=C.sun; g.beginPath(); g.arc(x+10,by-218+fy,3.5,0,7); g.fill(); }
   g.restore();
-  if(open){ for(let i=0;i<5;i++){ const t=i/5; g.globalAlpha=0.5+0.4*Math.sin(gt*3+i); g.fillStyle=['#FF8FA3','#FFD166','#9BE3B5','#8FD3FF','#B9A2FF'][i]; rr(x-40+i*4,by-30-i*30,80-i*8,12,6); g.fill(); } g.globalAlpha=1; }
+  if(open && !ok(im)){ for(let i=0;i<5;i++){ const t=i/5; g.globalAlpha=0.5+0.4*Math.sin(gt*3+i); g.fillStyle=['#FF8FA3','#FFD166','#9BE3B5','#8FD3FF','#B9A2FF'][i]; rr(x-40+i*4,by-30-i*30,80-i*8,12,6); g.fill(); } g.globalAlpha=1; }
   g.font=`800 15px ${FONT_B}`; const nm='6. Castillo Gris'; const tw=g.measureText(nm).width+22; g.fillStyle='#1F1B5Cdd'; rr(x-tw/2,by-286+fy,tw,26,13); g.fill(); text(nm,x,by-273+fy,15,open?C.sun:C.cream,'center');
   if(L.gateNear) hint(x,by-316,open?'↑ o E para subir':'Se abre con los cinco orbes'); }
 function cloudShape(x,y,s){ g.beginPath(); g.arc(x-40*s,y,30*s,0,7); g.arc(x,y-16*s,40*s,0,7); g.arc(x+42*s,y,30*s,0,7); g.arc(x,y+8*s,34*s,0,7); g.fill(); }
@@ -456,6 +472,7 @@ function makeLago(){
   b.chest(3580,G,'l2'); b.crate(3670,G-46,2); b.crate(3716,G-46,1); b.zone('air',3780,G-30,60,30);
   // cámara secreta sobre la cueva
   b.gemCol(3920,60,4,-62); b.gemRow(3480,-130,7,50); b.chest(3440,-80,'l3',true); lv.secretZones.push({x:3400,y:-200,w:440,h:120,id:'camara'});
+  b.block(3840,-200,60,120,{brk:'ember',draw:drawBrk}); // el secreto de la cámara ahora pide la Embestida de brasa
   // la compuerta
   lv.gate=b.block(4500,380,140,220,{draw:(s,x,y)=>{ const im=IMG.lago_gate; if(ok(im)) g.drawImage(im,x-10,y-6,s.w+20,s.h+12); else { g.fillStyle='#55707a'; g.fillRect(x,y,s.w,s.h); g.strokeStyle='#1b2f38'; g.lineWidth=6; for(let i=14;i<s.w;i+=28){ g.beginPath(); g.moveTo(x+i,y); g.lineTo(x+i,y+s.h); g.stroke(); } g.strokeRect(x,y,s.w,s.h); } }});
   b.block(4500,-150,140,530);
@@ -532,7 +549,7 @@ loadImgs(['volcan_bg'],'jpg');
 loadImgs(['ember','ember_ko','sala','sala_atk','sala_ko','fbat','fbat_atk','fbat_ko','b_volcan','b_volcan_atk','b_volcan_hurt','b_volcan_dizzy','b_volcan_happy']);
 Sfx.addFile('volcan','assets/music_volcan.mp3');
 SPEAKERS.volcan=['Magmo','#FF9F43'];
-EDEF.ember={ai:'hop',w:38,h:38,dh:58,col:'#FF9F43',col2:'#FFD166',guard:()=>2,cause:'lava',noflip:true,pose:e=>({rot:e.t*6}),glow:()=>true,glowCol:'#FFB34799'};
+EDEF.ember={ai:'hop',w:38,h:38,dh:58,col:'#FF9F43',col2:'#FFD166',guard:()=>2,cause:'lava',noflip:true,glow:()=>true,glowCol:'#FFB34799'};
 EDEF.sala={ai:'bud',w:52,h:34,vx:-60,dh:54,col:'#E8452C',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,foot:4};
 EDEF.fbat={ai:'wasp',w:44,h:36,dh:62,col:'#7a3b4f',angry:e=>e.mode==='aim'||e.mode==='dive',foot:12};
 
@@ -553,6 +570,7 @@ function mkRise(lv,o){ // lava que sube
 function makeVolcan(){
   const lv=baseLevel('volcan',5300), b=LB(lv), G=600, T=-2400;
   lv.camTop=-3100; lv.music='volcan'; lv.bossMusic='boss_lago'; lv.dirt=['#6b3a2e','#2a1418']; lv.rock=['#5a3434','#2b1620','#a0584a']; lv.edge='#1c0c12'; lv.gfilt='hue-rotate(-85deg) saturate(0.9) brightness(0.8)'; lv.bgPar=0.08; lv.bgParY=0.04; lv.bgExtra=160; lv.bgOy=120;
+  stash(b,lv,G,false);
   // falda del volcán
   b.gnd(-400,1000); b.gnd(820,500); b.gnd(1700,1700); b.block(-460,-600,80,1300);
   b.haz('lava',600,G+26,220,420); b.haz('lava',1320,G+26,380,420);
@@ -643,6 +661,7 @@ function makeCumbre(){
   const lv=baseLevel('cumbre',9200), b=LB(lv), G=600;
   lv.ice=true; lv.camTop=-700; lv.music='cumbre'; lv.bossMusic='boss_lago'; lv.dirt=['#bfe0f5','#5f8fb8']; lv.rock=['#a9d3ee','#5a8fba','#e9f7ff']; lv.edge='#2c4f73'; lv.gfilt='hue-rotate(165deg) saturate(0.55) brightness(1.5)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
   b.block(-460,-600,80,1300);
+  stash(b,lv,G,true);
   // la ladera
   b.gnd(-400,1300); b.gnd(1080,900); b.gnd(2800,1200); b.gnd(5000,2300); b.gnd(7480,1720);
   b.sign(180,'El hielo resbala: suelta la dirección antes del borde');
@@ -734,9 +753,10 @@ function drawCart(x,y){ if(spr(IMG.gruta_cart,x,y+10,62)) return; g.fillStyle='#
 
 function makeGruta(){
   const lv=baseLevel('gruta',8300), b=LB(lv), G=600;
-  lv.dark=0.9; lv.lightR=250; lv.camTop=-500; lv.music='gruta'; lv.bossMusic='boss_lago'; lv.dirt=['#4a3d6b','#1c1530']; lv.rock=['#4b3f78','#231a45','#8d7bd6']; lv.edge='#120c26'; lv.gfilt='hue-rotate(40deg) saturate(0.6) brightness(0.75)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
+  lv.dark=0.84; lv.lightR=270; lv.camTop=-500; lv.music='gruta'; lv.bossMusic='boss_lago'; lv.dirt=['#4a3d6b','#1c1530']; lv.rock=['#4b3f78','#231a45','#8d7bd6']; lv.edge='#120c26'; lv.gfilt='hue-rotate(40deg) saturate(0.6) brightness(0.75)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
   b.block(-460,-600,80,1300); b.block(-400,-700,8700,720); // techo de la gruta (y=20)
   b.gnd(-400,1500); b.gnd(1280,1000); b.gnd(2460,1140); b.gnd(3760,640); b.gnd(4580,500); b.gnd(5240,400); b.gnd(5800,2500);
+  stash(b,lv,G,false);
   b.sign(170,'Toca los cristales: se encienden y ya no se apagan');
   b.light(330,470); b.light(720,440); b.light(1010,470); b.gemRow(380,G-60,6,46); b.enemy('babosa',620,G-32);
   b.block(480,20,320,150); b.haz('drop',540,170,40,76); b.haz('drop',700,170,40,76);
@@ -811,6 +831,7 @@ function makeCastillo(){
   b.block(-460,-600,80,1300);
   const cr=(x,gy=G,ph=0,per=2.6)=>b.haz('crusher',x,gy-340,110,150,{travel:190,per,ph,k:0});
   b.gnd(-400,1200); b.gnd(1000,900); b.gnd(2700,1100); b.gnd(5900,2000);
+  stash(b,lv,G,false);
   b.sign(170,'Las prensas bajan a ritmo fijo: pasa cuando suben');
   b.gemRow(280,G-60,4,46); cr(520); b.gemRow(650,G-60,3,46); b.enemy('reloj',700,G-44);
   b.blink(850,560,110,3.2,0,0.62); b.gemRow(862,500,2,50);
@@ -849,7 +870,7 @@ BOSS.castillo={ barCol:'#9aa0b5', tip:'Esquiva los deberes y salta sus bostezos.
   head(b){ return {x:b.x,y:b.y-150}; },
   draw(b,x,y){ for(const m of b.marks){ const mx=m.x-cam.x; g.fillStyle=`rgba(224,36,94,${0.12+0.1*Math.sin(gt*20)})`; g.fillRect(mx-22,0,44,b.gy-cam.y); hintBubble(mx,b.gy-cam.y-30); }
     const mood=b.dead?'happy':(b.hitT>0?'hurt':(b.state==='sleep2'||b.state==='stun'?'dizzy':(b.state==='idle'?'':'atk')));
-    g.save(); if(b.dead) g.filter=`hue-rotate(${Math.round(gt*60)%360}deg) saturate(2.2) brightness(1.15)`; else if(b.hitT>0.45) g.filter='brightness(1.8)';
+    g.save(); if(b.dead && !ok(IMG.b_castillo_happy)) g.filter=`hue-rotate(${Math.round(gt*60)%360}deg) saturate(2.2) brightness(1.15)`; else if(b.hitT>0.45) g.filter='brightness(1.8)';
     const sq=b.state==='yawn'?1+Math.sin(gt*30)*0.04:1;
     if(!spr(IMG['b_castillo'+(mood?'_'+mood:'')],x,y+70,230*sq,b.face>0) && !spr(IMG.b_castillo,x,y+70,230*sq,b.face>0)) drawAburrido(x,y-30,1.15*sq);
     g.restore();
