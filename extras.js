@@ -37,7 +37,7 @@ function endRide(ok){ const r=ride; ride=null; scene='play'; Sfx.music(L.music||
 // continuidad: al acabar, el alud tapa el camino de vuelta y Témpano se queda descansando
 function rideAfter(){ if(L.rideWall) return; const G=L.ground; L.rideWall={x:7090,y:G-1200,w:300,h:1200+1700,nodraw:true}; L.solids.push(L.rideWall); L.camL=Math.max(L.camL||0,0);
   const prev=L.drawFront; L.drawFront=()=>{ if(prev) prev(); const G=L.ground, wx=7090-cam.x, wy=G-cam.y; if(wx>W+200||wx<-900) return;
-    const im=IMG.alud_muro; if(ok(im)){ const hh=400, ww=hh*im.naturalWidth/im.naturalHeight; g.save(); g.translate(wx+400,wy+8); g.scale(-1,1); g.drawImage(im,0,-hh,ww,hh); g.restore(); }
+    const im=IMG.alud_muro; if(ok(im)){ const hh=400, ww=hh*im.naturalWidth/im.naturalHeight; const sw=im.naturalWidth-7, sh=im.naturalHeight, w2=ww*sw/im.naturalWidth; g.drawImage(im,0,0,sw,sh,wx+401-w2*2,wy+8-hh,w2,hh); g.save(); g.translate(wx+400-w2*2+w2*2,wy+8); g.scale(-1,1); g.drawImage(im,0,0,sw,sh,0,-hh,w2,hh); g.restore(); }
     const wv=IMG.cumbre_alud; if(ok(wv)){ const hh=560, ww=hh*wv.naturalWidth/wv.naturalHeight; g.drawImage(wv,wx+70-ww,wy-hh+30,ww,hh); }
     const rest=(L.rideRest||0)>4 && Math.abs(P.x-7480)>260, t=rest&&ok(IMG.tempano_sit)?IMG.tempano_sit:IMG.tempano; if(ok(t)) spr(t,7475-cam.x,wy+6+(rest?0:Math.abs(Math.sin(gt*5))*-3),rest?104:128,false);
     if(Math.random()<0.2) parts.push({x:7300+rnd(-30,60),y:G-rnd(60,300),vx:rnd(20,70),vy:rnd(-20,30),life:0.8,max:0.8,color:'#ffffffcc',size:rnd(3,6),grav:120}); };
