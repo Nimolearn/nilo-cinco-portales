@@ -47,7 +47,7 @@ addEventListener('resize', fit); fit();
 
 // ---------------- imágenes (generadas con Gemini, recortadas) ----------------
 const IMG = {}; { const im=new Image(); im.src='assets/logo.png'; IMG.logo=im; }
-['nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
+['ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_bosque.jpg'; IMG.bg=im; }
 ['hud_heart','hud_heart_empty','hud_gem','hud_card','hud_frame','hud_branch','hud_nilo','hud_acorn','hud_flower','hud_chest','hud_button','bud_walk','bud_angry','bud_jump','bud_ko','wasp_fly','wasp_dive','wasp_ko','spit_idle','spit_open','spit_ko','boss_roar','boss_hurt','boss_dizzy','boss_happy','ground','plat_wood','plat_stone','thorns','spring','log','sign','bridge','cp_off','cp_on','chispa','vera','bombo','aburrido'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_plaza.jpg'; IMG.plaza=im; }
@@ -457,7 +457,7 @@ function update(dt){
   if(scene==='question'){ updateQuestion(dt); return; }
   if(scene==='shop'){ updateShop(); return; }
   if(scene==='play' && pressed.bag){ openShop('play'); return; }
-  if(scene==='album'){ if(pressed.album||pressed.pause||pressed.act||(click&&hit(1060,40,180,60))){ scene='play'; Sfx.play('select'); } return; }
+  if(scene==='album'){ updateAlbum(); return; }
   if(scene==='pause'){ if(pressed.pause||pressed.act){ scene='play'; } if(click){ if(hit(490,380,300,64)) scene='play'; if(hit(490,460,300,64)){ if(run && L.id!=='hub'){ save.wallet=(save.wallet||0)+run.gems; persist(); } startLevel('hub'); } } return; }
   if(scene==='results'){ if(pressed.act||pressed.jump||(click&&hit(490,580,300,70))){ startLevel('hub'); } return; }
   if(scene!=='play') return;
@@ -716,8 +716,8 @@ function updateQuestion(dt){
     if(pressed.down||pressed.right){ m.sel=(m.sel+1)%3; Sfx.play('select'); }
     if(pressed.n1) answer(0); else if(pressed.n2) answer(1); else if(pressed.n3) answer(2);
     else if((pressed.act||pressed.jump) && m.t>0.25) answer(m.sel);
-    if(click){ for(let i=0;i<3;i++) if(hit(190,262+i*88,900,78)) answer(i); }
-  } else if(m.t>0.4 && (pressed.act||pressed.jump||(click&&hit(490,610,300,64)))) closeQuestion();
+    if(click){ for(let i=0;i<3;i++) if(hit(QPL.x,QPL.y0+i*QPL.gap,QPL.w,QPL.h)) answer(i); }
+  } else if(m.t>0.4 && (pressed.act||pressed.jump||(click&&hit(QSC.ix,QSC.iy,QSC.iw,QSC.ih)))) closeQuestion();
 }
 
 function updateCamera(dt){
@@ -1197,40 +1197,71 @@ function drawDialogBox(line){
   text('ENTER / toca para seguir ▸',1120,648,15,'#ffffffaa','right');
 }
 
+const QSC={x:210,y:-14,w:860}; QSC.h=QSC.w*299/539; QSC.ix=QSC.x+0.19*QSC.w; QSC.iw=0.62*QSC.w; QSC.iy=QSC.y+0.21*QSC.h; QSC.ih=0.57*QSC.h;
+const QPL={x:190,w:900,h:82,y0:452,gap:88};
+function drawPlank(x,y,w,h){ const im=IMG.ui_plank; if(!ok(im)){ g.fillStyle='#8B5A2B'; rr(x,y,w,h,14); g.fill(); return; }
+  const sw=im.naturalWidth, sh=im.naturalHeight, cap=70, dc=cap*h/sh;
+  g.drawImage(im,0,0,cap,sh,x,y,dc,h); g.drawImage(im,cap,0,sw-2*cap,sh,x+dc,y,w-2*dc,h); g.drawImage(im,sw-cap,0,cap,sh,x+w-dc,y,dc,h); }
 function drawQuestion(){
   const m=modal; const q=m.q;
   g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H);
   const a=clamp(m.t*4,0,1); g.save(); g.translate(W/2,H/2); g.scale(0.9+0.1*a,0.9+0.1*a); g.translate(-W/2,-H/2);
-  g.fillStyle=C.cream; rr(150,60,980,600,30); g.fill(); g.strokeStyle=C.ink; g.lineWidth=6; rr(150,60,980,600,30); g.stroke();
-  const ctxT = m.ctx.type==='boss' ? '¡La Zarza se defiende! Acierta y Chispa carga el Rayo de idea' : m.ctx.type==='cross' ? 'El cruce: acierta y se abre el puente alto' : (m.ctx.chest.hidden?'Cofre secreto':'Cofre de idea');
-  g.fillStyle=m.ctx.type==='boss'?C.danger:C.violet; rr(190,84,900,44,22); g.fill(); text(ctxT+'  ·  '+q.cat,640,106,19,C.cream,'center',FONT_T);
-  const ql=wrapText(q.q,880,`800 28px ${FONT_B}`); ql.forEach((l,i)=>text(l,640,170+i*36,28,C.ink,'center'));
-  for(let i=0;i<3;i++){ const o=m.opts[i]; const y=262+i*88; let bg='#ffffff', bd=C.ink;
-    if(!m.answered && m.sel===i){ bg='#FFF0B8'; }
-    if(m.answered){ if(o.ok) bg='#B9F3D2'; else if(m.answered.i===i) bg='#FFC4C6'; }
-    g.fillStyle=bg; rr(190,y,900,78,18); g.fill(); g.strokeStyle=bd; g.lineWidth=(m.sel===i&&!m.answered)?5:3; rr(190,y,900,78,18); g.stroke();
-    g.fillStyle=C.ink; g.beginPath(); g.arc(234,y+39,22,0,7); g.fill(); text(String(i+1),234,y+40,22,C.cream,'center',FONT_T);
-    const ol=wrapText(o.t,780,`800 22px ${FONT_B}`); ol.forEach((l,k)=>text(l,276,y+39+(k-(ol.length-1)/2)*26,22,C.ink,'left'));
-    if(m.answered && o.ok) text('✓',1060,y+39,30,'#1E8A5A','center',FONT_T); }
-  if(m.answered){ const ok=m.answered.ok; const msg = ok? '¡Correcto! '+q.exp : 'No era esa. '+q.exp;
-    const ml=wrapText(msg,880,`800 19px ${FONT_B}`); ml.slice(0,2).forEach((l,i)=>text(l,640,548+i*24+(ml.length>1?0:10),19,ok?'#1E6B4A':'#A0213F','center'));
-    g.fillStyle=C.ink; rr(490,610,300,40,20); g.fill(); text(ok?'¡A por más!  ▸':'Seguir  ▸',640,630,19,C.cream,'center',FONT_T);
-    if(ok){ drawCardIcon(850,630); text('+1 carta al álbum',872,630,16,C.violet,'left'); } }
-  else text('Pulsa 1, 2 o 3, o toca una respuesta',640,590,17,'#6b5b8a','center');
+  if(ok(IMG.ui_scroll)) g.drawImage(IMG.ui_scroll,QSC.x,QSC.y,QSC.w,QSC.h); else { g.fillStyle=C.cream; rr(QSC.ix-20,QSC.iy-20,QSC.iw+40,QSC.ih+40,20); g.fill(); }
+  const cx=QSC.ix+QSC.iw/2;
+  const ctxT = m.ctx.type==='boss' ? '¡La Zarza se defiende! Acierta y carga el Rayo de idea' : m.ctx.type==='cross' ? 'El cruce: acierta y se abre el puente alto' : (m.ctx.chest.hidden?'Cofre secreto':'Cofre de idea');
+  g.font=`800 16px ${FONT_T}`; const pw=Math.min(QSC.iw, g.measureText(ctxT+'  ·  '+q.cat).width+40);
+  g.fillStyle=m.ctx.type==='boss'?C.danger:'#5B3A8C'; rr(cx-pw/2,QSC.iy+2,pw,32,16); g.fill(); text(ctxT+'  ·  '+q.cat,cx,QSC.iy+18,16,C.cream,'center',FONT_T);
+  if(!m.answered){
+    const ql=wrapText(q.q,QSC.iw,`800 26px ${FONT_B}`); const y0=QSC.iy+56+Math.max(0,(4-ql.length))*16;
+    ql.slice(0,5).forEach((l,i)=>text(l,cx,y0+i*33,26,'#3B2414','center'));
+    text('Pulsa 1, 2 o 3, o toca una tabla',cx,QSC.iy+QSC.ih-8,16,'#7a5a3a','center');
+  } else {
+    const okA=m.answered.ok;
+    outlined(okA?'¡Correcto!':'No era esa',cx,QSC.iy+58,30,okA?'#5BD6A0':'#FF7A7F','#3B2414','center',6);
+    const ml=wrapText(q.exp,QSC.iw,`700 17px ${FONT_B}`); ml.slice(0,7).forEach((l,i)=>text(l,cx,QSC.iy+96+i*22,17,'#3B2414','center',FONT_B,700));
+    const by=QSC.iy+QSC.ih-26; g.fillStyle='#3B2414'; rr(cx-120,by,240,40,20); g.fill(); text(okA?'¡A por más!  ▸':'Seguir  ▸',cx,by+20,19,C.cream,'center',FONT_T);
+    if(okA){ drawCardIcon(cx+150,by+20); text('+1 carta',cx+172,by+20,16,'#5B3A8C','left'); } }
+  for(let i=0;i<3;i++){ const o=m.opts[i]; const y=QPL.y0+i*QPL.gap, x=QPL.x, w=QPL.w, h=QPL.h; const sel=!m.answered && m.sel===i;
+    if(sel){ g.save(); g.shadowColor='#FFD86B'; g.shadowBlur=26; g.fillStyle='#FFD86B'; rr(x+6,y+6,w-12,h-12,16); g.fill(); g.restore(); }
+    drawPlank(x,y,w,h);
+    if(m.answered && (o.ok || m.answered.i===i)){ g.fillStyle=o.ok?'#3fd48a66':'#ff4a5566'; rr(x+14,y+12,w-28,h-24,10); g.fill(); }
+    g.fillStyle=sel?'#FFD86B':'#FFF3D6'; g.beginPath(); g.arc(x+52,y+h/2,21,0,7); g.fill(); g.strokeStyle='#3B2414'; g.lineWidth=3; g.stroke(); text(String(i+1),x+52,y+h/2+1,22,'#3B2414','center',FONT_T);
+    const ol=wrapText(o.t,w-150,`800 22px ${FONT_T}`); ol.slice(0,2).forEach((l,k)=>outlined(l,x+90,y+h/2+(k-(ol.slice(0,2).length-1)/2)*26,22,'#FFF6DE','#3B2414','left',5));
+    if(m.answered && o.ok) outlined('✓',x+w-50,y+h/2,34,'#5BD6A0','#1b3a2a','center',6);
+    else if(m.answered && m.answered.i===i) outlined('✗',x+w-50,y+h/2,34,'#FF7A7F','#3a1b1b','center',6); }
   g.restore();
 }
 
+const BK={h:660,y:48}; BK.w=BK.h*429/306; BK.x=(1280-BK.w)/2;
+const BKL={x:BK.x+0.145*BK.w, w:0.32*BK.w, y:BK.y+0.135*BK.h, h:0.74*BK.h}, BKR={x:BK.x+0.565*BK.w, w:0.32*BK.w, y:BK.y+0.135*BK.h, h:0.74*BK.h};
+let albumSel=0;
+function albumTile(i){ const tw=(BKL.w-12)/2, th=(BKL.h-3*10)/4; return {x:BKL.x+(i%2)*(tw+12), y:BKL.y+Math.floor(i/2)*(th+10), w:tw, h:th}; }
+function updateAlbum(){
+  if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene='play'; Sfx.play('select'); return; }
+  const n=QUESTIONS.length; let s0=albumSel;
+  if(pressed.right) albumSel=(albumSel%2===0&&albumSel+1<n)?albumSel+1:albumSel; if(pressed.left) albumSel=albumSel%2?albumSel-1:albumSel;
+  if(pressed.down) albumSel=Math.min(n-1,albumSel+2); if(pressed.up) albumSel=Math.max(0,albumSel-2);
+  if(click) for(let i=0;i<n;i++){ const t=albumTile(i); if(hit(t.x,t.y,t.w,t.h)) albumSel=i; }
+  if(albumSel!==s0) Sfx.play('select');
+}
 function drawAlbum(){
   g.fillStyle='#120f33ee'; g.fillRect(0,0,W,H);
-  outlined('Álbum de conceptos',W/2,70,46,C.sun,C.ink);
-  text('Cada carta guarda un dato curioso: videojuegos, streaming, gamificación y Minecraft Education.',W/2,118,18,C.cream,'center');
-  g.fillStyle=C.ink; rr(1060,40,180,60,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1060,40,180,60,20); g.stroke(); text('Cerrar  ✕',1150,70,20,C.cream,'center',FONT_T);
-  QUESTIONS.forEach((q,i)=>{ const col=i%4, row=Math.floor(i/4); const x=70+col*290, y=160+row*270; const has=save.cards[q.id];
-    g.fillStyle= has? C.cream : '#2B2680'; rr(x,y,260,245,20); g.fill(); g.strokeStyle= has? C.sun : '#4a44a8'; g.lineWidth=4; rr(x,y,260,245,20); g.stroke();
-    g.fillStyle= has? (['',C.leaf,'#B48CFF',C.sun,C.sky][q.tema]) : '#3a3594'; rr(x+14,y+14,232,34,12); g.fill(); text(q.cat,x+130,y+31,16,has?C.ink:'#b9b4f0','center',FONT_T);
-    if(has){ const t=wrapText(q.card,220,`800 22px ${FONT_T}`); t.forEach((l,k)=>text(l,x+130,y+76+k*26,22,C.ink,'center',FONT_T));
-      const e=wrapText(q.exp,224,`700 15px ${FONT_B}`); e.slice(0,6).forEach((l,k)=>text(l,x+130,y+76+t.length*26+12+k*20,15,'#4a3a6a','center',FONT_B,700)); }
-    else { text('?',x+130,y+130,70,'#4a44a8','center',FONT_T); text('Búscala en el Bosque Brote',x+130,y+210,14,'#8f8ad8','center'); } });
+  if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,BK.x,BK.y,BK.w,BK.h);
+  outlined('Álbum de conceptos',W/2,30,36,C.sun,C.ink,'center',7);
+  g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
+  const COLS=['',C.leaf,'#B48CFF',C.sun,C.sky]; const got=QUESTIONS.filter(q=>save.cards[q.id]).length;
+  QUESTIONS.forEach((q,i)=>{ const t=albumTile(i); const has=save.cards[q.id]; const sel=i===albumSel;
+    g.fillStyle=has?'#FFFDF5':'#e9dcc0'; rr(t.x,t.y,t.w,t.h,10); g.fill(); g.strokeStyle=sel?'#D9A21B':(has?'#8b6a43':'#c4b08a'); g.lineWidth=sel?5:2; rr(t.x,t.y,t.w,t.h,10); g.stroke();
+    if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(t.x+6,t.y+6,t.w-12,24,8); g.fill(); text(q.cat,t.x+t.w/2,t.y+18,12,C.ink,'center',FONT_T);
+      const tl=wrapText(q.card,t.w-14,`800 15px ${FONT_T}`); tl.slice(0,3).forEach((l,k)=>text(l,t.x+t.w/2,t.y+48+k*18+(3-Math.min(3,tl.length))*9,15,'#3B2414','center',FONT_T)); }
+    else { text('?',t.x+t.w/2,t.y+t.h/2-4,40,'#b39d74','center',FONT_T); text('Sin descubrir',t.x+t.w/2,t.y+t.h-14,11,'#9c8762','center'); } });
+  const q=QUESTIONS[albumSel], has=save.cards[q.id], rx=BKR.x+BKR.w/2;
+  if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(BKR.x+10,BKR.y+26,BKR.w-20,32,14); g.fill(); text(q.cat,rx,BKR.y+42,16,C.ink,'center',FONT_T);
+    const tl=wrapText(q.card,BKR.w-20,`800 26px ${FONT_T}`); tl.forEach((l,k)=>text(l,rx,BKR.y+86+k*30,26,'#3B2414','center',FONT_T));
+    let y=BKR.y+86+tl.length*30+10; g.strokeStyle='#c9a46a'; g.lineWidth=2; g.beginPath(); g.moveTo(BKR.x+30,y); g.lineTo(BKR.x+BKR.w-30,y); g.stroke();
+    const el=wrapText(q.exp,BKR.w-24,`700 17px ${FONT_B}`); el.slice(0,13).forEach((l,k)=>text(l,rx,y+24+k*23,17,'#4a3424','center',FONT_B,700)); }
+  else { text('?',rx,BKR.y+BKR.h/2-40,110,'#c4b08a','center',FONT_T); const hl=wrapText('Esta carta sigue escondida. Búscala en los cofres de idea del Bosque Brote.',BKR.w-30,`700 17px ${FONT_B}`); hl.forEach((l,k)=>text(l,rx,BKR.y+BKR.h/2+50+k*23,17,'#8b6a43','center',FONT_B,700)); }
+  text(`${got} de ${QUESTIONS.length} cartas  ·  Flechas o clic para pasar página  ·  Q para cerrar`,W/2,H-12,15,'#ffffffcc','center');
 }
 
 function drawResults(){
