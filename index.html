@@ -85,7 +85,7 @@ function text(t,x,y,size,color,align='left',font=FONT_B,weight=800){g.font=`${we
 function outlined(t,x,y,size,color,stroke,align='center',lw=8){g.font=`800 ${size}px ${FONT_T}`;g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=stroke;const vo=voff();g.strokeText(t,x,y+vo);g.fillStyle=color;g.fillText(t,x,y+vo);}
 
 // ---------------- guardado ----------------
-const SAVE_KEY = 'globia2-demo-v1';
+const SAVE_KEY = window.NILO_PRUEBA ? 'globia2-prueba-v1' : 'globia2-demo-v1';
 let save = {orbs:{}, cards:{}, best:{}, seenIntro:false, wallet:0, up:{}, skins:{clasico:true}, skin:'clasico'};
 try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if(s) save = Object.assign(save, s); }catch(e){}
 if(save.musicOff) setTimeout(()=>Sfx.toggleMusic(true),0); if(save.sfxOff) setTimeout(()=>Sfx.toggle(),0);
@@ -513,7 +513,7 @@ function updatePlayer(dt){
   const left=keys.left, right=keys.right;
   const dir = P.cartOn ? 1 : (right?1:0)-(left?1:0);
   P.anim+=dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032);
-  if(P.inv>0) P.inv-=dt;
+  if(P.inv>0) P.inv-=dt; if(window.NILO_PRUEBA){ P.hearts=P.maxHearts; if(typeof AIRMAX!=='undefined' && P.air<AIRMAX*0.4) P.air=AIRMAX*0.4; }
   if(P.rollCd>0) P.rollCd-=dt;
   // rodar
   if(P.onGround){ P.djUsed=false; P.spinUsed=0; }
@@ -1466,7 +1466,7 @@ let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
   pollPad(); let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt;
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
-  render(); requestAnimationFrame(frame);
+  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(1,0,0,1,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); } requestAnimationFrame(frame);
 }
 function render(){
   g.setTransform(1,0,0,1,0,0);

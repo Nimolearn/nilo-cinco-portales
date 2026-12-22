@@ -29,7 +29,7 @@ function hitBrk(s){ if(pw(s.brk)){ const k=L.solids.indexOf(s); if(k>=0) L.solid
   else if(!s.told||gt-s.told>2){ s.told=gt; floatText(s.x+s.w/2,s.y-20,'Hace falta la '+POWERS.volcan.name+' (Volcán de Brasa)',C.cream); Sfx.play('ko'); } }
 function drawBrk(s,x,y){ g.fillStyle=s.ice?'#bfe6ffcc':'#6b5a5a'; rr(x,y,s.w,s.h,10); g.fill(); g.strokeStyle=s.ice?'#ffffff':'#2a1c1c'; g.lineWidth=4; rr(x,y,s.w,s.h,10); g.stroke(); g.strokeStyle=s.ice?'#7fc8ff':'#FF9F43'; g.lineWidth=3; g.beginPath(); g.moveTo(x+s.w*0.3,y+6); g.lineTo(x+s.w*0.5,y+s.h*0.4); g.lineTo(x+s.w*0.35,y+s.h*0.65); g.lineTo(x+s.w*0.6,y+s.h-6); g.moveTo(x+s.w*0.5,y+s.h*0.4); g.lineTo(x+s.w*0.78,y+s.h*0.3); g.stroke(); }
 function stash(b,lv,G,ice){ b.block(-170,G-170,60,170,{brk:'ember',draw:drawBrk,ice}); b.block(-380,G-230,270,60); b.crate(-330,G-46,4); b.crate(-284,G-46,4); b.crate(-330,G-92,4); b.gemRow(-300,G-150,3,40); lv.secretZones.push({x:-380,y:G-170,w:210,h:170,id:'alijo'}); }
-function portalOpen(w){ const i=WORLD_ORDER.indexOf(w); return i<=0 || !!save.orbs[WORLD_ORDER[i-1]] || !!save.orbs[w]; }
+function portalOpen(w){ if(window.NILO_PRUEBA) return true; const i=WORLD_ORDER.indexOf(w); return i<=0 || !!save.orbs[WORLD_ORDER[i-1]] || !!save.orbs[w]; }
 QUESTIONS.forEach(q=>{ q.mundo='bosque'; });
 function addQuestions(mundo, list){ list.forEach(q=>{ q.mundo=mundo; QUESTIONS.push(q); QMAP[q.id]=q; }); }
 
@@ -355,7 +355,7 @@ function worldIntro(id){ const key='intro_'+id; if(save[key]||id==='bosque'&&sav
 
 // ---------------- plaza: puerta del Castillo Gris ----------------
 const GATE = {x:540, w:90};
-function castleOpen(){ return ['bosque','lago','volcan','cumbre','gruta'].every(k=>save.orbs[k]); }
+function castleOpen(){ if(window.NILO_PRUEBA) return true; return ['bosque','lago','volcan','cumbre','gruta'].every(k=>save.orbs[k]); }
 function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<44; L.gateNear=near;
   if(castleOpen() && !save.seenGate && scene==='play'){ save.seenGate=true; persist(); dialog={i:0,lines:[{who:'vera',t:'¡Los cinco orbes! Mira, Nilo: se ha abierto la escalera de nubes al Castillo Gris.'},{who:'vera',t:'El Sr. Aburrido no es malo. Solo ha olvidado jugar. Enséñale tú.'}],done:()=>{}}; scene='dialog'; return true; }
   if(near && (pressed.up||pressed.act)){ if(castleOpen()){ Sfx.play('portal'); flash=0.5; startLevel('castillo'); return true; } else { floatText(GATE.x,P.y-40,`Faltan ${5-['bosque','lago','volcan','cumbre','gruta'].filter(k=>save.orbs[k]).length} orbes`,C.cream); Sfx.play('ko'); return true; } }
