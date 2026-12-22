@@ -821,7 +821,7 @@ function drawGround(s, style){
   if(x>W||x+s.w<0) return;
   if(style==='hub' && ok(IMG.plaza)) return;
   if(s.kind){ drawBlock(s,x,y); return; }
-  const GI=worldArt('ground')||IMG.ground, DC=(L.dirt||['#6E4A32','#2A1A12']);
+  const GI=worldArt('ground')||IMG.ground, DC=(tileInfo().dirt||L.dirt||['#6E4A32','#2A1A12']);
   if(ok(GI)){ const tw=GI.naturalWidth, th=GI.naturalHeight, top=Math.round(40*th/157);
     g.save(); g.beginPath(); g.rect(x,y-top,s.w,H+top+60); g.clip();
     const dg=g.createLinearGradient(0,y+100,0,y+420); dg.addColorStop(0,DC[0]); dg.addColorStop(1,DC[1]); g.fillStyle=dg; g.fillRect(x,y+th-top-12,s.w,H-y+60+1200);
@@ -846,7 +846,7 @@ function drawGround(s, style){
 function drawPlat(p){
   const x=p.x-cam.x, y=p.y-cam.y; if(x>W||x+p.w<0) return;
   if(p.draw){ p.draw(p,x,y); return; }
-  if(ok(IMG.plat_wood)){ const wa=worldArt(p.w>=150?'plat':'plat2')||worldArt('plat'); const im=wa||(p.w>=150?IMG.plat_wood:IMG.plat_stone); const sh = wa? (L.platTop||0.3) : (im===IMG.plat_wood? 0.31:0.4); if(!wa && L.gfilt) g.filter=L.gfilt; // fracción de la imagen por encima de la superficie
+  if(ok(IMG.plat_wood)){ const wa=worldArt(p.w>=150?'plat':'plat2')||worldArt('plat'); const im=wa||(p.w>=150?IMG.plat_wood:IMG.plat_stone); const sh = wa? (tileInfo().platTop||L.platTop||0.3) : (im===IMG.plat_wood? 0.31:0.4); if(!wa && L.gfilt) g.filter=L.gfilt; // fracción de la imagen por encima de la superficie
     const w=p.w+24, h=im.naturalHeight*w/im.naturalWidth; g.drawImage(im,x-12,y-h*sh+6,w,h); g.filter='none'; return; }
   g.fillStyle='#8B5A2B'; rr(x,y,p.w,p.h,9); g.fill();
   g.fillStyle='#C98A5B'; rr(x+3,y+2,p.w-6,7,4); g.fill();
