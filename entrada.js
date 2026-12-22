@@ -105,10 +105,10 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
     g.fillStyle='#00000033'; g.beginPath(); g.ellipse(x,gy+2,70*(1-(gy-y)/700),14,0,0,7); g.fill();
     if(ok(im)) spr(im,x,y,h,false,1,1+(t>3.0?Math.sin(gt*3)*0.015:0),rot);
     if(hit && t<2.9){ const k=(t-2.45)/0.45; for(let p=0;p<10;p++){ const a=p*Math.PI/5; g.fillStyle=['#FFC93C','#fff','#5BD6A0'][p%3]; g.globalAlpha=1-k; g.fillRect(budX+Math.cos(a)*k*150-5,gy-40+Math.sin(a)*k*110-5,11,11); } g.globalAlpha=1; }
-    if(END && t>3.0){ for(let i=0;i<40;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC'][i%4]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); } }
+    if(END && t>3.0){ drawConfetti(40); }
     if(ok(IMG.chispa)){ const a=gt*2.2; spr(IMG.chispa,x+Math.cos(a)*170,y-170+Math.sin(a*1.3)*50,100,Math.cos(a)<0); } }
   else if(sc.k==='color'){ cineBG(IMG.plaza,z,0); const b=i=>Math.abs(Math.sin(gt*5+i))*-20; cineGrey(1-clamp(t/1.4,0,1));
-    for(let i=0;i<60;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
+    drawConfetti(60);
     if(ok(IMG.vera)) spr(npcImg('vera','happy'),330,G+b(1),npcH('vera','happy',190)); if(ok(IMG.nilo_idle)) spr((ok(IMG.nilo_dance)?IMG.nilo_dance:IMG.nilo_idle),560,G+b(0),190);
     if(ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,790,G-20+b(2),240); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),1010,G+b(3),npcH('bombo','happy',210)); if(ok(IMG.chispa)) spr(IMG.chispa,660,300+Math.sin(gt*3)*10,100);
     ORB_COLS.concat('#FFD23F').forEach((c,i)=>{ const a=gt*1.2+i*Math.PI/3; cineOrb(640+Math.cos(a)*250,190+Math.sin(a)*50,24,c,clamp(t-0.3*i,0,1)); }); cineFlash(t,0.05,0.6); }
@@ -127,7 +127,7 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
     const nl=(END && ok(IMG.nilo_win)) ? IMG.nilo_win : (ok(IMG.nilo_win2)?IMG.nilo_win2:IMG.nilo_idle); if(ok(nl)) spr(nl,640,G+jb(0),185); if(ok(IMG.chispa)) spr(IMG.chispa,760,430+Math.sin(gt*3)*8,80);
     if(ok(im)){ const sq=land?1+Math.sin((t-0.55)*16)*Math.exp(-(t-0.55)*6)*0.12:1, h=250*sq, w=250*im.naturalWidth/im.naturalHeight*(2-sq); g.drawImage(im,W/2-w/2,-320+(340+320)*drop-h,w,h); }
     if(land){ const k=clamp((t-0.55)/0.5,0,1); g.strokeStyle='#FFE9A8'; g.globalAlpha=1-k; g.lineWidth=10*(1-k)+1; g.beginPath(); g.ellipse(W/2,300,120+k*620,40+k*200,0,0,7); g.stroke(); g.globalAlpha=1;
-      for(let i=0;i<(END?50:24);i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); } }
+      drawConfetti((END?50:24)); }
     cineFlash(t,0.55,0.35); }
   g.restore();
   // franjas de cine, texto y botón
@@ -223,7 +223,7 @@ function drawSmap(){ socBG(); outlined('Mapa de secretos',W/2,52,44,C.sun,C.ink)
   text(`Encontradas: ${got} de ${tot}`+(got===tot?' · ¡Las tienes todas!':''),W/2,H-18,17,C.sun,'center',FONT_T); }
 function drawReward(){ cineBG(IMG.cover,1.06,0); g.fillStyle='#120f33d8'; g.fillRect(0,0,W,H); const t=rw.t, k=1-Math.pow(1-clamp(t/0.7,0,1),3);
   g.save(); g.translate(W/2,250); for(let i=0;i<14;i++){ g.rotate(Math.PI/7); g.fillStyle = i%2 ? '#FFD23F22' : '#FFD23F0d'; g.beginPath(); g.moveTo(0,0); g.arc(0,0,620,gt*0.25,gt*0.25+Math.PI/14); g.closePath(); g.fill(); } g.restore();
-  for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
+  drawConfetti(50);
   outlined('¡Lo has conseguido!',W/2,96,64*k+1,C.sun,C.ink,'center',10);
   if(ok(IMG.chest)){ const h=170*k+1, bob=Math.sin(gt*3)*6; spr(IMG.chest,W/2,330+bob,h); } if(ok(IMG.nilo_idle)) spr((ok(IMG.nilo_win)?IMG.nilo_win:IMG.nilo_idle),420,345-Math.abs(Math.sin(gt*4))*22,190,false); if(ok(IMG.chispa)) spr(IMG.chispa,850,250+Math.sin(gt*3)*8,96);
   text('Tu recompensa: el cofre del creador',W/2,382,28,C.cream,'center',FONT_T);

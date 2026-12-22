@@ -321,7 +321,7 @@ function drawHazard(z){ const x=z.x-cam.x, y=z.y-cam.y; if(x>W+60||x+z.w<-60) re
     const gl=g.createLinearGradient(0,y-90,0,y+10); gl.addColorStop(0,'#FF9F4300'); gl.addColorStop(1,'#FF9F4355'); g.fillStyle=gl; g.fillRect(x,y-90,z.w,100); }
   else if(z.kind==='jet'){ const base=y+z.h; const vim=worldArt('vent'); const c=(z.t+(z.ph||0))%(z.per||3), gk=z.on?Math.min(1,c/0.16)*Math.min(1,((z.dur||1.1)-c)/0.14+0.15):0; if(!vim) fissure(x+z.w/2,base+2,z.w,z.on?1:(z.warn?0.7:0)); if(z.on) flame(x,base-z.h*gk,z.w,z.h*gk,gt+z.x); else if(z.warn){ flame(x+z.w*0.25,base-30-Math.sin(gt*22)*6,z.w*0.5,30+Math.sin(gt*22)*6,gt+z.x); }
     if(vim){ const w=z.w+30,h=vim.naturalHeight*w/vim.naturalWidth; g.drawImage(vim,x-15,base-h*0.55,w,h); } }
-  else if(z.kind==='drop'){ if(z.st===3) return; const dx=z.st===1?Math.sin(gt*80)*3:0; const im=worldArt('drop'); if(im){ const w=z.w+16,h=im.naturalHeight*w/im.naturalWidth; g.drawImage(im,x-8+dx,y-6,w,h); } else { const ice=!!L.ice, X=x+dx, cw=z.w, ch=z.h, sd=(Math.round(z.x)%7)/7; const cols=ice?['#F4FCFF','#BFE9FF','#6FB6E8','#3d6f9e']:['#F1E8FF','#C9B2FF','#8E6FE0','#4a3a8a'];
+  else if(z.kind==='drop'){ if(z.st===3) return; const dx=z.st===1?Math.sin(gt*80)*3:0; const im=worldArt('drop'); if(im){ const ex=L.world==='gruta'?46:16, w=z.w+ex,h=im.naturalHeight*w/im.naturalWidth; g.drawImage(im,x-ex/2+dx,y-6,w,h); } else { const ice=!!L.ice, X=x+dx, cw=z.w, ch=z.h, sd=(Math.round(z.x)%7)/7; const cols=ice?['#F4FCFF','#BFE9FF','#6FB6E8','#3d6f9e']:['#F1E8FF','#C9B2FF','#8E6FE0','#4a3a8a'];
       g.save(); g.lineJoin='round';
       const spike=(ox,w,h)=>{ const gr=g.createLinearGradient(X+ox,0,X+ox+w,0); gr.addColorStop(0,cols[1]); gr.addColorStop(0.45,cols[0]); gr.addColorStop(1,cols[2]); g.beginPath(); g.moveTo(X+ox-3,y-2); g.lineTo(X+ox+w+3,y-2); g.quadraticCurveTo(X+ox+w*0.78,y+h*0.45,X+ox+w*(0.5+sd*0.12),y+h); g.quadraticCurveTo(X+ox+w*0.2,y+h*0.5,X+ox-3,y-2); g.closePath(); g.fillStyle=gr; g.fill(); g.strokeStyle=cols[3]; g.lineWidth=3; g.stroke();
         g.fillStyle=cols[2]; g.globalAlpha=0.55; g.beginPath(); g.moveTo(X+ox+w*0.62,y+2); g.lineTo(X+ox+w+1,y+2); g.quadraticCurveTo(X+ox+w*0.76,y+h*0.45,X+ox+w*(0.5+sd*0.12),y+h-4); g.closePath(); g.fill(); g.globalAlpha=1;
@@ -367,7 +367,7 @@ function drawOverlay(){ if(!L||!L.movers) return;
       if(sy>-10){ g.strokeStyle='#E8FBFFcc'; g.lineWidth=4; g.beginPath(); for(let x=0;x<=W;x+=16){ const yy=sy+Math.sin((x+cam.x)*0.03+gt*2.2)*4; x?g.lineTo(x,yy):g.moveTo(x,yy); } g.stroke(); } } }
   if(L.dark){ if(!darkCv){ darkCv=document.createElement('canvas'); darkCv.width=W/2; darkCv.height=H/2; } const d=darkCv.getContext('2d'); d.globalCompositeOperation='source-over'; d.clearRect(0,0,W/2,H/2); d.fillStyle=`rgba(8,5,22,${L.dark})`; d.fillRect(0,0,W/2,H/2); d.globalCompositeOperation='destination-out';
     const hole=(x,y,r)=>{ const gr=d.createRadialGradient(x/2,y/2,r*0.12,x/2,y/2,r/2); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,0)'); d.fillStyle=gr; d.beginPath(); d.arc(x/2,y/2,r/2,0,7); d.fill(); };
-    hole(P.x+P.w/2-cam.x,P.y+P.h/2-cam.y,(L.lightR||230)*(pw('light')?1.5:1)+Math.sin(gt*5)*6);
+    hole(P.x+P.w/2-cam.x,P.y+P.h/2-cam.y,(L.lightR||230)*(pw('light')?1.5:1)*(1-0.58*(L.fear||0))+Math.sin(gt*5)*6); if(L.sw) for(const w of L.sw) hole(w.tx-cam.x,w.ty-cam.y,170);
     for(const l of L.lights) if(l.on) hole(l.x-cam.x,l.y-cam.y,l.r*2);
     if(L.fire) for(const f of L.fire) hole(f.x-cam.x,f.y-cam.y,160);
     if(L.boss && L.boss.state!=='sleep') hole(L.boss.lx!==undefined?L.boss.lx-cam.x:W/2,L.boss.ly!==undefined?L.boss.ly-cam.y:H/2,L.boss.lr||900);
@@ -845,11 +845,11 @@ EDEF.gbat={ai:'hang',w:42,h:36,dh:58,col:'#6a5acd',angry:e=>e.mode==='warn'||e.m
 EDEF.babosa={ai:'bud',w:50,h:32,vx:-40,dh:50,col:'#7BE0C3',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,glow:()=>true,glowCol:'#7BE0C355',foot:4};
 
 function updateCart(dt){ const c=L.cart; if(!c) return;
-  if(!P.cartOn && P.x>c.x0 && P.x<c.x1 && P.onGround){ P.cartOn=true; P.rolling=0; if(!c.told){ c.told=true; banner={title:'¡VAGONETA!',sub:'ESPACIO salta los huecos · ↓ agacha la cabeza',t:2.2}; } Sfx.play('slam'); addShake(8); }
+  if(!P.cartOn && P.x>c.x0 && P.x<c.x1 && P.onGround){ P.cartOn=true; P.rolling=0; if(!c.told){ c.told=true; banner={title:'¡VAGONETA!',sub:'ESPACIO salta · ↓ agacha · F dispara a las dianas',t:2.4}; } Sfx.play('slam'); addShake(8); }
   if(P.cartOn){ if(P.x>=c.x1){ P.cartOn=false; P.vx=260; P.vy=-520; floatText(P.x,P.y-40,'¡Fin del trayecto!',C.cream); Sfx.play('crate'); burst(P.x,P.y+P.h,14,'#C98A5B',260,0.5,5,600); }
     else { for(const m of c.cps) if(P.x>m.x && L.cp.x<m.x){ L.cp={x:m.x,y:m.y}; floatText(P.x,P.y-50,'¡Punto de control!',C.mint); Sfx.play('check'); }
       if(P.onGround && Math.random()<0.5) parts.push({x:P.x+rnd(0,10),y:P.y+P.h,vx:rnd(-160,-60),vy:rnd(-120,-20),life:0.3,max:0.3,color:'#FFD166',size:3,grav:400}); } } }
-function drawCart(x,y){ if(spr(IMG.gruta_cart,x,y+10,62)) return; g.fillStyle='#8B5A2B'; g.beginPath(); g.moveTo(x-38,y-30); g.lineTo(x+38,y-30); g.lineTo(x+30,y-2); g.lineTo(x-30,y-2); g.closePath(); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3.5; g.stroke(); g.strokeStyle='#C98A5B'; g.beginPath(); g.moveTo(x-34,y-18); g.lineTo(x+34,y-18); g.stroke();
+function drawCart(x,y){ if(ok(IMG.gruta_ncart)) return; if(spr(IMG.gruta_cart,x,y+10,62)) return; g.fillStyle='#8B5A2B'; g.beginPath(); g.moveTo(x-38,y-30); g.lineTo(x+38,y-30); g.lineTo(x+30,y-2); g.lineTo(x-30,y-2); g.closePath(); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3.5; g.stroke(); g.strokeStyle='#C98A5B'; g.beginPath(); g.moveTo(x-34,y-18); g.lineTo(x+34,y-18); g.stroke();
   for(const wx of [-20,20]){ g.fillStyle='#555a6a'; g.beginPath(); g.arc(x+wx,y+2,10,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); g.beginPath(); g.moveTo(x+wx,y+2); g.lineTo(x+wx+Math.cos(gt*14)*9,y+2+Math.sin(gt*14)*9); g.stroke(); } }
 
 function makeGruta(){
@@ -864,7 +864,7 @@ function makeGruta(){
   b.gemRow(1120,440,3,50,30); b.light(1400,460); b.enemy('topo',1500,G-44);
   b.block(1620,500,180,100); b.block(1800,410,200,190); b.light(1900,290); b.gemRow(1640,440,3,50); b.gemRow(1820,350,3,56); b.chest(2040,G,'g1');
   b.block(1880,20,330,120); b.enemy('gbat',2100,140); b.enemy('topo',2180,G-44); b.gemRow(2300,440,3,50,30);
-  b.check(2540); b.light(2640,460); b.chest(2760,G,'g2'); b.enemy('gbat',2860,20); b.enemy('babosa',2920,G-32); b.sign(3020,'La vagoneta: ESPACIO salta, ↓ agacha la cabeza');
+  b.check(2540); b.light(2640,460); b.chest(2760,G,'g2'); b.enemy('gbat',2860,20); b.enemy('babosa',2920,G-32); b.sign(3020,'Vagoneta: ESPACIO salta, ↓ agacha y F dispara a las dianas');
   // la vagoneta
   lv.cart={x0:3110,x1:5880,cps:[{x:3790,y:G-60},{x:4620,y:G-60},{x:5270,y:G-60}]};
   const low=(x,w=120)=>{ b.haz('low',x,G-150,w,114); b.gemRow(x+10,G-22,3,44); };
@@ -879,7 +879,7 @@ function makeGruta(){
   lv.holes=[6900,7120,7340,7560,7780];
   lv.boss=mkBoss('gruta',7340,G,6740,8040,{name:'Don Topo',sub:'Guardián de la Gruta de Cristal',q:['g7','g8'],gy:G,hole:2,lx:7340,ly:380,lr:1500,reset:(bb)=>{ bb.shots=[]; bb.state='hide'; bb.t=1; },orbAt:()=>({x:7340,y:G-150})});
   lv.drawBack=()=>{ for(const hx of lv.holes){ const x=hx-cam.x; if(x<-100||x>W+100) continue; g.fillStyle='#120c26'; g.beginPath(); g.ellipse(x,G-cam.y+2,56,14,0,0,7); g.fill(); g.strokeStyle='#6b5a8a'; g.lineWidth=4; g.beginPath(); g.ellipse(x,G-cam.y+2,56,14,0,Math.PI,0); g.stroke(); }
-    const c=lv.cart; g.strokeStyle='#6b5a8a'; g.lineWidth=4; const y=G-cam.y-3; for(const s of lv.solids){ if(s.kind||s.x>c.x1||s.x+s.w<c.x0) continue; const x0=Math.max(s.x,c.x0)-cam.x, x1=Math.min(s.x+s.w,c.x1)-cam.x; if(x1<0||x0>W) continue; g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke(); } };
+    const c=lv.cart; g.strokeStyle='#6b5a8a'; g.lineWidth=4; const y=G-cam.y-3; for(const s of lv.solids){ if(s.kind||s.x>c.x1||s.x+s.w<c.x0) continue; const x0=Math.max(s.x,c.x0)-cam.x, x1=Math.min(s.x+s.w,c.x1)-cam.x; if(x1<0||x0>W) continue; const ri=IMG.gruta_rail; if(ok(ri)){ const rh=30, rw=rh*ri.naturalWidth/ri.naturalHeight*0.9; g.save(); g.beginPath(); g.rect(x0,y-40,x1-x0,60); g.clip(); for(let xx=Math.floor((Math.max(s.x,c.x0))/rw)*rw-cam.x; xx<x1; xx+=rw) g.drawImage(ri,xx-2,y-rh+12,rw+4,rh); g.restore(); } else { g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke(); } } };
   return b.finish(60,G-60);
 }
 BOSS.gruta={ barCol:'#B48CFF', tip:'Mira dónde tiembla la tierra y písale la cabeza en cuanto asome.',

@@ -545,7 +545,7 @@ function updatePlayer(dt){
         if(full && !P.chargeFull){ P.chargeFull=true; Sfx.play('check'); } }
       else { const big=P.charge>=0.65 && P.ammo>=2; P.ammo-=big?2:1; P.charge=0; P.fireCd=big?0.6:0.4; P.fireT=0.3;
         (L.fire=L.fire||[]).push({x:P.x+P.w/2+P.face*34,y:P.y+P.h/2-8,vx:P.face*(big?620:760),t:0,big,r:big?46:26,life:big?1.7:0.9}); Sfx.play(big?'slam':'spring'); P.sx=big?1.25:1.12; if(big){ addShake(7); P.vx-=P.face*240; } } } }
-  else if(pressed.fire && !save.up.fire && L.id!=='hub'){ floatText(P.x+P.w/2,P.y-30,'Compra el Escupefuego en la forja',C.cream); }
+  else if(pressed.fire && !save.up.fire && L.id!=='hub' && !P.cartOn){ floatText(P.x+P.w/2,P.y-30,'Compra el Escupefuego en la forja',C.cream); }
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0 && !P.cartOn){ P.rolling=PHYS.rollT; P.vx=P.face*PHYS.roll; Sfx.play('roll'); if(P.onGround) dust(P.x+P.w/2,P.y+P.h,P.face); }
   if(P.rolling>0){ P.rolling-=dt; P.vx = P.face*PHYS.roll*(0.6+0.4*(P.rolling/PHYS.rollT)); if(P.rolling<=0) P.rollCd=PHYS.rollCd; if(Math.random()<0.5) parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10+rnd(-10,10),vx:-P.face*60,vy:0,life:0.25,max:0.25,color:'#fff',size:4,grav:0}); }
   else {
@@ -1059,6 +1059,7 @@ function drawNilo(x,y,face,sx,sy,rollT,alpha=1,run=0){
   g.restore();
 }
 function drawPlayer(){
+  if(typeof drawCartRider==='function' && drawCartRider()) return;
   const cx=P.x+P.w/2-cam.x, cy=P.y+P.h/2-cam.y+4;
   // bufanda
   if(!ok(IMG.nilo_idle) && P.rolling<=0){ g.strokeStyle=C.sky; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(cx,cy+6); for(const s of P.scarf) g.lineTo(s.x-cam.x,s.y-cam.y); g.stroke(); g.lineCap='butt'; }
@@ -1210,7 +1211,23 @@ function drawBoss(){
       let fill = i+1<b.phase?0 : (i+1>b.phase?1 : b.hp/(b.armor?2:1)); if(fill>0){ g.fillStyle=i===2?C.danger:'#B04ACB'; rr(sx,90,seg*fill,22,8); g.fill(); } }
     outlined('Gran Zarza · fase '+b.phase+' de 3',W/2,142,20,C.cream,C.ink,'center',5); outlined(b.armor?'Devuélvele sus piedras con el giro (X), o rueda (R) contra sus pies a un lado y al otro para marearla':'¡Sin armadura! Basta un golpe: una pedrada devuelta o saltar sobre su cabeza si la mareas',W/2,170,16,b.armor?C.cream:C.sun,C.ink,'center',4); }
 }
-function drawStar(x,y,r){ g.fillStyle=C.sun; g.beginPath(); for(let i=0;i<10;i++){ const rr2=i%2?r*0.45:r, a=i/10*Math.PI*2-Math.PI/2; g.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } g.closePath(); g.fill(); }
+function drawStar(x,y,r,off){ const pts=[]; for(let i=0;i<10;i++){ const rr2=i%2?r*0.5:r, a=i/10*Math.PI*2-Math.PI/2; pts.push([x+Math.cos(a)*rr2,y+Math.sin(a)*rr2]); }
+  const path=()=>{ g.beginPath(); for(let i=0;i<10;i++){ const p=pts[i], q=pts[(i+1)%10], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2; i?g.quadraticCurveTo(p[0],p[1],mx,my):g.moveTo(mx,my); } const p=pts[0], q=pts[1]; g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2); g.closePath(); };
+  g.save(); g.lineJoin='round'; const big=r>14;
+  if(off){ g.globalAlpha=1; path(); g.fillStyle='#17143f'; g.fill(); g.strokeStyle='#4a4690'; g.lineWidth=big?4:2; g.stroke(); g.restore(); return; }
+  if(big){ g.shadowColor='#FFD24A'; g.shadowBlur=r*0.7; } path(); const gr=g.createLinearGradient(x,y-r,x,y+r); gr.addColorStop(0,'#FFF3A6'); gr.addColorStop(0.5,'#FFC93C'); gr.addColorStop(1,'#F08A24'); g.fillStyle=gr; g.fill(); g.shadowBlur=0;
+  g.strokeStyle='#7a3d0c'; g.lineWidth=big?4.5:2; g.stroke();
+  g.save(); path(); g.clip(); g.fillStyle='#ffffff66'; g.beginPath(); g.ellipse(x-r*0.25,y-r*0.38,r*0.5,r*0.26,-0.5,0,7); g.fill(); g.fillStyle='#c9600f44'; g.beginPath(); g.ellipse(x+r*0.2,y+r*0.75,r*0.9,r*0.4,0,0,7); g.fill(); g.restore();
+  if(big){ const tw=0.5+0.5*Math.sin(gt*4+x); g.fillStyle=`rgba(255,255,255,${0.5+0.5*tw})`; const sx=x+r*0.62, sy=y-r*0.72, s=r*0.22*(0.7+0.3*tw); g.beginPath(); g.moveTo(sx,sy-s); g.quadraticCurveTo(sx,sy,sx+s,sy); g.quadraticCurveTo(sx,sy,sx,sy+s); g.quadraticCurveTo(sx,sy,sx-s,sy); g.quadraticCurveTo(sx,sy,sx,sy-s); g.fill(); }
+  g.restore(); }
+// confeti de fiesta: serpentinas que giran, chispas y estrellitas
+function drawConfetti(n=46){ const cols=[['#FFC93C','#c98a12'],['#5BD6A0','#2f9a6e'],['#FF7A7E','#c23a44'],['#6CC4FF','#2d7fc4'],['#C9A2FF','#8556d6']];
+  for(let i=0;i<n;i++){ const h1=(i*0.618)%1, h2=(i*0.377)%1, sp=70+h2*90, x=((i*137+Math.sin(gt*0.9+i)*40+gt*14*(h1-0.5))%W+W)%W, y=((i*71+gt*sp)%(H+60))-30, c=cols[i%5], kind=i%4;
+    g.save(); g.translate(x,y); g.rotate(gt*(1+h1*2)+i);
+    if(kind===3){ drawStar(0,0,7+h2*4); }
+    else if(kind===2){ g.strokeStyle=c[0]; g.lineWidth=4; g.lineCap='round'; g.beginPath(); for(let k=0;k<=12;k++){ const t=k/12, px=(t-0.5)*46, py=Math.sin(t*9+gt*5+i)*7; k?g.lineTo(px,py):g.moveTo(px,py); } g.stroke(); }
+    else { const fl=Math.cos(gt*(3+h2*4)+i*1.7), w=10+h1*8, hh=16+h2*8; g.scale(1,fl); g.fillStyle=fl>0?c[0]:c[1]; rr(-w/2,-hh/2,w,hh,3); g.fill(); g.fillStyle='#ffffff55'; rr(-w/2+2,-hh/2+2,w/3,hh-4,2); g.fill(); }
+    g.restore(); } }
 
 function drawChase(){ const ch=L.chase; if(!ch) return; if(ch.custom){ ch.custom(ch); return; }
   const draw=(x,y,rot)=>{ g.save(); g.translate(x-cam.x,y-cam.y); g.rotate(rot);
@@ -1526,8 +1543,8 @@ function drawAlbum(){
 }
 
 function drawResults(){
-  const r=run.result; g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H);
-  for(let i=0;i<40;i++){ const a=gt*0.5+i; g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC'][i%4]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
+  const r=run.result; g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); { const bi=IMG[r.world+'_bg']||IMG.bg; if(ok(bi)){ const sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight); g.drawImage(bi,(W-bi.naturalWidth*sc)/2,(H-bi.naturalHeight*sc)/2,bi.naturalWidth*sc,bi.naturalHeight*sc); const og=g.createLinearGradient(0,0,0,H); og.addColorStop(0,'rgba(22,18,70,0.80)'); og.addColorStop(1,'rgba(22,18,70,0.93)'); g.fillStyle=og; g.fillRect(0,0,W,H); } }
+  drawConfetti();
   if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
   outlined(WORLDS[r.world].done||'¡Bosque Brote recuperado!',W/2,90,54,C.sun,C.ink);
   text(WORLDS[r.world].doneSub||'La Gran Zarza vuelve a florecer y el primer Orbe de idea ilumina la plaza.',W/2,150,20,C.cream,'center'); if(r.power) drawPowerNote(r.power);
@@ -1535,7 +1552,7 @@ function drawResults(){
   rows.forEach((row,i)=>{ const y=186+i*64; g.fillStyle='#2B2680'; rr(300,y,680,56,16); g.fill(); text(row[0],330,y+28,24,C.cream,'left',FONT_T); text(row[1],950,y+28,26,C.sun,'right',FONT_T);
     if(row[2]!==null){ g.fillStyle='#ffffff22'; rr(560,y+22,220,12,6); g.fill(); g.fillStyle=C.mint; rr(560,y+22,220*row[2],12,6); g.fill(); } });
   const stars = (r.gems/r.total>=0.8?1:0) + (r.cards>=6?1:0) + (r.secret?1:0);
-  for(let i=0;i<3;i++){ g.globalAlpha=i<stars?1:0.25; drawStar(560+i*80,548,26); } g.globalAlpha=1;
+  for(let i=0;i<3;i++){ drawStar(560+i*80,548+(i<stars?Math.sin(gt*3+i)*3:0),30,i>=stars); }
   socBtn(240,600,390,64,'Repaso jugable (opcional) ★',false,false); socBtn(650,600,390,64,'Volver a la plaza ▸',true,true);
   text(`+${r.banked||0} gemas a la forja de Bombo (tienes ${save.wallet||0}). Reto: 3 estrellas = 80 % de gemas, 6 cartas y la zona secreta.`,W/2,690,16,'#ffffffcc','center');
 }

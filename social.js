@@ -174,7 +174,7 @@ function drawReview(){ const w = rv.w, R = REVIEW[w], bg = IMG[R.bg];
     text(`${rv.qs.length} preguntas de lo que has visto en este mundo. No pierdes nada: es para comprobar qué te llevas.`,W/2,414,17,'#ffffffbb','center'); socBtn(490,446,300,60,'¡Empezar! ▸',true); return; }
   if(rv.ph==='end'){ g.fillStyle='#1F1B5Cee'; rr(200,120,880,540,30); g.fill(); g.strokeStyle=C.sun; g.lineWidth=5; rr(200,120,880,540,30); g.stroke();
     outlined(rv.okN>=4?'¡Lo tienes clarísimo!':rv.okN>=2?'¡Buen repaso!':'Para la próxima sale mejor',W/2,190,46,C.sun,C.ink); text(`Has acertado ${rv.okN} de ${rv.qs.length}`,W/2,254,28,C.cream,'center',FONT_T);
-    for(let i=0;i<rv.qs.length;i++){ g.globalAlpha = i<rv.okN ? 1 : 0.25; drawStar(W/2-(rv.qs.length-1)*36+i*72,326,26); } g.globalAlpha=1;
+    for(let i=0;i<rv.qs.length;i++){ drawStar(W/2-(rv.qs.length-1)*36+i*72,326,28,i>=rv.okN); }
     text(`+${rv.okN*15} puntos para tu ficha. Cuenta tu mejor resultado, así que puedes repetirlo.`,W/2,398,18,'#ffffffcc','center');
     text('¿Quieres dejar una reflexión corta? Es opcional y solo la ve el profe.',W/2,500,19,C.cream,'center');
     socBtn(250,560,380,70,'Escribir mi reflexión ✎',rv.sel===0,true); socBtn(650,560,380,70,'Volver a la plaza ▸',rv.sel===1,false); return; }
