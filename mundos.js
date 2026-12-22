@@ -274,7 +274,7 @@ function drawHazard(z){ const x=z.x-cam.x, y=z.y-cam.y; if(x>W+60||x+z.w<-60) re
   else if(z.kind==='drop'){ if(z.st===3) return; const dx=z.st===1?Math.sin(gt*80)*3:0; const im=worldArt('drop'); if(im){ const w=z.w+16,h=im.naturalHeight*w/im.naturalWidth; g.drawImage(im,x-8+dx,y-6,w,h); } else { g.fillStyle=L.ice?'#CFEFFF':'#B9A2FF'; g.beginPath(); g.moveTo(x+dx,y); g.lineTo(x+z.w+dx,y); g.lineTo(x+z.w/2+dx,y+z.h); g.closePath(); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); g.fillStyle='#ffffffaa'; g.beginPath(); g.moveTo(x+6+dx,y+3); g.lineTo(x+14+dx,y+3); g.lineTo(x+z.w/2-2+dx,y+z.h-14); g.fill(); } }
   else if(z.kind==='crusher'){ const im=worldArt('crusher'); g.fillStyle='#3a3c48'; g.fillRect(x+z.w/2-8,z.y0-cam.y-600,16,600+(z.y-z.y0)); if(im){ g.drawImage(im,x-6,y-6,z.w+12,z.h+12); } else { g.fillStyle='#8f93a3'; rr(x,y,z.w,z.h,10); g.fill(); g.strokeStyle=C.ink; g.lineWidth=4; rr(x,y,z.w,z.h,10); g.stroke(); g.fillStyle=C.ink; const ey=y+z.h*0.45; g.fillRect(x+z.w*0.2,ey,z.w*0.2,5); g.fillRect(x+z.w*0.6,ey,z.w*0.2,5); g.fillRect(x+z.w*0.35,ey+18,z.w*0.3,5); g.fillStyle='#55586a'; for(let i=6;i<z.w-6;i+=18){ g.beginPath(); g.moveTo(x+i,y+z.h); g.lineTo(x+i+9,y+z.h+14); g.lineTo(x+i+18,y+z.h); g.fill(); } } if(z.warn) hintBubble(x+z.w/2,y+z.h+30); }
   else if(z.kind==='low'){ const im=worldArt('drop'); if(im){ const h=z.h+10, w=im.naturalWidth*h/im.naturalHeight; for(let xx=x-4;xx<x+z.w;xx+=w*0.8) g.drawImage(im,xx,y-6,w,h); } else { g.fillStyle='#8d7bd6'; for(let i=0;i<z.w;i+=30){ g.beginPath(); g.moveTo(x+i,y); g.lineTo(x+i+30,y); g.lineTo(x+i+15,y+z.h); g.fill(); } } }
-  else if(z.kind==='spike'){ const im=worldArt('spikes')||IMG.thorns; if(ok(im)){ g.save(); g.beginPath(); g.rect(x-4,y-8,z.w+8,z.h+16); g.clip(); if(z.rot){ g.translate(x+z.w/2,y+z.h/2); g.rotate(z.rot); g.translate(-(x+z.w/2),-(y+z.h/2)); } const hh=z.rot&&Math.abs(Math.sin(z.rot))>0.5?z.w+20:z.h+20, w=im.naturalWidth*hh/im.naturalHeight; const span=z.rot&&Math.abs(Math.sin(z.rot))>0.5?z.h:z.w; const ox=x+z.w/2-span/2, oyy=y+z.h/2-hh/2+4; for(let xx=ox-6;xx<ox+span+6;xx+=w*0.8) g.drawImage(im,xx,oyy,w,hh); g.restore(); } }
+  else if(z.kind==='spike'){ const im=worldArt('spikes')||IMG.thorns; if(ok(im)){ g.save(); g.beginPath(); g.rect(x-4,y-8,z.w+8,z.h+16); g.clip(); if(z.rot){ g.translate(x+z.w/2,y+z.h/2); g.rotate(z.rot); g.translate(-(x+z.w/2),-(y+z.h/2)); } const hh=z.rot&&Math.abs(Math.sin(z.rot))>0.5?z.w+20:z.h+20, w=im.naturalWidth*hh/im.naturalHeight; const span=z.rot&&Math.abs(Math.sin(z.rot))>0.5?z.h:z.w; const ox=x+z.w/2-span/2, oyy=y+z.h/2-hh/2+4; if(im!==IMG.thorns){ const n=Math.max(1,Math.round(span/w)), dw=span/n; for(let i=0;i<n;i++) g.drawImage(im,ox+i*dw,oyy,dw,hh); } else for(let xx=ox-6;xx<ox+span+6;xx+=w*0.8) g.drawImage(im,xx,oyy,w,hh); g.restore(); } }
 }
 function drawExtrasBack(){ if(!L.movers) return;
   if(L.drawBack) L.drawBack();
@@ -372,16 +372,17 @@ const WORLD_INTRO = {
 function worldIntro(id){ const key='intro_'+id; if(save[key]||id==='bosque'&&save.orbs.bosque) return; const lines=WORLD_INTRO[id]; if(!lines) return; save[key]=true; persist(); dialog={i:0,lines,done:()=>{}}; scene='dialog'; }
 
 // ---------------- plaza: puerta del Castillo Gris ----------------
-const GATE = {x:540, w:90};
+const GATE = {x:927, w:90};
 function castleOpen(){ if(window.NILO_PRUEBA) return true; return ['bosque','lago','volcan','cumbre','gruta'].every(k=>save.orbs[k]); }
-function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<44; L.gateNear=near;
+function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<34; L.gateNear=near;
+  if(scene==='play' && (pressed.story || hit(STORYBTN.x,STORYBTN.y,STORYBTN.w,STORYBTN.h))){ Sfx.play('select'); openStory('play'); return true; }
   if(castleOpen() && !save.seenGate && scene==='play'){ save.seenGate=true; persist(); dialog={i:0,lines:[{who:'vera',t:'¡Los cinco orbes! Mira, Nilo: se ha abierto la escalera de nubes al Castillo Gris.'},{who:'vera',t:'El Sr. Aburrido no es malo. Solo ha olvidado jugar. Enséñale tú.'}],done:()=>{}}; scene='dialog'; return true; }
   if(near && (pressed.up||pressed.act)){ if(castleOpen()){ Sfx.play('portal'); flash=0.5; startLevel('castillo'); return true; } else { floatText(GATE.x,P.y-40,`Faltan ${5-['bosque','lago','volcan','cumbre','gruta'].filter(k=>save.orbs[k]).length} orbes`,C.cream); Sfx.play('ko'); return true; } }
   if(near) for(const p of L.portals) p.near=false;
   return false; }
-function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-cam.y, cx=639-cam.x, cy=by-382+Math.sin(gt*1.2)*4;
+function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-cam.y, cx=1000-cam.x, cy=by-352+Math.sin(gt*1.2)*4;
   // castillo flotando sobre el portal central y escalera de nubes que sube entre los portales 2 y 3
-  if(ok(IMG.hub_step) && open){ const st=[[0,-46,62],[10,-112,56],[-4,-176,50],[12,-238,46],[40,-296,42],[70,-346,38]]; st.forEach((s,i)=>{ const k=0.75+0.25*Math.sin(gt*2+i); g.globalAlpha=0.94; spr(IMG.hub_step,x+s[0],by+s[1]+Math.sin(gt*1.6+i)*3,s[2]*145/281); g.globalAlpha=1; }); }
+  if(ok(IMG.hub_step) && open){ const st=[[0,-46,62],[8,-112,56],[-2,-176,50],[14,-232,46],[36,-282,42],[58,-322,38]]; st.forEach((s,i)=>{ const k=0.75+0.25*Math.sin(gt*2+i); g.globalAlpha=0.94; spr(IMG.hub_step,x+s[0],by+s[1]+Math.sin(gt*1.6+i)*3,s[2]*145/281); g.globalAlpha=1; }); }
   if(ok(IMG.hub_castle)){ g.save(); if(!open){ g.globalAlpha=0.72; g.filter='brightness(0.78) saturate(0.6)'; } spr(IMG.hub_castle,cx,cy,150); g.restore(); if(open){ const gl=g.createRadialGradient(cx,cy-52,2,cx,cy-52,26); gl.addColorStop(0,'#FFE9A6cc'); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(cx-26,cy-78,52,52); } }
   g.font=`800 15px ${FONT_B}`; const nm='6. Castillo Gris'; const tw=g.measureText(nm).width+22; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,cy-6,tw,26,13); g.fill(); text(nm,cx,cy+7,15,open?C.sun:C.cream,'center');
   if(!open && ok(IMG.hub_step)){ g.globalAlpha=0.5; spr(IMG.hub_step,x,by-46,62*145/281); g.globalAlpha=1; }
@@ -408,7 +409,7 @@ function drawEnding(){ const k=clamp((ending.i+ending.t)/2,0,1);
   if(ending.i<ENDING.length) drawDialogBox(ENDING[ending.i]);
   else { g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); outlined('FIN',W/2,200,120,C.sun,C.ink,'center',16); outlined('Nilo y los Cinco Portales',W/2,300,44,'#FFF6DE',C.ink,'center',9);
     text('Has devuelto el juego y el color al reino.',W/2,370,24,C.cream,'center',FONT_T); text(`Cartas del álbum: ${Object.keys(save.cards).length} de ${QUESTIONS.length}`,W/2,420,22,C.sun,'center',FONT_T);
-    text('Una idea de Jero García · Nimolearn',W/2,480,18,'#ffffffcc','center'); text('ENTER para seguir',W/2,560,20,C.cream,'center',FONT_T); } }
+    text('Creado por @NimoLearn · Una idea de Jero García',W/2,480,18,'#ffffffcc','center'); text('ENTER para seguir',W/2,560,20,C.cream,'center',FONT_T); } }
 
 // ---------------- álbum por mundos ----------------
 let albumPage=0;
@@ -477,7 +478,7 @@ function makeLago(){
     b.sign(640,'Las conchas con burbujas te devuelven el aire',100); b.zone('air',900,70,60,30);
   b.enemy('puffer',1040,-140,{range:90}); b.chest(1190,100,'l1'); b.gemRow(960,-40,4,50,30);
   // el fondo: columnas de roca
-  b.sign(1330,'A los peces: torpedo (R) o giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
+  b.sign(1085,'A los peces: torpedo (R) o giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
   b.gemCol(1400,160,8,50);
   b.block(1650,260,130,340); b.thorn(1650,130,260);
   b.block(1980,-700,130,930); b.haz('spike',1980,230,130,26,{rot:Math.PI});
@@ -541,7 +542,7 @@ BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el
     else if(b.state==='ink'){ if(b.t<=0){ const n=2+b.phase; for(let i=0;i<n;i++){ const a=Math.atan2(P.y+P.h/2-b.y,P.x+P.w/2-(b.x+b.face*120))+(i-(n-1)/2)*0.3; b.shots.push({x:b.x+b.face*120,y:b.y,vx:Math.cos(a)*220*speed,vy:Math.sin(a)*220*speed,t:0,r:17,life:5,col:'#3a2a5c'}); } Sfx.play('jump'); b.state='idle'; b.t=1.6/speed; } }
     else if(b.state==='aim'){ if(b.t>0.3) b.y=lerp(b.y,py,dt*3.5); if(b.t<=0){ b.state='charge'; Sfx.play('slam'); } }
     else if(b.state==='charge'){ b.x+=b.dir*800*speed*dt; if(Math.random()<0.8) bubbles(b.x-b.dir*150,b.y+rnd(-60,60),1);
-      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; b.face=-b.dir; if(b.n>0){ b.state='aim'; b.t=0.7/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=2.6; } } }
+      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; if(b.n>0){ b.state='aim'; b.t=0.7/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=2.6; b.face=b.dir; } } }
     else if(b.state==='crash'){ b.y=lerp(b.y,bot-30,dt*0.5); if(b.t<=0){ b.state='idle'; b.t=0.7/speed; } } },
   weak(b){ return b.state==='crash' ? {x:b.x+b.face*150-55,y:b.y-165,w:110,h:110} : null; },
   body(b){ return b.state==='crash'?null:(b.state==='charge'?{x:b.x-150,y:b.y-80,w:300,h:160}:{x:b.x-115,y:b.y-65,w:230,h:130}); },
