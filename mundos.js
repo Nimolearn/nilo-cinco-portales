@@ -38,6 +38,7 @@ function loadImgs(list, ext='png'){ list.forEach(n=>{ const im=new Image(); im.s
 // suelos, bloques y plataformas propios de cada mundo (tools/tiles.py los genera y da estos valores)
 const TILE={ lago:{dirt:['#4a717d','#1f2f34'],platTop:0.08}, volcan:{dirt:['#4a2b27','#1f1210'],platTop:0.088}, cumbre:{dirt:['#7d94a5','#343e45'],platTop:0.086}, gruta:{dirt:['#3e3355','#1a1523'],platTop:0.082}, castillo:{dirt:['#666765','#2b2b2a'],platTop:0.063} };
 function tileInfo(){ const t=L&&TILE[L.world]; return (t&&ok(IMG[L.world+'_ground']))?t:{}; }
+loadImgs(['vera_hi','vera_talk','vera_happy','bombo_hi','bombo_talk','bombo_happy']);
 loadImgs(['lago_plat','volcan_ground','volcan_block','volcan_plat','cumbre_ground','cumbre_block','cumbre_plat','gruta_ground','gruta_block','gruta_plat','castillo_ground','castillo_block','castillo_plat']);
 function worldArt(k){ if(!L||!L.world) return null; const im=IMG[L.world+'_'+k]; return ok(im)?im:null; }
 const SPEAKERS = {};
@@ -383,7 +384,7 @@ function updateEnding(dt){ ending.t+=dt; if(ending.t>0.5 && (pressed.act||presse
 function drawEnding(){ const k=clamp((ending.i+ending.t)/2,0,1);
   if(ok(IMG.plaza)){ g.filter=`grayscale(${(1-k).toFixed(2)})`; g.drawImage(IMG.plaza,0,0,W,H); g.filter='none'; } else { g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); }
   for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.globalAlpha=k; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); } g.globalAlpha=1;
-  const G=600; spr(IMG.nilo_idle,520,G+Math.abs(Math.sin(gt*5))*-26,110); drawVera(380,G,150); drawBombo(900,G,165);
+  const G=600; spr(IMG.nilo_idle,520,G+Math.abs(Math.sin(gt*5))*-26,110); drawVera(380,G-Math.abs(Math.sin(gt*5+1))*14,150,'happy'); drawBombo(900,G-Math.abs(Math.sin(gt*5+2))*14,165,'happy');
   if(k>0.5 && ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,720,G-30+Math.abs(Math.sin(gt*6))*-18,210); else { g.save(); if(k>0.5) g.filter=`hue-rotate(${Math.round(gt*40)%360}deg) saturate(${1+k})`; drawAburrido(720,G-150,0.9); g.restore(); }
   const ORB=['#7BD88F','#3DA9FC','#FF9F43','#DDF3FF','#B48CFF']; for(let i=0;i<5;i++){ const a=gt*1.2+i*Math.PI*2/5; const ox=640+Math.cos(a)*170, oy=210+Math.sin(a)*60; const gl=g.createRadialGradient(ox,oy,3,ox,oy,40); gl.addColorStop(0,'#fff'); gl.addColorStop(0.4,ORB[i]); gl.addColorStop(1,ORB[i]+'00'); g.fillStyle=gl; g.beginPath(); g.arc(ox,oy,40,0,7); g.fill(); }
   if(ending.i<ENDING.length) drawDialogBox(ENDING[ending.i]);
