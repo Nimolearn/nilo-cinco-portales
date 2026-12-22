@@ -473,6 +473,7 @@ function makeLago(){
   b.gnd(-400,760,S-50); b.gnd(360,940,100); b.gnd(1300,7500,G); b.block(8440,-700,400,1400);
   b.sign(200,'¡Al agua! Flechas: nadar · ESPACIO: impulso · SHIFT: torpedo',S-50);
   b.gemRow(390,S-110,5,52,46); b.gemCol(660,S+90,6,62);
+  b.sign(520,'A los peces se les golpea con el torpedo (SHIFT) o el giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
   b.sign(790,'Las conchas con burbujas te devuelven el aire',100); b.zone('air',900,70,60,30);
   b.enemy('puffer',1040,-140,{range:90}); b.chest(1190,100,'l1'); b.gemRow(960,-40,4,50,30);
   // el fondo: columnas de roca
