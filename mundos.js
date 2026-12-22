@@ -40,11 +40,11 @@ const TILE={ lago:{dirt:['#4a717d','#1f2f34'],platTop:0.08}, volcan:{dirt:['#4a2
 function tileInfo(){ const t=L&&TILE[L.world]; return (t&&ok(IMG[L.world+'_ground']))?t:{}; }
 loadImgs(['ctrl_pad','ctrl_phone','ctrl_keys']);
 loadImgs(['nilo_dj','nilo_dive','nilo_win','nilo_win2','nilo_dance']);
-loadImgs(['vera_hi','vera_talk','vera_happy','bombo_hi','bombo_talk','bombo_happy','vera_scared','vera_sad','bombo_scared','bombo_sad']);
+loadImgs(['vera_hi','vera_talk','vera_happy','bombo_hi','bombo_talk','bombo_happy','vera_scared','vera_sad','bombo_scared','bombo_sad','hub_castle','hub_step']);
 loadImgs(['lago_plat','volcan_ground','volcan_block','volcan_plat','cumbre_ground','cumbre_block','cumbre_plat','gruta_ground','gruta_block','gruta_plat','castillo_ground','castillo_block','castillo_plat']);
 function worldArt(k){ if(!L||!L.world) return null; const im=IMG[L.world+'_'+k]; return ok(im)?im:null; }
 const SPEAKERS = {};
-function drawPortrait(who){ const im=IMG['b_'+who+'_happy']; if(ok(im)){ const h=150, w=im.naturalWidth*h/im.naturalHeight; g.drawImage(im,240-w/2,570-h/2,w,h); } else if(who==='aburrido2'){ drawAburrido(240,580,0.8); } else { g.fillStyle=(SPEAKERS[who]||['',C.cream])[1]; g.beginPath(); g.arc(240,570,48,0,7); g.fill(); g.fillStyle=C.ink; g.beginPath(); g.arc(224,560,6,0,7); g.arc(256,560,6,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.beginPath(); g.arc(240,576,20,0.2,Math.PI-0.2); g.stroke(); } }
+function drawPortrait(who){ const im=IMG['b_'+who+'_happy']; if(ok(im)){ const k=Math.min(146/im.naturalHeight,132/im.naturalWidth), w=im.naturalWidth*k, h=im.naturalHeight*k; g.drawImage(im,240-w/2,570-h/2,w,h); } else if(who==='aburrido2'){ drawAburrido(240,580,0.8); } else { g.fillStyle=(SPEAKERS[who]||['',C.cream])[1]; g.beginPath(); g.arc(240,570,48,0,7); g.fill(); g.fillStyle=C.ink; g.beginPath(); g.arc(224,560,6,0,7); g.arc(256,560,6,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.beginPath(); g.arc(240,576,20,0.2,Math.PI-0.2); g.stroke(); } }
 
 // ---------------- constructor de niveles ----------------
 function baseLevel(id,w){ const W0=WORLDS[id]; return {id, world:id, name:W0.name, w, ground:600, solids:[], plats:[], crates:[], gems:[], enemies:[], thorns:[], springs:[], chests:[], checkpoints:[], signs:[], vines:[], cross:null, chase:null, boss:null, orb:null, secretZones:[], secretFound:{}, kill:900, palette:id, shots:[], movers:[], crumbles:[], blinks:[], hazards:[], zones:[], lights:[], safe:true}; }
@@ -361,15 +361,13 @@ function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<44; L.gateNear=ne
   if(near && (pressed.up||pressed.act)){ if(castleOpen()){ Sfx.play('portal'); flash=0.5; startLevel('castillo'); return true; } else { floatText(GATE.x,P.y-40,`Faltan ${5-['bosque','lago','volcan','cumbre','gruta'].filter(k=>save.orbs[k]).length} orbes`,C.cream); Sfx.play('ko'); return true; } }
   if(near) for(const p of L.portals) p.near=false;
   return false; }
-function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(); const by=L.ground-cam.y;
-  // puerta del castillo
-  const im=IMG.hub_gate; const fy=ok(im)?70:Math.sin(gt*1.5)*5; g.save(); g.globalAlpha=open?1:0.55;
-  if(ok(im)){ if(!open) g.filter='grayscale(1) brightness(0.8)'; spr(im,x,by+6,175); }
-  else { g.fillStyle=open?'#f4f1ff':'#b9bccb'; cloudShape(x,by-200+fy,1.0); g.fillStyle=open?'#6a5acd':'#6b6f80'; rr(x-20,by-246+fy,40,54,18); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; rr(x-20,by-246+fy,40,54,18); g.stroke(); g.fillStyle=C.sun; g.beginPath(); g.arc(x+10,by-218+fy,3.5,0,7); g.fill(); }
-  g.restore();
-  if(open && !ok(im)){ for(let i=0;i<5;i++){ const t=i/5; g.globalAlpha=0.5+0.4*Math.sin(gt*3+i); g.fillStyle=['#FF8FA3','#FFD166','#9BE3B5','#8FD3FF','#B9A2FF'][i]; rr(x-40+i*4,by-30-i*30,80-i*8,12,6); g.fill(); } g.globalAlpha=1; }
-  g.font=`800 15px ${FONT_B}`; const nm='6. Castillo Gris'; const tw=g.measureText(nm).width+22; g.fillStyle='#1F1B5Cdd'; rr(x-tw/2,by-286+fy,tw,26,13); g.fill(); text(nm,x,by-273+fy,15,open?C.sun:C.cream,'center');
-  if(L.gateNear) hint(x,by-316,open?'↑ o E para subir':'Se abre con los cinco orbes'); }
+function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-cam.y, cx=639-cam.x, cy=by-382+Math.sin(gt*1.2)*4;
+  // castillo flotando sobre el portal central y escalera de nubes que sube entre los portales 2 y 3
+  if(ok(IMG.hub_step) && open){ const st=[[0,-46,62],[10,-112,56],[-4,-176,50],[12,-238,46],[40,-296,42],[70,-346,38]]; st.forEach((s,i)=>{ const k=0.75+0.25*Math.sin(gt*2+i); g.globalAlpha=0.94; spr(IMG.hub_step,x+s[0],by+s[1]+Math.sin(gt*1.6+i)*3,s[2]*145/281); g.globalAlpha=1; }); }
+  if(ok(IMG.hub_castle)){ g.save(); if(!open){ g.globalAlpha=0.72; g.filter='brightness(0.78) saturate(0.6)'; } spr(IMG.hub_castle,cx,cy,150); g.restore(); if(open){ const gl=g.createRadialGradient(cx,cy-52,2,cx,cy-52,26); gl.addColorStop(0,'#FFE9A6cc'); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(cx-26,cy-78,52,52); } }
+  g.font=`800 15px ${FONT_B}`; const nm='6. Castillo Gris'; const tw=g.measureText(nm).width+22; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,cy-6,tw,26,13); g.fill(); text(nm,cx,cy+7,15,open?C.sun:C.cream,'center');
+  if(!open && ok(IMG.hub_step)){ g.globalAlpha=0.5; spr(IMG.hub_step,x,by-46,62*145/281); g.globalAlpha=1; }
+  if(L.gateNear) hint(x,by+32,open?'↑ o tecla E para subir al castillo':'La escalera de nubes se abre con los cinco orbes'); }
 function cloudShape(x,y,s){ g.beginPath(); g.arc(x-40*s,y,30*s,0,7); g.arc(x,y-16*s,40*s,0,7); g.arc(x+42*s,y,30*s,0,7); g.arc(x,y+8*s,34*s,0,7); g.fill(); }
 
 // ---------------- final ----------------
@@ -421,12 +419,12 @@ drawAlbum = function(){
     if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(t.x+6,t.y+6,t.w-12,24,8); g.fill(); text(q.cat,t.x+t.w/2,t.y+18,12,C.ink,'center',FONT_T);
       const tl=wrapText(q.card,t.w-14,`800 15px ${FONT_T}`); tl.slice(0,3).forEach((l,k)=>text(l,t.x+t.w/2,t.y+48+k*18+(3-Math.min(3,tl.length))*9,15,'#3B2414','center',FONT_T)); }
     else { text('?',t.x+t.w/2,t.y+t.h/2-4,40,'#b39d74','center',FONT_T); text('Sin descubrir',t.x+t.w/2,t.y+t.h-14,11,'#9c8762','center'); } });
-  const q=list[albumSel]; if(!q) return; const has=save.cards[q.id], rx=BKR.x+BKR.w/2;
-  if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(BKR.x+10,BKR.y+26,BKR.w-20,32,14); g.fill(); text(q.cat,rx,BKR.y+42,16,C.ink,'center',FONT_T);
-    const tl=wrapText(q.card,BKR.w-20,`800 26px ${FONT_T}`); tl.forEach((l,k)=>text(l,rx,BKR.y+86+k*30,26,'#3B2414','center',FONT_T));
-    let y=BKR.y+86+tl.length*30+10; g.strokeStyle='#c9a46a'; g.lineWidth=2; g.beginPath(); g.moveTo(BKR.x+30,y); g.lineTo(BKR.x+BKR.w-30,y); g.stroke();
-    const el=wrapText(q.exp,BKR.w-24,`700 17px ${FONT_B}`); el.slice(0,13).forEach((l,k)=>text(l,rx,y+24+k*23,17,'#4a3424','center',FONT_B,700)); }
-  else { text('?',rx,BKR.y+BKR.h/2-40,110,'#c4b08a','center',FONT_T); const hl=wrapText(`Esta carta sigue escondida. Búscala en los cofres de ${WD.name}.`,BKR.w-30,`700 17px ${FONT_B}`); hl.forEach((l,k)=>text(l,rx,BKR.y+BKR.h/2+50+k*23,17,'#8b6a43','center',FONT_B,700)); }
+  const q=list[albumSel]; if(!q) return; const has=save.cards[q.id], rx=ABR.x+ABR.w/2;
+  if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(ABR.x+10,ABR.y+26,ABR.w-20,32,14); g.fill(); text(q.cat,rx,ABR.y+42,16,C.ink,'center',FONT_T);
+    const tl=wrapText(q.card,ABR.w-20,`800 26px ${FONT_T}`); tl.forEach((l,k)=>text(l,rx,ABR.y+86+k*30,26,'#3B2414','center',FONT_T));
+    let y=ABR.y+86+tl.length*30+10; g.strokeStyle='#c9a46a'; g.lineWidth=2; g.beginPath(); g.moveTo(ABR.x+30,y); g.lineTo(ABR.x+ABR.w-30,y); g.stroke();
+    const el=wrapText(q.exp,ABR.w-24,`700 17px ${FONT_B}`); el.slice(0,13).forEach((l,k)=>text(l,rx,y+24+k*23,17,'#4a3424','center',FONT_B,700)); }
+  else { text('?',rx,ABR.y+ABR.h/2-40,110,'#c4b08a','center',FONT_T); const hl=wrapText(`Esta carta sigue escondida. Búscala en los cofres de ${WD.name}.`,ABR.w-30,`700 17px ${FONT_B}`); hl.forEach((l,k)=>text(l,rx,ABR.y+ABR.h/2+50+k*23,17,'#8b6a43','center',FONT_B,700)); }
   text(`${got} de ${QUESTIONS.length} cartas  ·  ◀ ▶ cambian de mundo  ·  Q para cerrar`,W/2,H-12,15,'#ffffffcc','center');
 };
 
