@@ -195,8 +195,28 @@ function openReward(from){ rw = {t:0, from:from||'results', opened:false}; scene
 function startFinale(){ openCine(()=>openReward('results'), CINE_END); }
 function rewardOpen(){ if(!REWARD_URL) return; rw.opened=true; save.rewardSeen=true; persist(); Sfx.play('open'); try{ window.open(REWARD_URL,'_blank','noopener'); }catch(e){} }
 function updateReward(dt){ rw.t+=dt; if(rw.t<0.6) return;
-  if(click){ if(hit(390,470,500,84)) rewardOpen(); else if(hit(515,580,250,56)){ const f=rw.from; rw=null; scene=f; } return; }
+  if(click){ if(hit(390,470,500,84)) rewardOpen(); else if(hit(380,580,250,56)){ openSmap('reward'); } else if(hit(650,580,250,56)){ const f=rw.from; rw=null; scene=f; } return; }
+  if(pressed.album||pressed.spin){ openSmap('reward'); return; }
   if(pressed.act||pressed.jump) rewardOpen(); else if(pressed.pause||pressed.roll){ const f=rw.from; rw=null; scene=f; } }
+const SMAP={ bosque:{end:9500,col:'#7BD88F',z:[['cielo',4150,'Zona del cielo','Bota en la flor muelle grande de mitad del bosque y sube a las plataformas de arriba.']]},
+  lago:{end:8120,col:'#3DA9FC',z:[['camara',3600,'Cámara sobre la cueva','Al salir de la cueva sube y rompe la roca agrietada con la Embestida de brasa.']]},
+  volcan:{end:4860,col:'#FF9F43',z:[['alijo',0,'Alijo de la salida','Nada más empezar ve a la izquierda y rompe la roca agrietada (vuelve cuando tengas la Embestida).']]},
+  cumbre:{end:8880,col:'#DDF3FF',z:[['alijo',0,'Alijo de la salida','Al empezar, a la izquierda: derrite el hielo agrietado con la Embestida de brasa.'],['nido',4250,'Nido helado','En las corrientes de aire, sube por la primera hasta arriba y cae a la derecha en la repisa.']]},
+  gruta:{end:7340,col:'#B48CFF',z:[['alijo',0,'Alijo de la salida','Al empezar, a la izquierda: rompe la roca agrietada con la Embestida de brasa.'],['repisa',6260,'Repisa a oscuras','Justo antes de Don Topo, salta a la plataforma pequeña y de ahí a la repisa de arriba.']]},
+  castillo:{end:7300,col:'#b9bccb',z:[['alijo',0,'Alijo de la salida','Al empezar, a la izquierda: rompe la roca agrietada con la Embestida de brasa.'],['sotano',4480,'Sótano de la galería','Al final de la galería alta déjate caer a la plataforma que parpadea y entra por debajo.']]} };
+let sm=null;
+function openSmap(from){ sm={from,t:0}; scene='smap'; Sfx.play('open'); }
+function updateSmap(dt){ sm.t+=dt; if(sm.t>0.3 && (pressed.pause||pressed.act||pressed.jump||(click&&hit(1090,26,160,50)))){ const f=sm.from; sm=null; scene=f; Sfx.play('select'); } }
+function drawSmap(){ socBG(); outlined('Mapa de secretos',W/2,52,44,C.sun,C.ink); text('Tu premio por terminar el juego: dónde se esconde cada zona secreta. Las que ya has encontrado salen con ✓.',W/2,96,17,C.cream,'center');
+  socBtn(1090,26,160,50,'Cerrar ✕',false,false); const sec=save.secrets||{}; let tot=0, got=0;
+  WORLD_ORDER.forEach((w,i)=>{ const S=SMAP[w]; if(!S) return; const y=124+i*96, h=88; g.fillStyle='#2B2680'; rr(30,y,1220,h,16); g.fill(); g.fillStyle=S.col; rr(30,y,10,h,5); g.fill();
+    text((i+1)+'. '+WORLDS[w].name,56,y+26,20,'#FFF6DE','left',FONT_T);
+    const tx=60, tw=330, ty=y+62; g.fillStyle='#120f33'; rr(tx,ty-7,tw,14,7); g.fill(); g.fillStyle=S.col; g.globalAlpha=0.55; rr(tx+2,ty-4,tw-4,8,4); g.fill(); g.globalAlpha=1;
+    text('Salida',tx,ty+19,12,'#ffffffaa','left'); const bi=w==='bosque'?IMG.boss_roar:IMG['b_'+w+'_atk']; if(ok(bi)){ const bh=34, bw=bh*bi.naturalWidth/bi.naturalHeight; g.drawImage(bi,tx+tw-bw/2+6,ty-bh/2-2,bw,bh); }
+    S.z.forEach((z,k)=>{ tot++; const f=!!sec[w+'_'+z[0]]; if(f) got++; const mx=tx+8+(tw-40)*clamp(z[1]/S.end,0,1), pu=f?1:1+Math.sin(gt*5+k)*0.15; g.save(); g.translate(mx,ty-1); g.scale(pu,pu); g.fillStyle=f?'#5BD6A0':C.sun; g.strokeStyle='#3B2416'; g.lineWidth=3; g.beginPath(); for(let q=0;q<10;q++){ const r=q%2?6:13, a=-Math.PI/2+q*Math.PI/5; g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); g.fill(); g.stroke(); g.restore(); text(String(k+1),mx,ty-22,13,'#FFF6DE','center',FONT_T);
+      const ly=S.z.length>1 ? y+24+k*40 : y+34; g.fillStyle=f?'#5BD6A0':C.sun; g.beginPath(); g.arc(432,ly,11,0,7); g.fill(); text(f?'✓':String(k+1),432,ly+1,14,'#3B2416','center',FONT_T);
+      text(z[2],452,ly,16,f?'#9EF0C8':C.sun,'left',FONT_T); g.font=`700 14px ${FONT_B}`; const nw=(()=>{ g.font=`800 16px ${FONT_T}`; return g.measureText(z[2]).width; })(); wrapText(z[3],1230-470-nw,`700 14px ${FONT_B}`).slice(0,2).forEach((l,j)=>text(l,466+nw,ly+(j?17:0)-(wrapText(z[3],1230-470-nw,`700 14px ${FONT_B}`).length>1?8:0)+ (j?0:0),14,'#ffffffdd','left',FONT_B,700)); }); });
+  text(`Encontradas: ${got} de ${tot}`+(got===tot?' · ¡Las tienes todas!':''),W/2,H-18,17,C.sun,'center',FONT_T); }
 function drawReward(){ cineBG(IMG.cover,1.06,0); g.fillStyle='#120f33d8'; g.fillRect(0,0,W,H); const t=rw.t, k=1-Math.pow(1-clamp(t/0.7,0,1),3);
   g.save(); g.translate(W/2,250); for(let i=0;i<14;i++){ g.rotate(Math.PI/7); g.fillStyle = i%2 ? '#FFD23F22' : '#FFD23F0d'; g.beginPath(); g.moveTo(0,0); g.arc(0,0,620,gt*0.25,gt*0.25+Math.PI/14); g.closePath(); g.fill(); } g.restore();
   for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
@@ -205,13 +225,13 @@ function drawReward(){ cineBG(IMG.cover,1.06,0); g.fillStyle='#120f33d8'; g.fill
   text('Tu recompensa: el cofre del creador',W/2,382,28,C.cream,'center',FONT_T);
   wrapText('Dentro está todo lo que hay detrás del juego: los personajes y escenarios, la historia, cómo funciona cada mecánica, las herramientas usadas y los prompts. Para que crees el tuyo.',860,`800 18px ${FONT_B}`).forEach((l,i)=>text(l,W/2,418+i*24,18,'#ffffffdd','center',FONT_B,800));
   socBtn(390,470,500,84, REWARD_URL ? (rw.opened ? 'Abrir otra vez la recompensa ▸' : 'Abrir mi recompensa ▸') : 'Recompensa en preparación', true, true);
-  socBtn(515,580,250,56,'Seguir ▸',false,false);
+  socBtn(380,580,250,56,'Mapa de secretos',false,false); socBtn(650,580,250,56,'Seguir ▸',false,false);
   text(isTouch?'Se abre una carpeta de Google Drive en otra pestaña':'ENTER abre la carpeta de Google Drive en otra pestaña · ESC para seguir',W/2,676,15,'#ffffffaa','center'); }
 
 // ---------------- flujo de la primera partida ----------------
 function firstStart(){ if(!save.seenIntro){ openCine(()=>{ save.seenIntro=true; persist(); if(!save.tutDone) startTutorial(); else startLevel('hub'); }); } else if(!save.tutDone) startTutorial(); else startLevel('hub'); }
 
-function entradaUpdate(dt){ if(scene==='splash'){ updateSplash(dt); return true; } if(scene==='cine'){ updateCine(dt); return true; } if(scene==='reward'){ updateReward(dt); return true; } updateTutorial(); return false; }
-function entradaRender(){ if(scene==='splash'){ drawSplash(); return true; } if(scene==='cine'){ drawCine(); return true; } if(scene==='reward'){ drawReward(); return true; } return false; }
+function entradaUpdate(dt){ if(scene==='splash'){ updateSplash(dt); return true; } if(scene==='cine'){ updateCine(dt); return true; } if(scene==='reward'){ updateReward(dt); return true; } if(scene==='smap'){ updateSmap(dt); return true; } updateTutorial(); return false; }
+function entradaRender(){ if(scene==='splash'){ drawSplash(); return true; } if(scene==='cine'){ drawCine(); return true; } if(scene==='reward'){ drawReward(); return true; } if(scene==='smap'){ drawSmap(); return true; } return false; }
 scene = 'splash';
-window.__entrada = {startFinale, openReward, set splashT(v){ splashT=v; }, openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};
+window.__entrada = {openSmap, startFinale, openReward, set splashT(v){ splashT=v; }, openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};

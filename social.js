@@ -124,7 +124,9 @@ function openReview(world){ const pool = QUESTIONS.filter(q=>(q.mundo||'bosque')
   rv = {w:world, qs, i:0, okN:0, ph:'intro', t:0, sel:1, pick:-1, fx:[]}; scene='review'; Sfx.play('open'); }
 function reviewPick(k){ const cur = rv.qs[rv.i]; rv.pick=k; rv.right=cur.opts.findIndex(o=>o.ok); rv.good = k===rv.right; rv.ph='fx'; rv.t=0; rv.snd=false; if(rv.good) rv.okN++; Sfx.play('select'); }
 function reviewEnd(){ const prev = save.review[rv.w]; save.review[rv.w] = {ok:Math.max(rv.okN, prev?prev.ok:0), total:rv.qs.length, last:rv.okN, n:(prev?prev.n:0)+1}; persist(); netPush(); rv.ph='end'; rv.t=0; rv.sel=0; Sfx.play(rv.okN>=3?'win':'check'); }
-function updateReview(dt){ rv.t+=dt; rv.fx = rv.fx.filter(p=>{ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*dt; return p.t<p.life; });
+function updateReview(dt){ rv.t+=dt;
+  if(rv.quit){ if(pressed.act||pressed.jump||(click&&hit(400,400,230,60))){ rv=null; Sfx.play('select'); startLevel('hub'); return; } if(pressed.pause||(click&&hit(650,400,230,60))){ rv.quit=false; Sfx.play('select'); } return; }
+  if(rv.ph!=='end' && (pressed.pause||(click&&hit(1110,20,150,46)))){ rv.quit=true; Sfx.play('select'); return; } rv.fx = rv.fx.filter(p=>{ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*dt; return p.t<p.life; });
   if(rv.ph==='intro'){ if(rv.t>0.4 && (pressed.act||pressed.jump||click)){ rv.ph='ask'; rv.t=0; Sfx.play('select'); } return; }
   if(rv.ph==='ask'){ if(pressed.left) rv.sel=(rv.sel+2)%3; if(pressed.right) rv.sel=(rv.sel+1)%3; let k=-1; if(pressed.n1) k=0; if(pressed.n2) k=1; if(pressed.n3) k=2; if(pressed.act||pressed.jump) k=rv.sel;
     if(click && click.y>150) for(let i=0;i<3;i++) if(Math.abs(click.x-COLX[i])<185) k=i; if(k>=0 && rv.t>0.25) reviewPick(k); return; }
@@ -195,6 +197,8 @@ function drawReview(){ const w = rv.w, R = REVIEW[w], bg = IMG[R.bg];
     text(rv.good?'¡Correcto!':'Casi. La buena era la '+'ABC'[rv.right],90,616,20,rv.good?C.mint:'#FFB4B6','left',FONT_T);
     const f=`700 17px ${FONT_B}`, ls=wrapText(cur.q.exp,900,f).slice(0,3); ls.forEach((l,i)=>text(l,90,646+i*22,17,C.cream,'left',FONT_B,700)); socBtn(1030,622,170,52,'Seguir ▸',true); }
   else if(!fx) text('Toca una respuesta, o pulsa 1, 2 o 3',W/2,672,17,'#ffffffcc','center');
+  if(rv.ph!=='end'){ socBtn(1110,20,150,46,'Salir (ESC)',false,false); }
+  if(rv.quit){ g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); g.fillStyle='#1F1B5C'; rr(340,230,600,260,26); g.fill(); g.strokeStyle=C.sun; g.lineWidth=5; rr(340,230,600,260,26); g.stroke(); outlined('¿Salir del repaso?',W/2,282,38,C.sun,C.ink); text('Si sales ahora no se guarda lo que llevas',W/2,334,19,C.cream,'center'); text('y no sumas los puntos extra de este repaso.',W/2,360,19,C.cream,'center'); socBtn(400,400,230,60,'Salir (ENTER)',true,true); socBtn(650,400,230,60,'Seguir (ESC)',false,false); }
 }
 
 // ---------------- reflexión ----------------
