@@ -3,7 +3,7 @@
 //  EXTRAS: carrera a lomos de Témpano (el jabalí de hielo),
 //  vista desde atrás, en la Cumbre Helada.
 // ============================================================
-loadImgs(['ride_run','ride_jump','ride_rock','ride_log','ride_pine','ride_gap','ride_snowman']);
+loadImgs(['ride_run','ride_jump','ride_rock','ride_log','ride_pine','ride_gap','ride_snowman','tempano','tempano_sit','alud_muro']);
 
 // ---------------- recorrido (siempre el mismo: se puede aprender) ----------------
 const RIDE_LEN = 1500, RIDE_F = 7, RIDE_HY = 318, RIDE_GY = 640, RIDE_LW = 300;
@@ -32,15 +32,23 @@ function rideProj(d){ const p=RIDE_F/(RIDE_F+d); return p; }
 function rideCurve(z){ return Math.sin(z*0.011)*0.9 + Math.sin(z*0.027+1)*0.45; }
 function rideX(xw, d, p){ const c=(rideCurve(ride.z+d)-rideCurve(ride.z))*d*0.05; return W/2 + (xw + c - ride.x*0.72)*RIDE_LW*p; }
 function endRide(ok){ const r=ride; ride=null; scene='play'; Sfx.music(L.music||'forest');
-  if(ok){ L.rideDone=true; P.reset(7540, L.ground-60); P.hearts=Math.max(1,P.hearts); cam.x=clamp(P.x-W*0.35,0,L.w-W); L.cp={x:7540,y:L.ground-60}; floatText(P.x+20,P.y-70,'¡Gracias, Témpano!',C.cream); Sfx.play('win'); }
+  if(ok){ L.rideDone=true; rideAfter(); P.reset(7580, L.ground-60); P.vy=-520; P.face=1; flash=1; P.hearts=Math.max(1,P.hearts); cam.x=clamp(P.x-W*0.35,0,L.w-W); L.cp={x:7580,y:L.ground-60}; floatText(P.x+20,P.y-70,'¡Gracias, Témpano!',C.cream); Sfx.play('win'); }
   else { loseLife(); } }
-function updateRide(dt){ const r=ride; r.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts;
+// continuidad: al acabar, el alud tapa el camino de vuelta y Témpano se queda descansando
+function rideAfter(){ if(L.rideWall) return; const G=L.ground; L.rideWall={x:7090,y:G-1200,w:300,h:1200+1700,nodraw:true}; L.solids.push(L.rideWall); L.camL=Math.max(L.camL||0,0);
+  const prev=L.drawFront; L.drawFront=()=>{ if(prev) prev(); const G=L.ground, wx=7090-cam.x, wy=G-cam.y; if(wx>W+200||wx<-900) return;
+    const im=IMG.alud_muro; if(ok(im)){ const hh=400, ww=hh*im.naturalWidth/im.naturalHeight; g.save(); g.translate(wx+400,wy+8); g.scale(-1,1); g.drawImage(im,0,-hh,ww,hh); g.restore(); }
+    const wv=IMG.cumbre_alud; if(ok(wv)){ const hh=560, ww=hh*wv.naturalWidth/wv.naturalHeight; g.drawImage(wv,wx+70-ww,wy-hh+30,ww,hh); }
+    const rest=(L.rideRest||0)>4 && Math.abs(P.x-7480)>260, t=rest&&ok(IMG.tempano_sit)?IMG.tempano_sit:IMG.tempano; if(ok(t)) spr(t,7475-cam.x,wy+6+(rest?0:Math.abs(Math.sin(gt*5))*-3),rest?104:128,false);
+    if(Math.random()<0.2) parts.push({x:7300+rnd(-30,60),y:G-rnd(60,300),vx:rnd(20,70),vy:rnd(-20,30),life:0.8,max:0.8,color:'#ffffffcc',size:rnd(3,6),grav:120}); };
+  const pt=L.tick; L.tick=(dt,a,b)=>{ if(pt) pt(dt,a,b); L.rideRest=(L.rideRest||0)+dt; if(P.x<7400 && !L.rideSaid && L.rideRest>1){ L.rideSaid=true; floatText(7420,L.ground-200,'El alud ha tapado el camino',C.cream); } }; }
+function updateRide(dt){ const r=ride; if(pressed.pause && r.end<=0 && r.dead<=0){ r.paused=!r.paused; Sfx.play('check'); } if(r.paused){ if(pressed.act){ r.paused=false; ride=null; scene='play'; Sfx.music(L.music||'forest'); startLevel('hub'); } return; } r.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts;
   if(r.dead>0){ r.dead-=dt; r.speed=lerp(r.speed,0,dt*4); r.z+=r.speed*dt; if(r.dead<=0) endRide(false); return; }
   const vmax = 36 + 10*clamp(r.z/RIDE_LEN,0,1); r.speed = Math.min(vmax, r.speed + dt*(r.speed<vmax*0.7?16:5)); r.z += r.speed*dt;
   // dirección
   const dir=(keys.right?1:0)-(keys.left?1:0); r.vx = lerp(r.vx, dir*2.7, dt*(dir?9:12)); r.x = clamp(r.x + r.vx*dt, -1.3, 1.3); if(dir) r.face=dir; if(Math.abs(r.x)>=1.3) r.vx=0;
   // salto
-  if((pressed.jump||pressed.up) && r.y<=0 && r.end<=0){ r.vy=9.6; r.y=0.01; Sfx.play('jump'); }
+  if((pressed.jump||pressed.up) && r.y<=0 && r.end<=0){ r.vy=11.6; r.y=0.01; Sfx.play('jump'); }
   if(r.y>0){ r.vy-=27*dt; r.y+=r.vy*dt; if(r.y<=0){ r.y=0; r.vy=0; r.shake=4; for(let i=0;i<8;i++) r.parts.push({x:rnd(-60,60),y:0,vx:rnd(-160,160),vy:rnd(-260,-80),life:0.5,s:rnd(4,9)}); } }
   r.bob += dt*r.speed*0.42; if(r.inv>0) r.inv-=dt; if(r.shake>0) r.shake=Math.max(0,r.shake-dt*20); r.danger=Math.max(0,r.danger-dt*0.12);
   if(r.y<=0 && Math.random()<0.6) r.parts.push({x:rnd(-50,50),y:0,vx:rnd(-90,90)-r.vx*40,vy:rnd(-150,-40),life:0.4,s:rnd(3,7)});
@@ -51,7 +59,7 @@ function updateRide(dt){ const r=ride; r.t+=dt; if(window.NILO_PRUEBA) P.hearts=
   RIDE_COURSE.gems.forEach((gm,i)=>{ if(L.rideGot[i]) return; const d=gm.z-r.z; if(d<1.4 && d>-1.4 && Math.abs(gm.x-r.x)<0.55 && Math.abs(gm.y-r.y)<0.75){ L.rideGot[i]=true; run && run.gems++; if(run) run.gemPulse=1; Sfx.play('gem'); } });
   // obstáculos
   if(r.end<=0) for(const o of RIDE_COURSE.obs){ const d=o.z-r.z; if(d>1.5||d<-1.5||o.hit===r) continue;
-    const touch = o.wide ? (o.kind==='gap' ? r.y<0.12 : r.y<0.55) : (Math.abs(o.x-r.x)<0.6 && r.y<(o.kind==='pine'?3:0.95));
+    const touch = o.wide ? (o.kind==='gap' ? r.y<0.12 : r.y<0.8) : (Math.abs(o.x-r.x)<0.6 && r.y<(o.kind==='pine'?3:0.95));
     if(touch && r.inv<=0){ o.hit=r; if(!window.NILO_PRUEBA) P.hearts--; r.inv=1.3; r.speed*=0.45; r.shake=14; r.danger=Math.min(1,r.danger+0.4); Sfx.play('hurt'); flash=0.2; noteDeath('chase');
       if(o.kind==='gap'){ r.vy=7; r.y=0.01; } if(P.hearts<=0){ r.dead=0.9; Sfx.play('slam'); return; } } }
   // meta
@@ -89,9 +97,9 @@ function drawRide(){ const r=ride, hy=RIDE_HY, sh=r.shake?rnd(-r.shake,r.shake):
     const p=rideProj(o.d), x=rideX(o.x||0,o.d,p), y=yOf(o.d); g.globalAlpha=clamp((112-o.d)/22,0,1)*(o.d<-1?clamp((o.d+2.4)/1.2,0,1):1);
     if(o.kind==='gem'){ const yy=y-(60+o.y*150)*p, hh=58*p; g.fillStyle='rgba(60,90,130,0.18)'; g.beginPath(); g.ellipse(x,y,22*p,7*p,0,0,7); g.fill(); if(ok(IMG.gem)){ const w=hh*IMG.gem.naturalWidth/IMG.gem.naturalHeight; g.drawImage(IMG.gem,x-w/2,yy-hh/2+Math.sin(gt*5+o.d)*4*p,w,hh); } else { g.fillStyle=C.sun; g.beginPath(); g.arc(x,yy,16*p,0,7); g.fill(); } }
     else if(o.kind==='gap'){ const im=IMG.ride_gap, ww=RIDE_LW*3.9*p, hh=ww*0.2; if(ok(im)) g.drawImage(im,x-ww/2,y-hh*0.5,ww,hh); else { g.fillStyle='#1c3350'; g.beginPath(); g.ellipse(x,y,ww/2,hh/2,0,0,7); g.fill(); } }
-    else if(o.kind==='log'){ const im=IMG.ride_log, ww=RIDE_LW*3.8*p, hh=ok(im)?ww*im.naturalHeight/im.naturalWidth:60*p; g.fillStyle='rgba(60,90,130,0.25)'; g.beginPath(); g.ellipse(x,y,ww*0.5,14*p,0,0,7); g.fill(); if(ok(im)) g.drawImage(im,x-ww/2,y-hh*0.92,ww,hh); else { g.fillStyle='#6E4A32'; g.fillRect(x-ww/2,y-60*p,ww,60*p); } }
+    else if(o.kind==='log'){ const im=IMG.ride_log, ww=RIDE_LW*3.8*p, hh=128*p, pw=ww/3*1.08; g.fillStyle='rgba(60,90,130,0.25)'; g.beginPath(); g.ellipse(x,y,ww*0.5,12*p,0,0,7); g.fill(); if(ok(im)){ for(let k=-1;k<=1;k++) g.drawImage(im,x+k*ww/3-pw/2,y-hh*0.9+(k?4*p:0),pw,hh); } else { g.fillStyle='#6E4A32'; g.fillRect(x-ww/2,y-60*p,ww,60*p); } }
     else { const im=IMG['ride_'+o.kind], hh=SZ[o.kind]*p*(o.s||1); g.fillStyle='rgba(60,90,130,0.25)'; g.beginPath(); g.ellipse(x,y,hh*0.32,hh*0.07,0,0,7); g.fill(); if(!spr(im,x,y+hh*0.03,hh)){ g.fillStyle=o.kind==='pine'?'#2f6b4f':'#8fc0e8'; g.beginPath(); g.moveTo(x,y-hh); g.lineTo(x+hh*0.3,y); g.lineTo(x-hh*0.3,y); g.fill(); } }
-    if(o.wide && o.d>6 && o.d<46 && r.end<=0){ g.globalAlpha=0.6+0.4*Math.sin(gt*16); outlined('¡SALTA!',x,y-(o.kind==='gap'?70:150)*p-20,22+26*p,'#fff','#2c4f73','center',6); }
+    if(o.wide && o.d>6 && o.d<46 && r.end<=0){ g.globalAlpha=0.6+0.4*Math.sin(gt*16); outlined('¡SALTA!',x,y-(o.kind==='gap'?70:130)*p-20,22+26*p,'#fff','#2c4f73','center',6); }
     g.globalAlpha=1; }
   // el alud pisándote los talones
   { const k=clamp(0.25+r.danger*0.75+(r.dead>0?1:0),0,1.4), hgt=70+150*k; const ag=g.createLinearGradient(0,H-hgt,0,H); ag.addColorStop(0,'#ffffff00'); ag.addColorStop(1,'#ffffff'); g.fillStyle=ag; g.fillRect(-40,H-hgt,W+80,hgt+40);
@@ -101,8 +109,10 @@ function drawRide(){ const r=ride, hy=RIDE_HY, sh=r.shake?rnd(-r.shake,r.shake):
   g.restore();
   drawHUD(); drawBanner();
   if(r.t<5 && r.t>2.2){ g.globalAlpha=clamp((5-r.t)*2,0,1)*clamp((r.t-2.2)*3,0,1); g.fillStyle='#1F1B5Cdd'; rr(W/2-300,104,600,46,23); g.fill(); text(isTouch?'◀ ▶ para esquivar  ·  botón de salto para troncos y grietas':'← → para esquivar  ·  ESPACIO para saltar troncos y grietas',W/2,127,18,C.cream,'center'); g.globalAlpha=1; }
+  if(r.end>0){ g.fillStyle='rgba(255,255,255,'+clamp((r.end-0.5)/0.9,0,1)+')'; g.fillRect(0,0,W,H); }
+  if(r.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  E para volver a la plaza',W/2,H/2+30,22,C.cream,'center'); }
   drawSoundBtns(); }
-function drawRider(){ const r=ride, x=rideX(r.x,0,1), y=RIDE_GY; const air=r.y>0, im=air&&ok(IMG.ride_jump)?IMG.ride_jump:IMG.ride_run, hh=236;
+function drawRider(){ const r=ride, x=rideX(r.x,0,1), y=RIDE_GY; const air=r.y>0, im=air&&ok(IMG.ride_jump)?IMG.ride_jump:IMG.ride_run, hh=236*(1+clamp(r.y,0,2.5)*0.05);
   g.fillStyle='rgba(50,80,120,0.3)'; g.beginPath(); g.ellipse(x,y+4,86*(1-clamp(r.y/3,0,0.5)),18*(1-clamp(r.y/3,0,0.5)),0,0,7); g.fill();
   for(const p of r.parts){ g.globalAlpha=clamp(p.life*2.5,0,1); g.fillStyle='#fff'; g.beginPath(); g.arc(x+p.x,y+p.y,p.s,0,7); g.fill(); } g.globalAlpha=1;
   if(r.inv>0 && Math.floor(gt*18)%2===0 && r.dead<=0) return;

@@ -1078,7 +1078,7 @@ function drawPlayer(){
   if(P.spin>0){ fr='nilo_roll'; rot=gt*30; g.strokeStyle='#BFF3FFaa'; g.lineWidth=4; for(let k=0;k<3;k++){ g.beginPath(); g.arc(cx,foot-44,52+k*8,gt*12+k*2,gt*12+k*2+2.2); g.stroke(); } }
   P.capeK=lerp(P.capeK||0,P.gliding?1:0,0.25);
   let hh2=0; const plain=!P.swim && P.rolling<=0 && !(P.spin>0) && !P.pound && !(P.inv>1.0);
-  if(plain && P.gliding && ok(IMG.nilo_glide)){ fr=(P.capeSup&&ok(IMG.nilo_glide2))?'nilo_glide2':'nilo_glide'; hh2=150; rot=P.face*Math.sin(gt*5)*0.06; bob=Math.sin(gt*6)*2; }
+  if(P.gliding && !P.swim && ok(IMG.nilo_glide)){ fr=(P.capeSup&&ok(IMG.nilo_glide2))?'nilo_glide2':'nilo_glide'; hh2=150; rot=P.face*Math.sin(gt*5)*0.06; bob=Math.sin(gt*6)*2; }
   else if(plain && (P.fireT>0||P.charge>0.15) && ok(IMG.nilo_fire)){ fr='nilo_fire'; hh2=92; rot=0; }
   if(P.capeK>0.05 && !P.swim && !hh2){ const k=P.capeK, f=P.face, nx=cx-f*4, ny=foot-bob-58, wv=Math.sin(gt*9)*5, wv2=Math.sin(gt*7+1)*4; g.save(); g.lineJoin='round'; g.globalAlpha=Math.min(1,k*1.4);
     g.beginPath(); g.moveTo(nx,ny); g.bezierCurveTo(nx-f*20*k,ny-46*k, nx-f*58*k,ny-60*k+wv, nx-f*86*k,ny-34*k+wv2);
@@ -1293,7 +1293,7 @@ function drawWorld(){
   g.save();
   const sh = shake>0 ? [rnd(-shake,shake), rnd(-shake,shake)] : [0,0];
   g.translate(sh[0],sh[1]);
-  for(const s of L.solids) drawGround(s, L.palette);
+  for(const s of L.solids) if(!s.nodraw) drawGround(s, L.palette);
   drawExtrasBack();
   for(const p of L.plats) drawPlat(p);
   if(L.cross) (L.cross.draw||drawCross)();
