@@ -120,7 +120,7 @@ const QMAP = Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 // ---------------- entrada ----------------
 const keys = {}; const pressed = {};
 const KEYMAP = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
-  Space:'jump',KeyZ:'jump',ShiftLeft:'roll',ShiftRight:'roll',KeyK:'roll',KeyX:'spin',KeyV:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
+  Space:'jump',KeyZ:'jump',KeyR:'roll',KeyK:'roll',KeyX:'spin',KeyV:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
   Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
 const downCodes=new Set();
 function syncMods(e){ if(!e.shiftKey && (downCodes.has('ShiftLeft')||downCodes.has('ShiftRight'))){ downCodes.delete('ShiftLeft'); downCodes.delete('ShiftRight'); if(!downCodes.has('KeyK')) keys.roll=false; } }
@@ -261,7 +261,7 @@ function makeForest(){
   // primer hueco
   gnd(1700,900); gemRow(1600,G-120,3,40,50);
   // --- Tramo 2: aprender a rodar (1700 - 2900)
-  sign(1780,'X para girar · SHIFT para rodar · ↓ en el aire: culetazo');
+  sign(1780,'X para girar · R para rodar · ↓ en el aire: culetazo');
   for(let i=0;i<3;i++) for(let j=0;j<3;j++) crate(1960+i*46, G-46-j*46, (i===1&&j===1)?3:0);
   gemRow(2160,G-40,4); enemy('bud',2350,G-40); enemy('bud',2450,G-40);
   thorn(2520,70); gnd(2600,100); // pequeña isla
@@ -409,7 +409,7 @@ function hurtPlayer(fromX,cause='enemy'){
 const HINTS={
  pit:['Salta justo antes del borde y deja pulsado SALTAR para llegar más lejos.','Si corres antes de saltar, llegas más lejos. ¡Coge carrerilla!'],
  enemy:['Salta encima de los enemigos o gira con X cuando estén cerca.','Las semillas avisan con un "!" antes de embestir: es tu momento para saltar.'],
- seed:['Rodando (SHIFT o K) destruyes las semillas que escupen las flores.','Espera a que la flor escupa y pasa justo después.'],
+ seed:['Rodando (tecla R) destruyes las semillas que escupen las flores.','Espera a que la flor escupa y pasa justo después.'],
  thorns:['Las espinas no perdonan: mide el salto y no corras a ciegas.','Usa las plataformas de arriba para evitar las espinas.'],
  chase:['¡No te pares! Salta los obstáculos sin frenar y el tronco no te alcanzará.','En la persecución, mejor saltar pronto que tarde.'],
  boss:['Espera a que la liana golpee el suelo: en su punta queda un bulbo brillante. ¡Salta y cae encima!','Otro truco: rueda (tecla X) contra sus pies, a un lado y al otro, y se marea. Entonces salta sobre su cabeza.']};
@@ -1381,7 +1381,7 @@ const CTRL_ROWS=[
  ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['⤒']],
  ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','⤒']],
  ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['⤒','~en el aire']],
- ['Rodar',              ['SHIFT','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
+ ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
  ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['🌀']],
  ['Agacharse',          ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
  ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
@@ -1409,7 +1409,7 @@ function drawControls(){
   // dibujo del aparato
   const im=IMG[['ctrl_keys','ctrl_pad','ctrl_phone'][ctrlTab]]; g.fillStyle='#1F1B5Ccc'; rr(60,166,500,474,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(60,166,500,474,24); g.stroke();
   if(ok(im)){ const mw=440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); if(ctrlTab===1){ for(const [k,fx,fy] of PAD_BTN) padSym(ix+fx*w,iy+fy*h,k); } }
-  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, SHIFT y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta aparecen los botones en pantalla. Juega con el aparato en horizontal.'][ctrlTab];
+  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta aparecen los botones en pantalla. Juega con el aparato en horizontal.'][ctrlTab];
   wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
   // tabla de acciones
   const px=590, py=96, pw=630, rh=40; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();

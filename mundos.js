@@ -18,7 +18,7 @@ const WORLD_ORDER = ['bosque','lago','volcan','cumbre','gruta','castillo'];
 const POWERS = {
   bosque:{k:'glide',name:'Planeo de bufanda',how:'Mantén ESPACIO en el aire para caer despacio y llegar más lejos.'},
   lago:{k:'lung',name:'Pulmón de pez',how:'Bajo el agua el aire te dura el doble.'},
-  volcan:{k:'ember',name:'Embestida de brasa',how:'Tu voltereta (SHIFT) rompe los bloques de hielo y la roca agrietada.'},
+  volcan:{k:'ember',name:'Embestida de brasa',how:'Tu voltereta (tecla R) rompe los bloques de hielo y la roca agrietada.'},
   cumbre:{k:'grip',name:'Botas de escarcha',how:'Ya casi no resbalas en el hielo.'},
   gruta:{k:'light',name:'Luz de Chispa',how:'Chispa alumbra mucho más en la oscuridad.'},
 };
@@ -188,7 +188,7 @@ function updateSwim(dt){
 function bubbles(x,y,n){ for(let i=0;i<n;i++) parts.push({x:x+rnd(-10,10),y:y+rnd(-10,10),vx:rnd(-30,30),vy:rnd(-90,-30),life:rnd(0.6,1.3),max:1.3,color:'#DDF6FFcc',size:rnd(3,7),grav:-60,bub:true}); }
 
 // ---------------- peligros, zonas y extras por fotograma ----------------
-HINTS.air=['Busca las conchas que sueltan burbujas: ahí recuperas todo el aire.','Si vas justo de aire, usa el torpedo (SHIFT) para llegar antes a las burbujas.'];
+HINTS.air=['Busca las conchas que sueltan burbujas: ahí recuperas todo el aire.','Si vas justo de aire, usa el torpedo (tecla R) para llegar antes a las burbujas.'];
 HINTS.lava=['La lava te lanza hacia arriba: aprovecha el rebote para volver a una plataforma.','Espera a que el chorro de fuego se apague y pasa justo después.'];
 HINTS.ice=['En el hielo se frena tarde: suelta la dirección antes del borde.','Los carámbanos tiemblan antes de caer. Pasa cuando ya hayan caído.'];
 HINTS.dark=['Toca los cristales: se encienden y ya no se apagan.','En la vagoneta: ESPACIO para saltar y ↓ para agacharte.'];
@@ -362,7 +362,7 @@ function drawBoss2(){ const b=L.boss, K=BOSS[b.kind]; const x=b.x-cam.x, y=b.y-c
 // ---------------- historia: entrada a cada mundo ----------------
 const WORLD_INTRO = {
   bosque:[{who:'chispa',t:'Bosque Brote. Aquí escondió el Sr. Aburrido el Orbe de la Curiosidad. ¡A por él!'}],
-  lago:[{who:'chispa',t:'El Lago Espejo. El Orbe de la Imaginación está en lo más hondo, con Farolón, el pez linterna.'},{who:'chispa',t:'Bajo el agua nadas con las flechas. ESPACIO te impulsa y SHIFT es tu torpedo. ¡Y vigila el aire!'}],
+  lago:[{who:'chispa',t:'El Lago Espejo. El Orbe de la Imaginación está en lo más hondo, con Farolón, el pez linterna.'},{who:'chispa',t:'Bajo el agua nadas con las flechas. ESPACIO te impulsa y la tecla R es tu torpedo. ¡Y vigila el aire!'}],
   volcan:[{who:'chispa',t:'El Volcán de Brasa. Magmo guarda el Orbe del Valor en el cráter.'},{who:'chispa',t:'La lava quema, pero también te lanza hacia arriba. Y ojo con las rocas que se deshacen.'}],
   cumbre:[{who:'chispa',t:'La Cumbre Helada. Arriba del todo, Ventisco el yeti duerme abrazado al Orbe de la Constancia.'},{who:'chispa',t:'El hielo resbala y el viento empuja. Agáchate con ↓ cuando sople fuerte.'}],
   gruta:[{who:'chispa',t:'La Gruta de Cristal. Don Topo ha apagado todas las luces para esconder el Orbe del Ingenio.'},{who:'chispa',t:'Yo te alumbro un poco. Toca los cristales para encenderlos.'}],
@@ -471,9 +471,9 @@ function makeLago(){
   lv.waterY=S; lv.camTop=-800; lv.music='lago'; lv.bossMusic='boss_lago'; lv.dirt=['#3d6a70','#123040']; lv.rock=['#3f6f78','#1f3d4a','#6fb0b8']; lv.edge='#143040'; lv.gfilt='hue-rotate(120deg) saturate(0.7)'; lv.bgPar=0.1; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
   // orilla, repisa y fondo
   b.gnd(-400,760,S-50); b.gnd(360,940,100); b.gnd(1300,7500,G); b.block(8440,-700,400,1400);
-  b.sign(200,'¡Al agua! Flechas: nadar · ESPACIO: impulso · SHIFT: torpedo',S-50);
+  b.sign(200,'¡Al agua! Flechas: nadar · ESPACIO: impulso · R: torpedo',S-50);
   b.gemRow(390,S-110,5,52,46); b.gemCol(660,S+90,6,62);
-  b.sign(520,'A los peces se les golpea con el torpedo (SHIFT) o el giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
+  b.sign(520,'A los peces se les golpea con el torpedo (tecla R) o el giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
   b.sign(790,'Las conchas con burbujas te devuelven el aire',100); b.zone('air',900,70,60,30);
   b.enemy('puffer',1040,-140,{range:90}); b.chest(1190,100,'l1'); b.gemRow(960,-40,4,50,30);
   // el fondo: columnas de roca
@@ -531,7 +531,7 @@ function drawTragon(ch){ const cy=L.ground-175-cam.y;
     if(Math.random()<0.5) bubbles(ch.x+rnd(-100,60),L.ground-rnd(40,320),1); }
   if(ch.fall){ const x=ch.end-70-cam.x; if(!spr(IMG.tragon_ko,x,cy+170,330,false,1,1,Math.sin(gt*2)*0.04)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); } for(let i=0;i<3;i++){ const a=gt*4+i*2.1; drawStar(x+60+Math.cos(a)*70,cy-170+Math.sin(a)*16,10); } }
 }
-BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el farol con el torpedo (SHIFT) o el giro (X).',
+BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el farol con el torpedo (tecla R) o el giro (X).',
   intro:[{who:'chispa',t:'¡Es Farolón! El Sr. Aburrido le ha apagado la imaginación y ahora solo sabe embestir.'},{who:'chispa',t:'Apártate de su carril cuando cargue. Cuando se estrelle y se maree, ¡torpedo a su farol!'}],
   outro:[{who:'lago',t:'¡Glub! ¿Qué hacía yo persiguiendo zorros? Se me había apagado el farol... y las ideas.'},{who:'lago',t:'Toma, pequeño: el Orbe de la Imaginación. Con él, este lago vuelve a ser un espejo de mil colores.'}],
   think(b,dt,speed){ const aL=b.arenaL+170, aR=b.arenaR-170, top=140, bot=L.ground-130, py=clamp(P.y+P.h/2,top,bot);

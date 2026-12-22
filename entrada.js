@@ -159,7 +159,7 @@ function makeTutorial(){
   lv.enemies.push({type:'bud',x:1640,y:G-40,w:46,h:40,vx:-60,alive:true,t:0,x0:1640,y0:G-40,squash:0,mode:'calm',mt:0,cd:1});
   // 4. girar y rodar: cajas
   gnd(1920,900); gemRow(1812,G-120,3,40,50);
-  sign(2030, tutKey('X para girar y SHIFT para rodar: rompen las cajas','□ para girar y ○ para rodar: rompen las cajas','🌀 para girar y ⟳ para rodar: rompen las cajas'));
+  sign(2030, tutKey('X para girar y R para rodar: rompen las cajas','□ para girar y ○ para rodar: rompen las cajas','🌀 para girar y ⟳ para rodar: rompen las cajas'));
   for(let i=0;i<3;i++) for(let j=0;j<2;j++) crate(2230+i*46,G-46-j*46,(j===0)?2:0);
   // 5. caja de control
   { const cp={x:2560,y:G-90,on:false}; lv.checkpoints.push(cp); lv.crates.push({x:2535,y:G-50,w:50,h:50,alive:true,gems:3,cp}); sign(2450,'Caja con bellota: rómpela y guardas tu avance'); }
