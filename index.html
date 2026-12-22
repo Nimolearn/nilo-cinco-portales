@@ -1516,8 +1516,12 @@ function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pa
 let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
   pollPad(); let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt;
+  requestAnimationFrame(frame); // se pide antes: si un fotograma falla, el juego no se queda colgado
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
-  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(1,0,0,1,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); let pad=''; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p&&p.connected) pad+=' ['+(p.mapping||'raro')+'] '+p.id.slice(0,28); }catch(e){} const on=Object.keys(keys).filter(k=>keys[k]).join(' '); if(on||pad){ text('Teclas activas: '+(on||'ninguna')+(pad?'  ·  Mando:'+pad:''),12,H-10,13,'#ffffffcc','left'); } } requestAnimationFrame(frame);
+  // red de seguridad: si la posición de Nilo deja de ser un número, vuelve al último punto seguro
+  if(P && L && scene==='play' && !(isFinite(P.x)&&isFinite(P.y)&&isFinite(P.vx)&&isFinite(P.vy))){ const sp=L.spawn||{x:80,y:L.ground-80}; P.x=isFinite(P.safeX)?P.safeX:sp.x; P.y=isFinite(P.safeY)?P.safeY:sp.y; P.vx=0; P.vy=0; P.rolling=0; P.dvx=0; P.dvy=0; cam.x=clamp(P.x-W*0.35,L.camL||0,L.w-W); cam.y=0; }
+  if(!isFinite(cam.x)) cam.x=0; if(!isFinite(cam.y)) cam.y=0;
+  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(1,0,0,1,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); let pad=''; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p&&p.connected) pad+=' ['+(p.mapping||'raro')+'] '+p.id.slice(0,28); }catch(e){} const on=Object.keys(keys).filter(k=>keys[k]).join(' '); if(on||pad){ text('Teclas activas: '+(on||'ninguna')+(pad?'  ·  Mando:'+pad:''),12,H-10,13,'#ffffffcc','left'); } } 
 }
 function render(){
   g.setTransform(1,0,0,1,0,0);

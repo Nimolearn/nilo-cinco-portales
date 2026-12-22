@@ -156,7 +156,7 @@ function prePlayer(dt){
 // ---------------- nadar ----------------
 function updateSwim(dt){
   const dx=(keys.right?1:0)-(keys.left?1:0), dy=(keys.down?1:0)-(keys.up?1:0);
-  if(!P.wasSwim){ P.wasSwim=true; burst(P.x+P.w/2,L.waterY,18,'#DDF6FF',300,0.5,5,500); Sfx.play('land'); P.vy*=0.45; }
+  if(!P.wasSwim){ P.wasSwim=true; if(P.rolling>0){ P.dvx=P.face*640; P.dvy=120; } /* si entra rodando, el torpedo sigue hacia donde mira */ burst(P.x+P.w/2,L.waterY,18,'#DDF6FF',300,0.5,5,500); Sfx.play('land'); P.vy*=0.45; }
   P.swim=true; P.pound=false; P.crouch=false; P.onGround=false; P.anim+=dt; P.runPh=(P.runPh||0)+dt*(6+Math.hypot(P.vx,P.vy)*0.02);
   if(P.inv>0) P.inv-=dt; if(P.rollCd>0) P.rollCd-=dt; if(P.spinCd>0) P.spinCd-=dt; P.spinUsed=0; P.djUsed=false;
   const SPR = save.up.spin?120:86;
@@ -166,7 +166,7 @@ function updateSwim(dt){
   if(pressed.fire && !save.up.fire) floatText(P.x+P.w/2,P.y-30,'Bajo el agua el fuego se apaga',C.cream);
   else if(pressed.fire && P.fireCd<=0){ P.fireCd=1; floatText(P.x+P.w/2,P.y-30,'¡Pssss! Bajo el agua se apaga',C.cream); bubbles(P.x+P.w/2+P.face*30,P.y+P.h/2,10); }
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0){ P.rolling=0.42; const l=Math.hypot(dx,dy); P.dvx=(l?dx/l:P.face)*640; P.dvy=(l?dy/l:0)*640; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,10); }
-  if(P.rolling>0){ P.rolling-=dt; const k=0.45+0.55*Math.max(0,P.rolling/0.42); P.vx=P.dvx*k; P.vy=P.dvy*k; if(P.rolling<=0) P.rollCd=0.35; if(Math.random()<0.6) bubbles(P.x+P.w/2-P.face*20,P.y+P.h/2,1); }
+  if(P.rolling>0){ if(!isFinite(P.dvx)||!isFinite(P.dvy)){ P.dvx=P.face*640; P.dvy=0; } P.rolling=Math.min(P.rolling,0.42)-dt; const k=0.45+0.55*Math.max(0,P.rolling/0.42); P.vx=P.dvx*k; P.vy=P.dvy*k; if(P.rolling<=0) P.rollCd=0.35; if(Math.random()<0.6) bubbles(P.x+P.w/2-P.face*20,P.y+P.h/2,1); }
   else { P.vx=lerp(P.vx,dx*255,dt*7); P.vy=lerp(P.vy,dy*235+(dy||dx?0:38),dt*7); if(dx) P.face=dx;
     if(pressed.jump){ P.vy=Math.min(P.vy,-340); P.sx=0.8; P.sy=1.25; Sfx.play('jump'); bubbles(P.x+P.w/2,P.y+P.h,4); } else if(keys.jump) P.vy=Math.min(P.vy,-150); }
   // corrientes
