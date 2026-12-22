@@ -122,11 +122,13 @@ const keys = {}; const pressed = {};
 const KEYMAP = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
   Space:'jump',KeyZ:'jump',ShiftLeft:'roll',ShiftRight:'roll',KeyK:'roll',KeyX:'spin',KeyV:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
   Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
-addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; Sfx.unlock();});
-addEventListener('keyup',e=>{const k=KEYMAP[e.code]; if(!k) return; keys[k]=false;});
+const downCodes=new Set();
+function syncMods(e){ if(!e.shiftKey && (downCodes.has('ShiftLeft')||downCodes.has('ShiftRight'))){ downCodes.delete('ShiftLeft'); downCodes.delete('ShiftRight'); if(!downCodes.has('KeyK')) keys.roll=false; } }
+addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); downCodes.add(e.code); syncMods(e); if(!keys[k] && !e.repeat) pressed[k]=true; keys[k]=true; Sfx.unlock();});
+addEventListener('keyup',e=>{ downCodes.delete(e.code); syncMods(e); const k=KEYMAP[e.code]; if(!k) return; let held=false; for(const c of downCodes) if(KEYMAP[c]===k) held=true; if(!held) keys[k]=false;});
 // si la ventana pierde el foco (captura de pantalla, cambio de pestaña) se sueltan todas las teclas: así ninguna se queda pegada
-function releaseAll(){ for(const k in keys) keys[k]=false; for(const k in padPrev) padPrev[k]=false; }
-addEventListener('blur',releaseAll); document.addEventListener('visibilitychange',releaseAll);
+function releaseAll(){ downCodes.clear(); for(const k in keys) keys[k]=false; }
+addEventListener('blur',releaseAll); document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // mando (Gamepad API, disposición estándar)
 const PADMAP={0:'jump',1:'roll',2:'spin',3:'act',4:'album',5:'fire',6:'bag',7:'roll',8:'album',9:'pause',12:'up',13:'down',14:'left',15:'right'};
 const padPrev={}; let padSeen=false, padCal=false;
@@ -1515,7 +1517,7 @@ let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
   pollPad(); let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt;
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
-  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(1,0,0,1,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); } requestAnimationFrame(frame);
+  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(1,0,0,1,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); let pad=''; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p&&p.connected) pad+=' ['+(p.mapping||'raro')+'] '+p.id.slice(0,28); }catch(e){} const on=Object.keys(keys).filter(k=>keys[k]).join(' '); if(on||pad){ text('Teclas activas: '+(on||'ninguna')+(pad?'  ·  Mando:'+pad:''),12,H-10,13,'#ffffffcc','left'); } } requestAnimationFrame(frame);
 }
 function render(){
   g.setTransform(1,0,0,1,0,0);
