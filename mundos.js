@@ -36,9 +36,9 @@ function addQuestions(mundo, list){ list.forEach(q=>{ q.mundo=mundo; QUESTIONS.p
 // ---------------- imágenes de los mundos ----------------
 function loadImgs(list, ext='png'){ list.forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.'+ext; IMG[n]=im; }); }
 // suelos, bloques y plataformas propios de cada mundo (tools/tiles.py los genera y da estos valores)
-const TILE={ lago:{dirt:['#4a717d','#1f2f34'],platTop:0.08}, volcan:{dirt:['#4a2b27','#1f1210'],platTop:0.088} };
+const TILE={ lago:{dirt:['#4a717d','#1f2f34'],platTop:0.08}, volcan:{dirt:['#4a2b27','#1f1210'],platTop:0.088}, cumbre:{dirt:['#7d94a5','#343e45'],platTop:0.086}, gruta:{dirt:['#3e3355','#1a1523'],platTop:0.082}, castillo:{dirt:['#666765','#2b2b2a'],platTop:0.063} };
 function tileInfo(){ const t=L&&TILE[L.world]; return (t&&ok(IMG[L.world+'_ground']))?t:{}; }
-loadImgs(['lago_plat','volcan_ground','volcan_block','volcan_plat']);
+loadImgs(['lago_plat','volcan_ground','volcan_block','volcan_plat','cumbre_ground','cumbre_block','cumbre_plat','gruta_ground','gruta_block','gruta_plat','castillo_ground','castillo_block','castillo_plat']);
 function worldArt(k){ if(!L||!L.world) return null; const im=IMG[L.world+'_'+k]; return ok(im)?im:null; }
 const SPEAKERS = {};
 function drawPortrait(who){ const im=IMG['b_'+who+'_happy']; if(ok(im)){ const h=150, w=im.naturalWidth*h/im.naturalHeight; g.drawImage(im,240-w/2,570-h/2,w,h); } else if(who==='aburrido2'){ drawAburrido(240,580,0.8); } else { g.fillStyle=(SPEAKERS[who]||['',C.cream])[1]; g.beginPath(); g.arc(240,570,48,0,7); g.fill(); g.fillStyle=C.ink; g.beginPath(); g.arc(224,560,6,0,7); g.arc(256,560,6,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.beginPath(); g.arc(240,576,20,0.2,Math.PI-0.2); g.stroke(); } }
