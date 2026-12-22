@@ -95,14 +95,14 @@ function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
 // ---------------- preguntas de cultura gamer y gamificación ----------------
 // id, tema, concepto (carta del álbum), pregunta, correcta, incorrectas, explicación
 const QUESTIONS = [
- {id:'q1',tema:1,cat:'Videojuegos',card:'Tetris',q:'¿Dónde nació Tetris, el juego de bloques que caen, en 1984?',ok:'En un centro de computación de Moscú',ko:['En las oficinas de Nintendo en Kioto','En un garaje de California'],exp:'Lo programó Alekséi Pázhitnov en la URSS. Se hizo mundialmente famoso con la Game Boy en 1989.'},
- {id:'q2',tema:1,cat:'Videojuegos',card:'Pong',q:'¿Qué juego de 1972, de Atari, fue uno de los primeros grandes éxitos de las recreativas?',ok:'Pong',ko:['Pac-Man','Space Invaders'],exp:'Pong imitaba el tenis de mesa con dos palas y una bola. Pac-Man (1980) y Space Invaders (1978) llegaron después.'},
- {id:'q3',tema:2,cat:'Streaming',card:'Twitch',q:'Twitch nació en 2011 como la sección de videojuegos de otra web. ¿De cuál?',ok:'Justin.tv',ko:['YouTube','Netflix'],exp:'Justin.tv emitía en directo de todo; su canal de juegos creció tanto que se convirtió en Twitch. Amazon la compró en 2014.'},
- {id:'q4',tema:2,cat:'Streaming',card:'El raid',q:'En Twitch, ¿qué es hacer un "raid"?',ok:'Mandar a tus espectadores al directo de otro streamer al terminar el tuyo',ko:['Expulsar a un usuario del chat','Regalar suscripciones al azar'],exp:'Es un gesto de comunidad: das a conocer a otro creador y tu público no se queda colgado al acabar.'},
- {id:'q5',tema:3,cat:'Gamificación',card:'Qué es gamificar',q:'Según la definición más citada (Deterding y otros, 2011), gamificar es:',ok:'Usar elementos de diseño de juegos en contextos que no son juegos',ko:['Jugar a videojuegos durante la clase','Programar un videojuego educativo'],exp:'Gamificar no es jugar: es tomar piezas del juego (retos, niveles, feedback) y llevarlas a otra actividad, como una clase.'},
- {id:'q6',tema:3,cat:'Gamificación',card:'La tríada PBL',q:'En gamificación, la famosa tríada PBL son:',ok:'Puntos, insignias y tablas de clasificación',ko:['Proyectos, búsqueda y lectura','Premios, bonos y logros secretos'],exp:'Points, Badges y Leaderboards. Son lo más visible, pero solos se quedan cortos: falta reto, historia y sentido.'},
- {id:'q7',tema:4,cat:'Minecraft Education',card:'El Agente',q:'En Minecraft Education, ¿a quién programas con bloques o con Python para que construya por ti?',ok:'Al Agente',ko:['Al Creeper','Al Aldeano'],exp:'El Agente es un robot ayudante. Se programa con Code Builder, por bloques o en Python, y es ideal para empezar a programar.'},
- {id:'q8',tema:4,cat:'Minecraft Education',card:'Química en bloques',q:'¿Qué puedes hacer en el laboratorio de química de Minecraft Education?',ok:'Combinar elementos para crear compuestos, como el agua',ko:['Cultivar cristales de verdad en casa','Imprimir en 3D tus construcciones'],exp:'Con el constructor de elementos y el creador de compuestos se experimenta con la tabla periódica sin riesgos.'},
+ {id:'q1',ej:"Piezas de colores que caen y líneas que desaparecen. Medio mundo ha jugado a esto.",tema:1,cat:'Videojuegos',card:'Tetris',q:'¿Dónde nació Tetris, el juego de bloques que caen, en 1984?',ok:'En un centro de computación de Moscú',ko:['En las oficinas de Nintendo en Kioto','En un garaje de California'],exp:'Lo programó Alekséi Pázhitnov en la URSS. Se hizo mundialmente famoso con la Game Boy en 1989.'},
+ {id:'q2',ej:"Dos palas, una bola cuadrada y un marcador. Así de sencillo era.",tema:1,cat:'Videojuegos',card:'Pong',q:'¿Qué juego de 1972, de Atari, fue uno de los primeros grandes éxitos de las recreativas?',ok:'Pong',ko:['Pac-Man','Space Invaders'],exp:'Pong imitaba el tenis de mesa con dos palas y una bola. Pac-Man (1980) y Space Invaders (1978) llegaron después.'},
+ {id:'q3',ej:"Hoy millones de personas ven allí partidas en directo. Pero empezó siendo solo un rincón de otra web.",tema:2,cat:'Streaming',card:'Twitch',q:'Twitch nació en 2011 como la sección de videojuegos de otra web. ¿De cuál?',ok:'Justin.tv',ko:['YouTube','Netflix'],exp:'Justin.tv emitía en directo de todo; su canal de juegos creció tanto que se convirtió en Twitch. Amazon la compró en 2014.'},
+ {id:'q4',ej:"Acabas tu directo con 50 personas en el chat y no quieres dejarlas tiradas.",tema:2,cat:'Streaming',card:'El raid',q:'En Twitch, ¿qué es hacer un "raid"?',ok:'Mandar a tus espectadores al directo de otro streamer al terminar el tuyo',ko:['Expulsar a un usuario del chat','Regalar suscripciones al azar'],exp:'Es un gesto de comunidad: das a conocer a otro creador y tu público no se queda colgado al acabar.'},
+ {id:'q5',ej:"Tu profe convierte los deberes en misiones, con niveles y recompensas, sin usar ningún videojuego.",tema:3,cat:'Gamificación',card:'Qué es gamificar',q:'¿Qué es gamificar?',ok:'Usar elementos de diseño de juegos en contextos que no son juegos',ko:['Jugar a videojuegos durante la clase','Programar un videojuego educativo'],exp:'Gamificar no es jugar: es tomar piezas del juego (retos, niveles, feedback) y llevarlas a otra actividad, como una clase.'},
+ {id:'q6',ej:"Ganas 10 puntos, te dan una medalla y subes al tercer puesto de la clase.",tema:3,cat:'Gamificación',card:'La tríada PBL',q:'Esos tres ingredientes se llaman la tríada PBL. ¿Cuáles son?',ok:'Puntos, insignias y tablas de clasificación',ko:['Proyectos, búsqueda y lectura','Premios, bonos y logros secretos'],exp:'Points, Badges y Leaderboards. Son lo más visible, pero solos se quedan cortos: falta reto, historia y sentido.'},
+ {id:'q7',ej:"Un robot pequeñito te sigue a todas partes y hace lo que le escribes en el código.",tema:4,cat:'Minecraft Education',card:'El Agente',q:'En Minecraft Education, ¿a quién programas con bloques o con Python para que construya por ti?',ok:'Al Agente',ko:['Al Creeper','Al Aldeano'],exp:'El Agente es un robot ayudante. Se programa con Code Builder, por bloques o en Python, y es ideal para empezar a programar.'},
+ {id:'q8',ej:"Juntas dos átomos de hidrógeno y uno de oxígeno en una mesa especial del juego.",tema:4,cat:'Minecraft Education',card:'Química en bloques',q:'¿Qué puedes hacer en el laboratorio de química de Minecraft Education?',ok:'Combinar elementos para crear compuestos, como el agua',ko:['Cultivar cristales de verdad en casa','Imprimir en 3D tus construcciones'],exp:'Con el constructor de elementos y el creador de compuestos se experimenta con la tabla periódica sin riesgos.'},
 ];
 const SHOP = [
  {id:'magnet', name:'Imán de gemas', desc:'Las gemas cercanas vuelan hacia ti.', price:40, kind:'up', icon:'magnet'},
@@ -406,8 +406,8 @@ const HINTS={
  seed:['Rodando (SHIFT o K) destruyes las semillas que escupen las flores.','Espera a que la flor escupa y pasa justo después.'],
  thorns:['Las espinas no perdonan: mide el salto y no corras a ciegas.','Usa las plataformas de arriba para evitar las espinas.'],
  chase:['¡No te pares! Salta los obstáculos sin frenar y el tronco no te alcanzará.','En la persecución, mejor saltar pronto que tarde.'],
- boss:['Cuando la Zarza se marea, ¡salta sobre ella! Rueda para romper sus semillas.','Responde bien las preguntas: cada acierto rompe parte de su armadura.']};
-const SHOPTIP={pit:'dj',enemy:'spin',seed:'fire',thorns:'dj',chase:'heart',boss:'fire'};
+ boss:['Espera a que la liana golpee el suelo: en su punta queda un bulbo brillante. ¡Salta y cae encima!','Otro truco: rueda (tecla X) contra sus pies, a un lado y al otro, y se marea. Entonces salta sobre su cabeza.']};
+const SHOPTIP={pit:'dj',enemy:'spin',seed:'fire',thorns:'dj',chase:'heart',boss:'heart'};
 let tip=null;
 function noteDeath(cause){ if(!run||!L||L.id==='hub') return; run.deaths=run.deaths||[]; run.deaths.push({x:P.x,cause});
   const near=run.deaths.filter(d=>d.cause===cause && Math.abs(d.x-P.x)<700).length;
@@ -678,7 +678,7 @@ function updateBoss(dt){
   if(b.hitT>0) b.hitT-=dt;
   if(b.state==='sleep'){ if(P.x>b.arenaL+120){ b.state='intro'; b.t=2.4; letterbox=1; Sfx.music('boss'); Sfx.play('boss'); addShake(18);
       banner={title:'LA GRAN ZARZA',sub:'Guardiana del Bosque Brote',t:2.4};
-      dialog={i:0,lines:[{who:'chispa',t:'¡Cuidado, Nilo! Es la Gran Zarza: el Sr. Aburrido la ha llenado de espinas.'},{who:'chispa',t:'Cuando golpee el suelo, salta sobre su bulbo brillante. Y si respondes bien, te cargo un Rayo de idea.'}],done:()=>{}}; scene='dialog'; } return; }
+      dialog={i:0,lines:[{who:'chispa',t:'¡Cuidado, Nilo! Es la Gran Zarza: el Sr. Aburrido la ha llenado de espinas.'},{who:'chispa',t:'Dos formas de vencerla: cuando su liana golpee el suelo, salta sobre el bulbo brillante...'},{who:'chispa',t:'...o rueda (tecla X) contra sus pies, a un lado y al otro, hasta marearla. Entonces, ¡salta sobre su cabeza!'}],done:()=>{}}; scene='dialog'; } return; }
   b.t-=dt;
   const speed = b.phase===3?1.45:(b.phase===2?1.2:1);
   if(b.state==='intro'){ if(b.t<=0){ b.state='idle'; b.t=1; letterbox=0; } return; }
@@ -686,7 +686,16 @@ function updateBoss(dt){
   for(const s of b.seeds.slice()){ if(!b.seeds.includes(s)) continue; const rm=()=>{ const k=b.seeds.indexOf(s); if(k>=0) b.seeds.splice(k,1); };
     s.vy+=1300*dt; s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.y>L.ground-12){ if(s.b>0){ s.y=L.ground-12; s.vy=-s.vy*0.55; s.b--; } else { rm(); burst(s.x,s.y,6,'#9C4DCC',120); continue; } }
     if(Math.hypot(s.x-(P.x+P.w/2),s.y-(P.y+P.h/2))<30){ if(P.rolling>0){ rm(); burst(s.x,s.y,8,C.cream,200); } else { rm(); hurtPlayer(s.x,'boss'); } } }
-  if(b.state==='idle'){ if(b.t<=0){ const r=Math.random(); if(r<0.45 || b.lastAtk==='slam' && r<0.7){ b.state='throw'; b.t=0.7/speed; b.lastAtk='throw'; } else { b.state='aim'; b.t=0.9/speed; b.aimX=clamp(P.x+P.w/2,b.arenaL+60,b.x-140); b.lastAtk='slam'; } } }
+  // rodar contra sus pies de un lado y del otro la marea
+  b.rollCd=(b.rollCd||0)-dt; if((b.rollT=(b.rollT||0)-dt)<=0) b.rolls=0;
+  if(b.state!=='stun' && b.state!=='dizzy' && P.rolling>0 && b.rollCd<=0 && ov({x:P.x,y:P.y,w:P.w,h:P.h},{x:b.x-200,y:L.ground-120,w:300,h:120}) && P.face!==b.rollDir){
+    b.rolls=(b.rolls||0)+1; b.rollDir=P.face; b.rollCd=0.35; b.rollT=5; Sfx.play('stomp'); addShake(8); burst(P.x+P.w/2,L.ground-30,16,C.cream,260);
+    if(b.rolls>=2){ b.rolls=0; b.rollDir=0; b.state='dizzy'; b.t=3.6; b.vine=null; floatText(b.x-50,L.ground-300,'¡Se ha mareado!',C.sun); }
+    else floatText(b.x-50,L.ground-300,'¡Se tambalea! Rueda hacia el otro lado',C.cream); }
+  if(b.state==='dizzy'){ const hz={x:b.x-200,y:L.ground-260,w:300,h:150};
+    if(b.hitT<=0 && P.vy>0 && !P.onGround && ov({x:P.x,y:P.y,w:P.w,h:P.h},hz) && P.y+P.h<L.ground-110){ P.vy=-760; b.hitT=0.6; b.hp--; Sfx.play('stomp'); addShake(12); burst(b.x-50,L.ground-230,30,'#FF7BD5',320); floatText(b.x-50,L.ground-280,b.armor?'¡Golpe!':'¡Golpe de idea!',C.sun); if(b.hp<=0){ bossPhaseEnd(); return; } b.state='idle'; b.t=0.9; }
+    else if(b.t<=0){ b.state='idle'; b.t=0.6; } return; }
+  if(b.state==='idle'){ if(b.t<=0){ const r=b.lastAtk?Math.random():1; if(r<0.45 || b.lastAtk==='slam' && r<0.7){ b.state='throw'; b.t=0.7/speed; b.lastAtk='throw'; } else { b.state='aim'; b.t=0.9/speed; b.aimX=clamp(P.x+P.w/2,b.arenaL+60,b.x-290); b.lastAtk='slam'; } } }
   else if(b.state==='throw'){ if(b.t<=0){ const n=b.phase+1; for(let i=0;i<n;i++){ const tx=P.x+P.w/2+rnd(-160,160); const dx=tx-(b.x-80); const tt=0.9+i*0.15; b.seeds.push({x:b.x-80,y:b.y-200,vx:dx/tt,vy:-650+i*40,b:b.phase>1?1:0}); } Sfx.play('slam'); b.state='idle'; b.t=(1.4)/speed; } }
   else if(b.state==='aim'){ if(b.t<=0){ b.state='slam'; b.t=1.7/speed+0.4; b.vine={x:b.aimX,prog:0}; Sfx.play('slam'); addShake(14); burst(b.aimX,L.ground,24,'#7a5a3a',300); } }
   else if(b.state==='slam'){ const v=b.vine; v.prog=Math.min(1,v.prog+dt*8);
@@ -1100,10 +1109,11 @@ function drawBoss(){
       let bim=IMG.boss, bh=380;
       if(b.dead && ok(IMG.boss_happy)){ bim=IMG.boss_happy; bh=300; }
       else if(b.hitT>0 && ok(IMG.boss_hurt)) { bim=IMG.boss_hurt; bh=360; }
-      else if(b.state==='stun' && ok(IMG.boss_dizzy)) { bim=IMG.boss_dizzy; bh=370; }
+      else if((b.state==='stun'||b.state==='dizzy') && ok(IMG.boss_dizzy)) { bim=IMG.boss_dizzy; bh=370; }
       else if((b.state==='throw'||b.state==='aim'||b.state==='intro') && ok(IMG.boss_roar)) { bim=IMG.boss_roar; bh=390; }
       if(bim!==IMG.boss) g.filter = hitF? 'brightness(1.6)' : 'none';
-      spr(bim,x-50,y+8,bh,false,1/sq,sq + (b.state==='throw'?0.05:0)); g.restore();
+      const dz=b.state==='dizzy'; spr(bim,x-50+(dz?Math.sin(gt*5)*6:0),y+8,bh,false,(1/sq)*(dz?1.08:1),(sq + (b.state==='throw'?0.05:0))*(dz?0.62:1)); g.restore();
+      if(dz){ for(let i=0;i<3;i++){ const a2=gt*4+i*2.1; drawStar(x-50+Math.cos(a2)*70,y-250+Math.sin(a2)*16,9); } const ay=y-300+Math.sin(gt*9)*8, vx=x-50; g.fillStyle=C.sun; g.strokeStyle=C.ink; g.lineWidth=4; g.beginPath(); g.moveTo(vx-10,ay-34); g.lineTo(vx+10,ay-34); g.lineTo(vx+10,ay-14); g.lineTo(vx+24,ay-14); g.lineTo(vx,ay+12); g.lineTo(vx-24,ay-14); g.lineTo(vx-10,ay-14); g.closePath(); g.stroke(); g.fill(); outlined('¡Ahora! Salta sobre su cabeza',vx,ay-58,24,C.sun,C.ink,'center',6); }
       if(!b.armor){ g.strokeStyle='#FFE066'; g.lineWidth=4; g.beginPath(); g.moveTo(x-110,y-300); g.lineTo(x-80,y-270); g.lineTo(x-95,y-250); g.moveTo(x-20,y-305); g.lineTo(x-45,y-275); g.lineTo(x-30,y-255); g.stroke(); }
       if(b.state==='stun'){ for(let i=0;i<3;i++){ const a2=gt*4+i*2.1; drawStar(x-50+Math.cos(a2)*70,y-330+Math.sin(a2)*16,9); } }
   } else {
@@ -1125,14 +1135,19 @@ function drawBoss(){
   g.fillStyle=C.ink; g.beginPath(); g.ellipse(ex,ey+44,46,b.state==='throw'?22:12,0,0,7); g.fill();
   }
   // aviso de golpe (sombra) y liana
-  if(b.state==='aim'){ const ax=b.aimX-cam.x; const a=0.3+0.4*Math.abs(Math.sin(gt*14)); g.fillStyle=`rgba(224,36,94,${a})`; g.beginPath(); g.ellipse(ax,y-4,60,12,0,0,7); g.fill(); }
+  if(b.state==='aim'){ const ax=b.aimX-cam.x; const a=0.3+0.4*Math.abs(Math.sin(gt*14)); g.fillStyle=`rgba(224,36,94,${a})`; g.beginPath(); g.ellipse(ax,y-4,60,12,0,0,7); g.fill(); outlined('¡Cuidado! Aquí cae la liana',ax,y-128,18,'#FFD1DC',C.ink,'center',4); }
   if(b.vine){ const v=b.vine; const vx=v.x-cam.x; const top=-200-cam.y; const bottom=lerp(top,y-30,v.prog);
     g.strokeStyle='#3E8E4E'; g.lineWidth=26; g.beginPath(); g.moveTo(x-160,y-180); g.quadraticCurveTo((x-160+vx)/2,top,vx,bottom); g.stroke();
     g.strokeStyle=C.ink; g.lineWidth=3; g.stroke();
     if(v.prog>=1){ // bulbo vulnerable
-      const by=y-150+Math.sin(gt*6)*3; const gl=g.createRadialGradient(vx,by,4,vx,by,60); gl.addColorStop(0,'#FFE0F4'); gl.addColorStop(1,'#FF7BD500'); g.fillStyle=gl; g.fillRect(vx-60,by-60,120,120);
-      g.fillStyle= b.armor? '#FF7BD5':'#FFE066'; g.beginPath(); g.ellipse(vx,by,30,24,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke();
-      g.strokeStyle='#3E8E4E'; g.lineWidth=12; g.beginPath(); g.moveTo(vx,by+20); g.lineTo(vx,y-30); g.stroke(); } }
+      const by=y-150+Math.sin(gt*6)*3, col=b.armor?'#FF7BD5':'#FFE066', pu=1+Math.sin(gt*10)*0.08;
+      g.strokeStyle='#3E8E4E'; g.lineWidth=14; g.beginPath(); g.moveTo(vx,by+16); g.lineTo(vx,y-30); g.stroke(); g.strokeStyle=C.ink; g.lineWidth=2; g.strokeRect(vx-7,by+16,14,y-46-by);
+      const gl=g.createRadialGradient(vx,by,4,vx,by,90); gl.addColorStop(0,'#FFFFFFcc'); gl.addColorStop(0.4,col+'88'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.fillRect(vx-90,by-90,180,180);
+      g.strokeStyle='#FFE066'; g.lineWidth=4; g.globalAlpha=0.4+0.6*Math.abs(Math.sin(gt*8)); g.beginPath(); g.arc(vx,by,44+Math.sin(gt*8)*5,0,7); g.stroke(); g.globalAlpha=1;
+      g.fillStyle=col; g.beginPath(); g.ellipse(vx,by,34*pu,28*pu,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=4; g.stroke();
+      g.fillStyle='#ffffffcc'; g.beginPath(); g.ellipse(vx-11,by-10,10,6,-0.5,0,7); g.fill();
+      const ay=by-70+Math.sin(gt*9)*8; g.fillStyle=C.sun; g.strokeStyle=C.ink; g.lineWidth=4; g.beginPath(); g.moveTo(vx-10,ay-34); g.lineTo(vx+10,ay-34); g.lineTo(vx+10,ay-14); g.lineTo(vx+24,ay-14); g.lineTo(vx,ay+12); g.lineTo(vx-24,ay-14); g.lineTo(vx-10,ay-14); g.closePath(); g.stroke(); g.fill();
+      outlined('¡Salta aquí!',vx,ay-56,24,C.sun,C.ink,'center',6); } }
   // semillas
   for(const s of b.seeds){ const sx=s.x-cam.x, sy=s.y-cam.y; g.fillStyle='#9C4DCC'; g.beginPath(); g.arc(sx,sy,13,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=2.5; g.stroke(); g.fillStyle=C.danger; for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+gt*6; g.beginPath(); g.arc(sx+Math.cos(a)*15,sy+Math.sin(a)*15,3.5,0,7); g.fill(); } }
   g.globalAlpha=1;
@@ -1141,7 +1156,7 @@ function drawBoss(){
     
     for(let i=0;i<3;i++){ const seg=bw/3-6; const sx=bx+i*(bw/3)+3; g.fillStyle='#ffffff22'; rr(sx,90,seg,22,8); g.fill();
       let fill = i+1<b.phase?0 : (i+1>b.phase?1 : b.hp/(b.armor?2:1)); if(fill>0){ g.fillStyle=i===2?C.danger:'#B04ACB'; rr(sx,90,seg*fill,22,8); g.fill(); } }
-    outlined('Gran Zarza · fase '+b.phase+' de 3',W/2,142,20,C.cream,C.ink,'center',5); outlined(b.armor?'Armadura: 2 golpes en el bulbo. Acierta la pregunta para romperla.':'¡Sin armadura! Un golpe en el bulbo basta.',W/2,170,16,b.armor?C.cream:C.sun,C.ink,'center',4); }
+    outlined('Gran Zarza · fase '+b.phase+' de 3',W/2,142,20,C.cream,C.ink,'center',5); outlined(b.armor?'Salta sobre el bulbo de su liana, o rueda (X) contra sus pies a un lado y al otro para marearla':'¡Sin armadura! Basta un golpe: al bulbo de la liana o a su cabeza si la mareas',W/2,170,16,b.armor?C.cream:C.sun,C.ink,'center',4); }
 }
 function drawStar(x,y,r){ g.fillStyle=C.sun; g.beginPath(); for(let i=0;i<10;i++){ const rr2=i%2?r*0.45:r, a=i/10*Math.PI*2-Math.PI/2; g.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2); } g.closePath(); g.fill(); }
 
@@ -1245,7 +1260,7 @@ function drawWorld(){
       }
     else { g.fillStyle=C.cream; rr(ax,ay,a.w,a.h,12); g.fill(); text('ÁLBUM',cx,ay+a.h-14,16,C.ink,'center',FONT_T); }
     drawHubExtra();
-    if(L.storyBook && ok(IMG.ui_book)){ const bk=L.storyBook, bx=bk.x-cam.x, by=L.ground-cam.y-74+Math.sin(gt*2.2)*5; const gl=g.createRadialGradient(bx,by,4,bx,by,70); gl.addColorStop(0,'#FFE9A6'+(bk.near?'aa':'55')); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(bx-70,by-70,140,140); g.drawImage(IMG.ui_book,bx-46,by-33,92,66); g.font=`800 14px ${FONT_B}`; const tw=g.measureText('La historia').width+20; g.fillStyle='#1F1B5Cdd'; rr(bx-tw/2,by+38,tw,24,12); g.fill(); text('La historia',bx,by+50,14,C.cream,'center'); if(bk.near) hint(bx,by-58,'Tecla E: leer la historia'); }
+    if(L.storyBook && ok(IMG.ui_book)){ const bk=L.storyBook, bx=bk.x-cam.x, by=L.ground-cam.y-74+Math.sin(gt*2.2)*5; const gl=g.createRadialGradient(bx,by,4,bx,by,70); gl.addColorStop(0,'#FFE9A6'+(bk.near?'aa':'55')); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(bx-70,by-70,140,140); g.drawImage(IMG.ui_book,bx-46,by-33,92,66); g.font=`800 14px ${FONT_B}`; const tw=g.measureText('Historia e ideas').width+20; g.fillStyle='#1F1B5Cdd'; rr(bx-tw/2,by+38,tw,24,12); g.fill(); text('Historia e ideas',bx,by+50,14,C.cream,'center'); if(bk.near) hint(bx,by-58,'Tecla E: historia y manual de ideas'); }
     for(const n of L.npcs){ const nx=n.x-cam.x, fs=n.fs===undefined?(n.who==='vera'?1:-1):n.fs, ny=n.y-cam.y-(n.hop>0?Math.sin((0.45-n.hop)/0.45*Math.PI)*22:0); const pose=n.hop>0||(n.close&&n.say>0)?'hi':(n.close?'happy':null), sx=Math.max(0.12,Math.abs(fs));
       n.who==='vera'?drawVera(nx,ny,150,pose,sx,fs<0):drawBombo(nx,ny,165,pose,sx,fs<0);
       if(n.say>0 && !n.near){ g.globalAlpha=clamp(n.say*2,0,1); const bx=clamp(nx,150,W-150), by=n.y-cam.y-(n.who==='vera'?205:215); g.font=`800 17px ${FONT_B}`; const tw=g.measureText(n.line).width+30; g.fillStyle=C.cream; rr(bx-tw/2,by-18,tw,36,18); g.fill(); g.beginPath(); g.moveTo(bx-8,by+17); g.lineTo(bx+8,by+17); g.lineTo(bx,by+28); g.fill(); text(n.line,bx,by,17,C.ink,'center'); g.globalAlpha=1; }
@@ -1311,8 +1326,11 @@ function drawQuestion(){
   const PT=98, PB=344;   // zona útil del pergamino (entre los dos listones)
   g.fillStyle=m.ctx.type==='boss'?C.danger:'#5B3A8C'; rr(cx-pw/2,PT,pw,30,15); g.fill(); text(ctxT+'  ·  '+q.cat,cx,PT+15,16,C.cream,'center',FONT_T);
   if(!m.answered){
-    const ql=wrapText(q.q,QSC.iw-20,`800 26px ${FONT_B}`).slice(0,5); const a0=PT+44, a1=PB-34, lh=33; const y0=(a0+a1)/2-(ql.length-1)*lh/2;
-    ql.forEach((l,i)=>text(l,cx,y0+i*lh,26,'#3B2414','center'));
+    const el=q.ej?wrapText(q.ej,QSC.iw-70,`700 18px ${FONT_B}`).slice(0,3):[]; let qs=26, ql=wrapText(q.q,QSC.iw-20,`800 26px ${FONT_B}`).slice(0,5); if(el.length && el.length+ql.length>5){ qs=23; ql=wrapText(q.q,QSC.iw-20,`800 23px ${FONT_B}`).slice(0,4); }
+    const a0=PT+40, a1=PB-30, lh=qs+7, eh=el.length?el.length*23+16:0, th=eh+(ql.length-1)*lh; let y0=(a0+a1)/2-th/2;
+    if(el.length){ const ew=Math.min(QSC.iw-30,Math.max(...el.map(l=>{ g.font=`700 18px ${FONT_B}`; return g.measureText(l).width; }))+56); g.fillStyle='#F3E2B8'; rr(cx-ew/2,y0-17,ew,el.length*23+12,14); g.fill(); g.strokeStyle='#D9B978'; g.lineWidth=2; rr(cx-ew/2,y0-17,ew,el.length*23+12,14); g.stroke();
+      el.forEach((l,i)=>text(l,cx,y0+i*23,18,'#6B4A2A','center',FONT_B,700)); y0+=eh+12; }
+    ql.forEach((l,i)=>text(l,cx,y0+i*lh,qs,'#3B2414','center'));
     text('Pulsa 1, 2 o 3, o toca una tabla',cx,PB-14,15,'#7a5a3a','center');
   } else {
     const okA=m.answered.ok; const bh=38, by=PB-bh;
@@ -1389,14 +1407,35 @@ function drawControls(){
   text('← → o toca una pestaña para cambiar · ENTER para cerrar',W/2,H-22,15,'#ffffffaa','center');
 }
 let storyFrom='play';
-function openStory(from){ storyFrom=from; scene='story'; Sfx.play('select'); }
-function updateStory(){ if(pressed.album||pressed.pause||pressed.act||pressed.jump||click){ scene=storyFrom; Sfx.play('select'); } }
+let storyPage=0;
+const TEMAS=[
+ {t:'Videojuegos',col:'#5BD6A0',img:'b_gruta_happy',donde:'Bosque Brote, Gruta de Cristal y Castillo Gris',intro:'Los videojuegos nacieron en los años 70 en los salones recreativos. Hoy los hay para divertirse, para competir y también para aprender.',ideas:['Pong (1972) fue el primer gran éxito. Tetris nació en Moscú en 1984.','Hay géneros: plataformas, puzles, aventuras... Este juego es de plataformas.','El código PEGI de la caja indica la edad recomendada.','Un PNJ es un personaje que no controla ningún jugador.','Un serious game se crea para aprender o entrenar. Los eSports son competiciones.']},
+ {t:'Streaming',col:'#B48CFF',img:'b_lago_happy',donde:'Bosque Brote, Lago Espejo y Castillo Gris',intro:'Hacer streaming es emitir vídeo en directo por internet. Quien mira puede escribir en el chat y recibir respuesta al momento.',ideas:['Twitch nació de Justin.tv en 2011. Google compró YouTube en 2006.','OBS Studio es un programa gratuito para emitir y grabar.','Un VOD es el directo grabado. Un clip es un trocito corto para compartir.','Los moderadores cuidan el chat. Los emotes son sus caritas.','La latencia es el retraso entre lo que pasa y lo que ves. Un raid lleva a tu público a otro canal.']},
+ {t:'Gamificación',col:'#FFC93C',img:'b_volcan_happy',donde:'Bosque Brote, Volcán de Brasa y Castillo Gris',intro:'Gamificar es usar piezas de los juegos (retos, puntos, historia) en algo que no es un juego, como una clase. No es lo mismo que jugar.',ideas:['PBL: puntos, insignias y clasificaciones.','ABJ es aprender con juegos completos. Gamificar toma solo sus elementos.','La narrativa da sentido a los retos y engancha.','Jugadores de Bartle: triunfadores, exploradores, socializadores y competidores.','El feedback inmediato ayuda a corregir. Lo que más cuenta es la motivación de dentro: las ganas de aprender.']},
+ {t:'Minecraft Education',col:'#3DA9FC',img:'b_cumbre_happy',donde:'Bosque Brote, Cumbre Helada y Castillo Gris',intro:'Es una versión de Minecraft pensada para clase. Trae herramientas para programar, documentar y trabajar en equipo dentro del mundo.',ideas:['El Agente es un robot que programas con bloques o Python en el Code Builder (tecla C).','Cámara y portafolio sirven para documentar lo construido.','Pizarras y PNJ dan instrucciones, enlaces o comandos.','Los bloques de borde marcan la zona de trabajo.','En multijugador alguien aloja el mundo y comparte el código. Hay hasta laboratorio de química.']}];
+function openStory(from,page=0){ storyFrom=from; storyPage=page; scene='story'; Sfx.play('select'); }
+function updateStory(){ const N=TEMAS.length, prev=pressed.left||(click&&hit(BK.x-10,BK.y+BK.h/2-40,70,80)), next=pressed.right||(click&&hit(BK.x+BK.w-60,BK.y+BK.h/2-40,70,80));
+  if(prev){ storyPage=(storyPage+N)%(N+1); Sfx.play('select'); return; } if(next){ storyPage=(storyPage+1)%(N+1); Sfx.play('select'); return; }
+  if(pressed.act||pressed.jump){ if(storyPage<N){ storyPage++; Sfx.play('select'); } else { scene=storyFrom; Sfx.play('select'); } return; }
+  if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene=storyFrom; Sfx.play('select'); } }
+function storyNav(){ const my=BK.y+BK.h/2, N=TEMAS.length; g.fillStyle=C.sun; g.beginPath(); g.moveTo(BK.x+50,my-20); g.lineTo(BK.x+50,my+20); g.lineTo(BK.x+16,my); g.fill(); g.beginPath(); g.moveTo(BK.x+BK.w-50,my-20); g.lineTo(BK.x+BK.w-50,my+20); g.lineTo(BK.x+BK.w-16,my); g.fill();
+  for(let i=0;i<=N;i++){ g.fillStyle=i===storyPage?C.sun:'#ffffff55'; g.beginPath(); g.arc(W/2-(N*11)+i*22,H-38,i===storyPage?6:4,0,7); g.fill(); }
+  text(storyPage<N?'◀ ▶ o ENTER para pasar página  ·  ESC para cerrar':'ENTER o ESC para cerrar',W/2,H-16,15,'#ffffffaa','center'); }
+function drawTema(k){ const T=TEMAS[k], ink='#3B2414'; let y=BKL.y+34; const lx=BKL.x+22, lw=BKL.w-34;
+  g.fillStyle=T.col; rr(lx,y-18,lw,36,16); g.fill(); text(T.t,lx+lw/2,y,21,C.ink,'center',FONT_T); y+=42;
+  for(const l of wrapText(T.intro,lw,`700 16px ${FONT_B}`)){ text(l,lx,y,16,ink,'left',FONT_B,700); y+=21; } y+=10;
+  g.fillStyle='#5B3A8C'; rr(lx,y,lw,26,13); g.fill(); text('Te lo preguntarán en',lx+lw/2,y+13,14,C.cream,'center',FONT_T); y+=44;
+  for(const l of wrapText(T.donde,lw,`800 15px ${FONT_B}`)){ text(l,lx+lw/2,y,15,'#5B3A8C','center'); y+=19; }
+  const im=IMG[T.img]; if(ok(im)){ const h=Math.min(120,BKL.y+BKL.h-y-12); if(h>60) spr(im,lx+lw/2,BKL.y+BKL.h-6+Math.sin(gt*3)*3,h); }
+  const rx0=BKR.x-4, rw=BKR.w-44; y=BKR.y+30; text('Ideas clave',rx0+rw/2,y,22,'#8A3B2A','center',FONT_T); y+=38;
+  T.ideas.forEach((t,i)=>{ g.fillStyle=T.col; g.beginPath(); g.arc(rx0+9,y,9,0,7); g.fill(); text(String(i+1),rx0+9,y+1,12,C.ink,'center',FONT_T); for(const l of wrapText(t,rw-28,`700 15px ${FONT_B}`)){ text(l,rx0+26,y,15,ink,'left',FONT_B,700); y+=19; } y+=12; }); }
 function storyNext(){ if(save.ended) return '¡Lo has conseguido! El color ha vuelto al reino. Aún puedes volver a por los secretos.'; for(const w of WORLD_ORDER){ if(!save.orbs[w]) return w==='castillo' ? 'Ya tienes los cinco orbes: cruza la puerta del Castillo Gris, en el centro de la plaza.' : `Entra en el portal ${WORLDS[w].n}, ${WORLDS[w].name}, y recupera el Orbe de ${WORLDS[w].orb}.`; } return ''; }
 function drawStory(){
   g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(ok(IMG.cover)){ g.globalAlpha=0.22; g.drawImage(IMG.cover,0,0,W,H); g.globalAlpha=1; }
   if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,BK.x,BK.y,BK.w,BK.h);
-  outlined('La historia de Nilo',W/2,30,36,C.sun,C.ink,'center',7);
+  outlined(storyPage?`Manual de ideas · ${storyPage} de ${TEMAS.length}`:'La historia de Nilo',W/2,30,36,C.sun,C.ink,'center',7);
   g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
+  if(storyPage>0){ drawTema(storyPage-1); storyNav(); return; }
   const ink='#3B2414'; let y=BKL.y+30; const lx=BKL.x+22, lw=BKL.w-34;
   text('Qué ha pasado',lx+lw/2,y,22,'#8A3B2A','center',FONT_T); y+=30;
   for(const para of ['El Sr. Aburrido ha convertido las clases en fichas grises: sin juego, sin color y sin preguntas.','Se llevó los cinco Orbes de idea y los escondió tras los portales, con sus guardianes vueltos grises y gruñones.','Nilo y Chispa cruzan cada portal, liberan al guardián y traen el orbe a la plaza. Cada orbe abre el portal siguiente y da un poder nuevo.','Con los cinco se abre el Castillo Gris.']){ for(const l of wrapText(para,lw,`700 15px ${FONT_B}`)){ text(l,lx,y,15,ink,'left',FONT_B,700); y+=19; } y+=8; }
@@ -1406,7 +1445,7 @@ function drawStory(){
   for(const w of WORLD_ORDER){ const got=!!save.orbs[w]; if(ok(IMG.orb)){ g.globalAlpha=got?1:0.28; g.drawImage(IMG.orb,rx0,y-16,32,32); g.globalAlpha=1; }
     text(`${WORLDS[w].n}. ${WORLDS[w].name}`,rx0+42,y-8,17,got?ink:'#8c7a66','left',FONT_T); text('Orbe de '+WORLDS[w].orb+(got?'':' · por recuperar'),rx0+42,y+11,13,got?'#2E7D4F':'#9a8a78','left',FONT_B,700);
     if(got) outlined('✓',rx0+rw-12,y,24,'#5BD6A0','#1b3a2a','center',5); y+=54; }
-  text('ENTER o toca para cerrar',W/2,H-16,15,'#ffffffaa','center');
+  storyNav();
 }
 function drawAlbum(){
   g.fillStyle='#120f33ee'; g.fillRect(0,0,W,H);
@@ -1455,7 +1494,7 @@ function drawTitle(){
 function drawLoading(){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); const n=Object.values(IMG).filter(im=>im.complete).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); }
 let pauseSel=0;
 function bankRun(){ if(run && L && L.id!=='hub'){ save.wallet=(save.wallet||0)+run.gems; persist(); } }
-function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')},{t:'Clasificación',act:()=>openRank('pause')}]; if(L && L.id==='hub') b.push({t:'Repetir el tutorial',act:()=>startTutorial()}); if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); if(save.ended && L && L.id==='hub') b.splice(b.length-1,0,{t:'Mi recompensa',act:()=>openReward('pause')}); const st=b.length>6?60:68; b.forEach((x,i)=>x.y=(b.length>6?222:238)+i*st); return b; }
+function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')},{t:'Manual de ideas',act:()=>openStory('pause',1)},{t:'Clasificación',act:()=>openRank('pause')}]; if(L && L.id==='hub') b.push({t:'Repetir el tutorial',act:()=>startTutorial()}); if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); if(save.ended && L && L.id==='hub') b.splice(b.length-1,0,{t:'Mi recompensa',act:()=>openReward('pause')}); const st=b.length>6?60:68; b.forEach((x,i)=>x.y=(b.length>6?222:238)+i*st); return b; }
 function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,96,64,C.sun,C.ink);
   text('¿No recuerdas los botones? Entra en "Controles": teclado, mando y móvil.',W/2,178,19,C.cream,'center');
   pauseBtns().forEach((b,i)=>{ const sel=i===pauseSel; g.fillStyle=sel?C.sun:C.cream; rr(470,b.y,340,56,20); g.fill(); if(sel){ g.strokeStyle=C.ink; g.lineWidth=4; rr(470,b.y,340,56,20); g.stroke(); } text(b.t,640,b.y+28,23,C.ink,'center',FONT_T); });
@@ -1477,7 +1516,7 @@ function render(){
   if(scene==='controls'){ drawControls(); return; }
   if(socialRender()) return;
   if(entradaRender()) return;
-  if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(18,634,198,56); text('La historia',117,662,20,'#FFF6DE','center',FONT_T); drawPlank(222,634,198,56); text('Controles',321,662,20,'#FFF6DE','center',FONT_T); drawPlank(836,634,198,56); text('Clasificación',935,662,20,'#FFF6DE','center',FONT_T); drawProfileChip(18,16); return; }
+  if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(18,634,198,56); text('Historia e ideas',117,662,20,'#FFF6DE','center',FONT_T); drawPlank(222,634,198,56); text('Controles',321,662,20,'#FFF6DE','center',FONT_T); drawPlank(836,634,198,56); text('Clasificación',935,662,20,'#FFF6DE','center',FONT_T); drawProfileChip(18,16); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
   if(scene==='results'){ drawResults(); return; }
