@@ -803,6 +803,7 @@ function updateCamera(dt){
   let tx = P.x + P.w/2 - W/2 + cam.look;
   if(L.chase && L.chase.active) tx = Math.max(tx, L.chase.x - 80);
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead){ tx = lerp(tx, L.boss.arenaL - 10 + (L.boss.arenaR-L.boss.arenaL-W)/2 + 10, 0.85); }
+  if(P.x<4){ P.x=4; if(P.vx<0) P.vx=0; }
   cam.x = lerp(cam.x, clamp(tx,0,L.w-W), dt*6);
   let ty = clamp(P.y - H*0.55, L.camTop===undefined?-620:L.camTop, 0); if(L.boss && L.boss.camY!==undefined && L.boss.state!=='sleep' && !L.boss.dead) ty=L.boss.camY;
   cam.y = lerp(cam.y, ty, dt*4);
@@ -873,6 +874,9 @@ function drawGround(s, style){
   if(ok(GI)){ const tw=GI.naturalWidth, th=GI.naturalHeight, top=Math.round(40*th/157);
     g.save(); g.beginPath(); g.rect(x,y-top,s.w,H+top+60); g.clip();
     const dg=g.createLinearGradient(0,y+100,0,y+420); dg.addColorStop(0,DC[0]); dg.addColorStop(1,DC[1]); g.fillStyle=dg; g.fillRect(x,y+th-top-12,s.w,H-y+60+1200);
+    { const BT=worldArt('block'), yb=y+th-top-14; if(ok(BT) && yb<H){ const bw=BT.naturalWidth, bh=BT.naturalHeight, x0=Math.max(x,-20), x1=Math.min(x+s.w,W+20), bx=Math.floor((x0+cam.x)/bw)*bw-cam.x, by0=Math.floor((yb+cam.y)/bh)*bh-cam.y;
+        g.save(); g.beginPath(); g.rect(x0,yb,x1-x0,H-yb+20); g.clip(); for(let yy=by0;yy<H+20;yy+=bh-1) for(let xx=bx;xx<x1;xx+=bw-1) g.drawImage(BT,Math.round(xx),Math.round(yy));
+        const sh=g.createLinearGradient(0,yb,0,yb+520); sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,0.4)'); g.fillStyle=sh; g.fillRect(x0,yb,x1-x0,H-yb+20); g.restore(); } }
     const sx=Math.floor((x+cam.x)/tw)*tw-cam.x; if(GI===IMG.ground && L.gfilt) g.filter=L.gfilt; for(let xx=sx;xx<x+s.w;xx+=tw-1) g.drawImage(GI,0,0,tw,th-6,Math.round(xx),y-top,tw,th-6); g.filter='none';
     g.restore();
     // bordes del tramo: tierra que se curva hacia dentro
