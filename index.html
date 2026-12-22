@@ -1042,7 +1042,7 @@ function drawPlayer(){
   const foot=P.y+P.h-cam.y+6; let fr='nilo_idle', rot=0, bob=0, runF=false;
   if(P.rolling>0){ fr='nilo_roll'; rot=P.face*gt*16; }
   else if(P.inv>1.0) fr='nilo_hurt';
-  else if(P.swim){ const sp=Math.hypot(P.vx,P.vy); const fi=sp>50?Math.floor(gt*(5+sp/60))%4:(Math.floor(gt*2.5)%2?3:0); if(ok(IMG['nilo_swim'+fi])){ fr='nilo_swim'+fi; P.swF=fi; rot=clamp(Math.atan2(P.vy,Math.abs(P.vx)+140),-0.9,0.9)*P.face; } else { fr = sp>60 ? 'nilo_r'+(Math.floor(P.runPh*0.5)%8) : 'nilo_fall'; runF=sp>60; rot=(sp>60?0.75:0)*P.face + clamp(P.vy/500,-0.5,0.5)*P.face; } bob=Math.sin(gt*3)*3; }
+  else if(P.swim){ const sp=Math.hypot(P.vx,P.vy); const fi=Math.floor(P.swPh||0)%4; if(ok(IMG['nilo_swim'+fi])){ fr='nilo_swim'+fi; P.swF=fi; rot=(P.swRot||0)*P.face; } else { fr = sp>60 ? 'nilo_r'+(Math.floor(P.runPh*0.5)%8) : 'nilo_fall'; runF=sp>60; rot=(sp>60?0.75:0)*P.face + clamp(P.vy/500,-0.5,0.5)*P.face; } bob=Math.sin(gt*3)*3; }
   else if(P.pound){ if(P.mega){ if(ok(IMG.nilo_dive)) fr='nilo_dive'; else { fr='nilo_fall'; rot=P.face*2.75; } } else { fr='nilo_roll'; rot=P.face*gt*24; } }
   else if(!P.onGround && P.flipT>0){ fr=ok(IMG.nilo_dj)?'nilo_dj':'nilo_jump'; rot=P.face*(1-P.flipT/0.42)*Math.PI*2; }
   else if(!P.onGround) fr = P.vy<0?'nilo_jump':'nilo_fall';
@@ -1234,7 +1234,7 @@ function drawHUDArt(){
   if(L.cross){ const cx=px+pw*clamp(L.cross.x/end,0,1); g.save(); if(L.cross.state==='gray') g.filter='grayscale(1)'; g.drawImage(IMG.hud_flower,cx-12,py-12,24,24); g.restore(); }
   { const bi=(L.boss&&L.boss.kind)? bossIcon() : IMG.boss_roar; if(ok(bi)) g.drawImage(bi,px+pw-6,py-20,40,40*bi.naturalHeight/bi.naturalWidth); }
   { const hx=px+pw*prog, r=21; g.save(); g.fillStyle='#FFF6DE'; g.beginPath(); g.arc(hx,py,r,0,7); g.fill(); g.lineWidth=4; g.strokeStyle='#6E4A32'; g.stroke(); g.beginPath(); g.arc(hx,py,r-2,0,7); g.clip(); g.filter=SKINF[save.skin]||'none';
-    const im=IMG.nilo_idle; if(ok(im)){ const sc=(2*r)/95*(im.naturalWidth/146); g.drawImage(im,hx-88*sc*(146/im.naturalWidth),py+3-50*sc*(146/im.naturalWidth),im.naturalWidth*sc,im.naturalHeight*sc); } g.restore(); }
+    const im=IMG.nilo_idle; if(ok(im)){ const iw=im.naturalWidth, ih=im.naturalHeight, sc=(2*r)/(iw*0.74); g.drawImage(im,hx-iw*0.70*sc,py+1-ih*0.27*sc,iw*sc,ih*sc); } g.restore(); }
   outlined(fmtTime(run.time),bx+bw-8,by+bh+12,16,'#FFF6DE','#3B2416','right',5);
   outlined(L.name||'Bosque Brote',bx+8,by+bh+12,16,'#FFF6DE','#3B2416','left',5);
   drawHudExtra(ox);

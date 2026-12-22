@@ -167,7 +167,7 @@ function updateSwim(dt){
   else if(pressed.fire && P.fireCd<=0){ P.fireCd=1; floatText(P.x+P.w/2,P.y-30,'¡Pssss! Bajo el agua se apaga',C.cream); bubbles(P.x+P.w/2+P.face*30,P.y+P.h/2,10); }
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0){ P.rolling=0.42; const l=Math.hypot(dx,dy); P.dvx=(l?dx/l:P.face)*640; P.dvy=(l?dy/l:0)*640; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,10); }
   if(P.rolling>0){ if(!isFinite(P.dvx)||!isFinite(P.dvy)){ P.dvx=P.face*640; P.dvy=0; } P.rolling=Math.min(P.rolling,0.42)-dt; const k=0.45+0.55*Math.max(0,P.rolling/0.42); P.vx=P.dvx*k; P.vy=P.dvy*k; if(P.rolling<=0) P.rollCd=0.35; if(Math.random()<0.6) bubbles(P.x+P.w/2-P.face*20,P.y+P.h/2,1); }
-  else { P.vx=lerp(P.vx,dx*255,dt*7); P.vy=lerp(P.vy,dy*235+(dy||dx?0:38),dt*7); if(dx) P.face=dx;
+  else { P.vx=lerp(P.vx,dx*255,dt*7); P.vy=lerp(P.vy,dy*235+(dy||dx?0:38),dt*7); if(dx && dx!==P.face){ P.face=dx; P.sx=0.55; }
     if(pressed.jump){ P.vy=Math.min(P.vy,-340); P.sx=0.8; P.sy=1.25; Sfx.play('jump'); bubbles(P.x+P.w/2,P.y+P.h,4); } else if(keys.jump) P.vy=Math.min(P.vy,-150); }
   // corrientes
   let cx=0, cy=0; const pb={x:P.x,y:P.y,w:P.w,h:P.h};
@@ -177,6 +177,7 @@ function updateSwim(dt){
   // salir del agua con impulso
   if(P.y+P.h*0.5<=L.waterY){ P.wasSwim=false; if(keys.jump||keys.up){ P.vy=-640; Sfx.play('jump'); } burst(P.x+P.w/2,L.waterY,12,'#DDF6FF',260,0.45,4,500); }
   P.sx=lerp(P.sx,1,dt*12); P.sy=lerp(P.sy,1,dt*12);
+  { const sp=Math.hypot(P.vx,P.vy); P.swPh=(P.swPh||0)+dt*(2.2+sp*0.022); P.swRot=lerp(P.swRot||0, clamp(Math.atan2(P.vy,Math.abs(P.vx)+260),-0.45,0.45), Math.min(1,dt*6)); }
   // aire
   let vent=false; for(const z of L.zones) if(z.kind==='air' && ov(pb,{x:z.x-10,y:z.y-260,w:z.w+20,h:z.h+260})) vent=true;
   if(vent){ if(P.air<AIRMAX-0.5 && (!P.ventS||gt-P.ventS>0.5)){ P.ventS=gt; Sfx.play('gem'); } P.air=Math.min(AIRMAX,P.air+dt*22); }
@@ -473,10 +474,10 @@ function makeLago(){
   b.gnd(-400,760,S-50); b.gnd(360,940,100); b.gnd(1300,7500,G); b.block(8440,-700,400,1400);
   b.sign(200,'¡Al agua! Flechas: nadar · ESPACIO: impulso · R: torpedo',S-50);
   b.gemRow(390,S-110,5,52,46); b.gemCol(660,S+90,6,62);
-  b.sign(520,'A los peces se les golpea con el torpedo (tecla R) o el giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
-  b.sign(790,'Las conchas con burbujas te devuelven el aire',100); b.zone('air',900,70,60,30);
+    b.sign(640,'Las conchas con burbujas te devuelven el aire',100); b.zone('air',900,70,60,30);
   b.enemy('puffer',1040,-140,{range:90}); b.chest(1190,100,'l1'); b.gemRow(960,-40,4,50,30);
   // el fondo: columnas de roca
+  b.sign(1330,'A los peces: torpedo (R) o giro (X). Al pez globo hinchado, ¡ni tocarlo!',100);
   b.gemCol(1400,160,8,50);
   b.block(1650,260,130,340); b.thorn(1650,130,260);
   b.block(1980,-700,130,930); b.haz('spike',1980,230,130,26,{rot:Math.PI});
