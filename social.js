@@ -13,7 +13,7 @@ const COUNTRIES = [
   ['Italia','v',['#009246','#FFFFFF','#CE2B37']], ['Alemania','h',['#000000','#DD0000','#FFCE00']], ['Otro país','h',['#7A4DFF','#3DA9FC','#5BD6A0']],
 ];
 // avatares: [imagen, zoom, desplazamiento x, desplazamiento y] para encuadrar la cara dentro del círculo
-const BADGES = [['nilo_win2',1.75,-0.22,0.0],['chispa',1.35,0,0.0],['vera_happy',2.3,0,-0.05],['bombo_happy',2.6,0,-0.1],['b_castillo_happy',1.25,-0.05,0.05],['boss_happy',1.3,0,0.02],['b_lago_happy',1.35,0.08,0.02],['b_volcan_happy',1.5,0,0.12],['b_cumbre_happy',2.1,0,-0.1],['b_gruta_happy',2.1,0,-0.1],['pingu',2.0,0,-0.05],['bud',1.25,0,0.02]];
+const BADGES = [['nilo_win2',1.4,-0.12,0.06],['chispa',1.12,0,0.02],['vera_happy',1.65,0,0.08],['bombo_happy',1.8,-0.12,0.08],['b_castillo_happy',1.05,-0.02,0.04],['boss_happy',1.08,0,0.0],['b_lago_happy',1.12,0.04,0.0],['b_volcan_happy',1.2,0,0.06],['b_cumbre_happy',1.5,0,0.06],['b_gruta_happy',1.5,0,0.06],['pingu',1.45,0,0.08],['bud',1.08,0,0.0]];
 const REVIEW = {
   bosque:{t:'¡Dale al topo!',how:'Golpea con el martillo al topo que lleva la respuesta buena.',bg:'bg',ask:'¿Qué dato de este mundo te ha sorprendido más?'},
   lago:{t:'¡Explota la burbuja!',how:'Pincha la burbuja que guarda la respuesta buena.',bg:'lago_bg',ask:'¿Qué le contarías a un amigo de lo que has visto aquí?'},
