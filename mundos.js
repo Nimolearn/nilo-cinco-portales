@@ -440,8 +440,8 @@ const GATE = {x:927, w:90};
 function castleOpen(){ if(window.NILO_PRUEBA) return true; return ['bosque','lago','volcan','cumbre','gruta'].every(k=>save.orbs[k]); }
 function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<34; L.gateNear=near;
   if(scene==='play' && (pressed.story || hit(STORYBTN.x,STORYBTN.y,STORYBTN.w,STORYBTN.h))){ Sfx.play('select'); openStory('play'); return true; }
-  if(castleOpen() && !save.seenGate && scene==='play'){ save.seenGate=true; persist(); dialog={i:0,lines:[{who:'vera',t:'¡Los cinco orbes! Mira, Nilo: se ha abierto la escalera de nubes al Castillo Gris.'},{who:'vera',t:'El Sr. Aburrido no es malo. Solo ha olvidado jugar. Enséñale tú.'}],done:()=>{}}; scene='dialog'; return true; }
-  if(near && (pressed.up||pressed.act)){ if(castleOpen()){ Sfx.play('portal'); flash=0.5; startLevel('castillo'); return true; } else { floatText(GATE.x,P.y-40,`Faltan ${5-['bosque','lago','volcan','cumbre','gruta'].filter(k=>save.orbs[k]).length} orbes`,C.cream); Sfx.play('ko'); return true; } }
+  if(castleOpen() && !save.seenGate && scene==='play'){ save.seenGate=true; persist(); dialog={i:0,lines:[{who:'vera',t:'¡Los cinco orbes! Llévalos a la Sala de los Orbes: cada guardián de piedra espera el suyo.'},{who:'vera',t:'El Sr. Aburrido no es malo. Solo ha olvidado jugar. Enséñale tú.'}],done:()=>{}}; scene='dialog'; return true; }
+  if(near && (pressed.up||pressed.act)){ if(typeof startSala==='function'){ Sfx.play('portal'); flash=0.4; startSala(); return true; } if(castleOpen()){ Sfx.play('portal'); flash=0.5; startLevel('castillo'); return true; } else { floatText(GATE.x,P.y-40,`Faltan ${5-['bosque','lago','volcan','cumbre','gruta'].filter(k=>save.orbs[k]).length} orbes`,C.cream); Sfx.play('ko'); return true; } }
   if(near) for(const p of L.portals) p.near=false;
   return false; }
 function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-cam.y, cx=1000-cam.x, cy=by-352+Math.sin(gt*1.2)*4;
@@ -450,7 +450,8 @@ function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-ca
   if(ok(IMG.hub_castle)){ g.save(); if(!open){ g.globalAlpha=0.72; g.filter='brightness(0.78) saturate(0.6)'; } spr(IMG.hub_castle,cx,cy,150); g.restore(); if(open){ const gl=g.createRadialGradient(cx,cy-52,2,cx,cy-52,26); gl.addColorStop(0,'#FFE9A6cc'); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(cx-26,cy-78,52,52); } }
   g.font=`800 15px ${FONT_B}`; const nm='6. Castillo Gris'; const tw=g.measureText(nm).width+22; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,cy-6,tw,26,13); g.fill(); text(nm,cx,cy+7,15,open?C.sun:C.cream,'center');
   if(!open && ok(IMG.hub_step)){ g.globalAlpha=0.5; spr(IMG.hub_step,x,by-46,62*145/281); g.globalAlpha=1; }
-  if(L.gateNear) hint(x,by+32,open?'↑ o tecla E para subir al castillo':'La escalera de nubes se abre con los cinco orbes'); }
+  if(L._hint){ hint(L._hint[0],L._hint[1],L._hint[2]); L._hint=null; }
+  if(L.gateNear) hint(x,by+32,'↑ o tecla E: Sala de los Orbes'); }
 function cloudShape(x,y,s){ g.beginPath(); g.arc(x-40*s,y,30*s,0,7); g.arc(x,y-16*s,40*s,0,7); g.arc(x+42*s,y,30*s,0,7); g.arc(x,y+8*s,34*s,0,7); g.fill(); }
 
 // ---------------- final ----------------

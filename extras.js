@@ -120,8 +120,8 @@ function drawRider(){ const r=ride, x=rideX(r.x,0,1), y=RIDE_GY; const air=r.y>0
   g.save(); g.filter=SKINF[save.skin]||'none'; if(!spr(im,x,y+10+bob-r.y*118,hh,r.face>0,1+(air?0:Math.sin(r.bob*2)*0.02),1-(air?0:Math.sin(r.bob*2)*0.02),rot)){ g.fillStyle='#F08A24'; g.beginPath(); g.arc(x,y-70-r.y*118,46,0,7); g.fill(); } g.restore(); }
 
 // ---------------- enganche con el bucle del juego ----------------
-function extrasUpdate(dt){ if(scene==='ride'){ if(!ride){ scene='play'; return false; } updateRide(dt); return true; } return false; }
-function extrasRender(){ if(scene==='ride' && ride){ drawRide(); return true; } return false; }
+function extrasUpdate(dt){ if(scene==='sala'){ if(typeof sala==='undefined'||!sala){ scene='play'; return false; } updateSala(dt); return true; } if(scene==='ride'){ if(!ride){ scene='play'; return false; } updateRide(dt); return true; } return false; }
+function extrasRender(){ if(scene==='sala' && typeof sala!=='undefined' && sala){ drawSala(); return true; } if(scene==='ride' && ride){ drawRide(); return true; } return false; }
 window.__extras = {get ride(){return ride;}, startRide, RIDE_COURSE, RIDE_LEN};
 
 // ============================================================
