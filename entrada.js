@@ -59,7 +59,7 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
     if(ok(IMG.chispa)) spr(IMG.chispa,180,480+Math.sin(gt*3)*8,120); }
   else if(sc.k==='color'){ cineBG(IMG.plaza,z,0); const G=560, b=i=>Math.abs(Math.sin(gt*5+i))*-20;
     for(let i=0;i<60;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
-    if(ok(IMG.vera)) spr(npcImg('vera','happy'),330,G+b(1),npcH('vera','happy',190)); if(ok(IMG.nilo_idle)) spr(IMG.nilo_idle,560,G+b(0),170);
+    if(ok(IMG.vera)) spr(npcImg('vera','happy'),330,G+b(1),npcH('vera','happy',190)); if(ok(IMG.nilo_idle)) spr((ok(IMG.nilo_dance)?IMG.nilo_dance:IMG.nilo_idle),560,G+b(0),190);
     if(ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,790,G-20+b(2),240); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),1010,G+b(3),npcH('bombo','happy',210)); if(ok(IMG.chispa)) spr(IMG.chispa,660,300+Math.sin(gt*3)*10,100);
     ORB_COLS.concat('#FFD23F').forEach((c,i)=>{ const a=gt*1.2+i*Math.PI/3; cineOrb(640+Math.cos(a)*250,190+Math.sin(a)*50,24,c,clamp(t-0.3*i,0,1)); }); }
   else if(sc.k==='stats'){ cineBG(IMG.cover,z,0); g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); const r=socRecord(), p=save.profile||{name:'Nilo',badge:0,country:0};
@@ -76,7 +76,7 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
       g.globalAlpha=e; cineOrb(i*sw+sw/2,330+Math.sin(gt*2+i)*8,30,ORB_COLS[i],e); outlined(nm[i],i*sw+sw/2,430,21,C.cream,C.ink); g.globalAlpha=1; }); }
   else if(sc.k==='nilo'){ cineBG(IMG.bg,z,-u*40); const fi=Math.floor(gt*12)%8, im=IMG['nilo_r'+fi], x=-80+clamp(t/2.2,0,1)*520, idle=t>2.2;
     g.fillStyle='#00000033'; g.beginPath(); g.ellipse(x,560,70,14,0,0,7); g.fill();
-    if(idle && ok(IMG.nilo_idle)) spr(IMG.nilo_idle,x,560,230,false,1,1+Math.sin(gt*3)*0.015); else if(ok(im)) spr(im,x,560,250);
+    if(idle && cine.sc===CINE_END && ok(IMG.nilo_win2)) spr(IMG.nilo_win2,x,560,250,false,1,1+Math.sin(gt*3)*0.015); else if(idle && ok(IMG.nilo_idle)) spr(IMG.nilo_idle,x,560,230,false,1,1+Math.sin(gt*3)*0.015); else if(ok(im)) spr(im,x,560,250);
     if(ok(IMG.chispa)) spr(IMG.chispa,x+190,360+Math.sin(gt*3)*10,110); }
   else { cineBG(IMG.cover,z,0); g.fillStyle='#120f3355'; g.fillRect(0,0,W,H); const im=IMG.logo, k=clamp(t/0.8,0,1), e=1-Math.pow(1-k,3); if(ok(im)){ const h=360*(0.7+0.3*e), w=h*im.naturalWidth/im.naturalHeight; g.globalAlpha=e; g.drawImage(im,W/2-w/2,270-h/2,w,h); g.globalAlpha=1; } }
   // franjas de cine, texto y botón
@@ -151,7 +151,7 @@ function drawReward(){ cineBG(IMG.cover,1.06,0); g.fillStyle='#120f33d8'; g.fill
   g.save(); g.translate(W/2,250); for(let i=0;i<14;i++){ g.rotate(Math.PI/7); g.fillStyle = i%2 ? '#FFD23F22' : '#FFD23F0d'; g.beginPath(); g.moveTo(0,0); g.arc(0,0,620,gt*0.25,gt*0.25+Math.PI/14); g.closePath(); g.fill(); } g.restore();
   for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
   outlined('¡Lo has conseguido!',W/2,96,64*k+1,C.sun,C.ink,'center',10);
-  if(ok(IMG.chest)){ const h=170*k+1, bob=Math.sin(gt*3)*6; spr(IMG.chest,W/2,330+bob,h); } if(ok(IMG.nilo_idle)) spr(IMG.nilo_idle,430,340,150,false); if(ok(IMG.chispa)) spr(IMG.chispa,850,250+Math.sin(gt*3)*8,96);
+  if(ok(IMG.chest)){ const h=170*k+1, bob=Math.sin(gt*3)*6; spr(IMG.chest,W/2,330+bob,h); } if(ok(IMG.nilo_idle)) spr((ok(IMG.nilo_win)?IMG.nilo_win:IMG.nilo_idle),420,345-Math.abs(Math.sin(gt*4))*22,190,false); if(ok(IMG.chispa)) spr(IMG.chispa,850,250+Math.sin(gt*3)*8,96);
   text('Tu recompensa: el cofre del creador',W/2,382,28,C.cream,'center',FONT_T);
   wrapText('Dentro está todo lo que hay detrás del juego: los personajes y escenarios, la historia, cómo funciona cada mecánica, las herramientas usadas y los prompts. Para que crees el tuyo.',860,`800 18px ${FONT_B}`).forEach((l,i)=>text(l,W/2,418+i*24,18,'#ffffffdd','center',FONT_B,800));
   socBtn(390,470,500,84, REWARD_URL ? (rw.opened ? 'Abrir otra vez la recompensa ▸' : 'Abrir mi recompensa ▸') : 'Recompensa en preparación', true, true);

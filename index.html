@@ -1429,6 +1429,7 @@ function drawAlbum(){
 function drawResults(){
   const r=run.result; g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H);
   for(let i=0;i<40;i++){ const a=gt*0.5+i; g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC'][i%4]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
+  if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
   outlined(WORLDS[r.world].done||'¡Bosque Brote recuperado!',W/2,90,54,C.sun,C.ink);
   text(WORLDS[r.world].doneSub||'La Gran Zarza vuelve a florecer y el primer Orbe de idea ilumina la plaza.',W/2,150,20,C.cream,'center'); if(r.power) drawPowerNote(r.power);
   const rows=[['Gemas',`${r.gems} / ${r.total}`,r.gems/r.total],['Cartas del álbum',`${r.cards} / 8`,r.cards/8],['Tiempo',fmtTime(r.time),null],['Caídas',String(r.falls),null],['Zona secreta',r.secret?'Encontrada':'Sin descubrir',r.secret?1:0]];
