@@ -114,7 +114,7 @@ const keys = {}; const pressed = {};
 const KEYMAP = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
   Space:'jump',KeyZ:'jump',ShiftLeft:'roll',ShiftRight:'roll',KeyK:'roll',KeyX:'spin',KeyV:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
   Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
-addEventListener('keydown',e=>{const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; Sfx.unlock();});
+addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; Sfx.unlock();});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code]; if(!k) return; keys[k]=false;});
 // mando (Gamepad API, disposición estándar)
 const PADMAP={0:'jump',1:'roll',2:'spin',3:'act',4:'album',5:'fire',6:'bag',7:'roll',8:'album',9:'pause',12:'up',13:'down',14:'left',15:'right'};
@@ -474,7 +474,8 @@ function update(dt){
   if(tip&&tip.t>0) tip.t-=dt;
   if(scene==='story'){ updateStory(); return; }
   if(scene==='controls'){ updateControls(); return; }
-  if(scene==='title'){ tTitle+=dt; if(pressed.bag || hit(W-230,630,200,60)){ Sfx.unlock(); openShop('title'); return; } if(pressed.album || hit(18,634,198,56)){ Sfx.unlock(); openStory('title'); return; } if(pressed.spin || hit(222,634,198,56)){ Sfx.unlock(); openControls('title'); return; } if(pressed.act||pressed.jump||click){ Sfx.unlock(); if(!save.seenIntro){ scene='intro'; dialog={i:0,lines:INTRO}; } else startLevel('hub'); } return; }
+  if(socialUpdate(dt)) return;
+  if(scene==='title'){ tTitle+=dt; if(pressed.bag || hit(W-230,630,200,60)){ Sfx.unlock(); openShop('title'); return; } if(pressed.album || hit(18,634,198,56)){ Sfx.unlock(); openStory('title'); return; } if(pressed.spin || hit(222,634,198,56)){ Sfx.unlock(); openControls('title'); return; } if(pressed.fire || hit(836,634,198,56)){ Sfx.unlock(); openRank('title'); return; } if(hit(18,16,300,60)){ Sfx.unlock(); openProfile('title'); return; } if(pressed.act||pressed.jump||click){ Sfx.unlock(); if(!save.profile){ openProfile('start'); return; } if(!save.seenIntro){ scene='intro'; dialog={i:0,lines:INTRO}; } else startLevel('hub'); } return; }
   if(scene==='intro'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ save.seenIntro=true; persist(); dialog=null; startLevel('hub'); } } return; }
   if(scene==='dialog'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ const cb=dialog.done; dialog=null; scene='play'; cb&&cb(); } } return; }
   if(scene==='question'){ updateQuestion(dt); return; }
@@ -482,7 +483,7 @@ function update(dt){
   if(scene==='play' && pressed.bag){ openShop('play'); return; }
   if(scene==='album'){ updateAlbum(); return; }
   if(scene==='pause'){ const bs=pauseBtns(); if(pressed.up) pauseSel=(pauseSel+bs.length-1)%bs.length; if(pressed.down) pauseSel=(pauseSel+1)%bs.length; let go=null; if(pressed.pause) go=bs[0]; if(pressed.act||pressed.jump) go=bs[pauseSel%bs.length]; if(click) for(const b of bs) if(hit(470,b.y,340,56)) go=b; if(go){ Sfx.play('select'); pauseSel=0; go.act(); } return; }
-  if(scene==='results'){ if(pressed.act||pressed.jump||(click&&hit(490,580,300,90))){ startLevel('hub'); } return; }
+  if(scene==='results'){ if(pressed.spin||(click&&hit(240,596,390,72))){ openReview(run.result.world); } else if(pressed.act||pressed.jump||(click&&hit(650,596,390,72))){ startLevel('hub'); } return; }
   if(scene==='ending'){ updateEnding(dt); return; }
   if(scene!=='play') return;
   if(pressed.pause){ scene='pause'; return; }
@@ -700,7 +701,7 @@ function finishWorld(){
   res.power=grantPower(wk); save.orbs[wk]=true; save.wallet=(save.wallet||0)+run.gems; res.banked=run.gems;
   if(!prevBest || res.gems>prevBest.gems || (res.gems===prevBest.gems && res.time<prevBest.time)) save.best[wk]={gems:res.gems,time:res.time,cards:res.cards};
   persist();
-  run.result=res; res.world=wk; scene='results';
+  run.result=res; res.world=wk; scene='results'; socOnFinish(res);
   if(wk==='castillo') startEnding();
 }
 
@@ -1421,7 +1422,7 @@ function drawResults(){
     if(row[2]!==null){ g.fillStyle='#ffffff22'; rr(560,y+22,220,12,6); g.fill(); g.fillStyle=C.mint; rr(560,y+22,220*row[2],12,6); g.fill(); } });
   const stars = (r.gems/r.total>=0.8?1:0) + (r.cards>=6?1:0) + (r.secret?1:0);
   for(let i=0;i<3;i++){ g.globalAlpha=i<stars?1:0.25; drawStar(560+i*80,548,26); } g.globalAlpha=1;
-  g.fillStyle=C.sun; rr(490,600,300,64,22); g.fill(); g.strokeStyle=C.ink; g.lineWidth=4; rr(490,600,300,64,22); g.stroke(); text('Volver a la plaza ▸',640,632,24,C.ink,'center',FONT_T);
+  socBtn(240,600,390,64,'Repaso jugable (opcional) ★',false,false); socBtn(650,600,390,64,'Volver a la plaza ▸',true,true);
   text(`+${r.banked||0} gemas a la forja de Bombo (tienes ${save.wallet||0}). Reto: 3 estrellas = 80 % de gemas, 6 cartas y la zona secreta.`,W/2,690,16,'#ffffffcc','center');
 }
 
@@ -1437,7 +1438,7 @@ function drawTitle(){
 function drawLoading(){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); const n=Object.values(IMG).filter(im=>im.complete).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); }
 let pauseSel=0;
 function bankRun(){ if(run && L && L.id!=='hub'){ save.wallet=(save.wallet||0)+run.gems; persist(); } }
-function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')}]; if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); b.forEach((x,i)=>x.y=238+i*68); return b; }
+function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')},{t:'Clasificación',act:()=>openRank('pause')}]; if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); b.forEach((x,i)=>x.y=238+i*68); return b; }
 function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,96,64,C.sun,C.ink);
   text('¿No recuerdas los botones? Entra en "Controles": teclado, mando y móvil.',W/2,178,19,C.cream,'center');
   pauseBtns().forEach((b,i)=>{ const sel=i===pauseSel; g.fillStyle=sel?C.sun:C.cream; rr(470,b.y,340,56,20); g.fill(); if(sel){ g.strokeStyle=C.ink; g.lineWidth=4; rr(470,b.y,340,56,20); g.stroke(); } text(b.t,640,b.y+28,23,C.ink,'center',FONT_T); });
@@ -1457,7 +1458,8 @@ function render(){
   if(!assetsReady){ drawLoading(); return; }
   if(scene==='story'){ drawStory(); return; }
   if(scene==='controls'){ drawControls(); return; }
-  if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(18,634,198,56); text('La historia',117,662,20,'#FFF6DE','center',FONT_T); drawPlank(222,634,198,56); text('Controles',321,662,20,'#FFF6DE','center',FONT_T); return; }
+  if(socialRender()) return;
+  if(scene==='title'){ drawTitle(); drawBagBtn(); drawPlank(18,634,198,56); text('La historia',117,662,20,'#FFF6DE','center',FONT_T); drawPlank(222,634,198,56); text('Controles',321,662,20,'#FFF6DE','center',FONT_T); drawPlank(836,634,198,56); text('Clasificación',935,662,20,'#FFF6DE','center',FONT_T); drawProfileChip(18,16); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
   if(scene==='results'){ drawResults(); return; }
@@ -1475,6 +1477,7 @@ document.fonts && document.fonts.ready.then(()=>{});
 // para pruebas automáticas
 window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){return L;}, get run(){return run;}, startLevel, answer, closeQuestion, get modal(){return modal;}, set scene(v){scene=v;}, get save(){return save;}, noteDeath, keys, pressed, get cam(){return cam;}, get dialog(){return dialog;}, step(n){ for(let i=0;i<n;i++){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; } }, render, persist, finishWorld, get gt(){return gt;}};
 </script>
+<script src="social.js"></script>
 <script src="mundos.js"></script>
 </body>
 </html>
