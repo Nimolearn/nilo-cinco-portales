@@ -108,7 +108,8 @@ const SHOP = [
  {id:'magnet', name:'Imán de gemas', desc:'Las gemas cercanas vuelan hacia ti.', price:40, kind:'up', icon:'magnet'},
  {id:'dj', name:'Doble salto', desc:'Pulsa saltar otra vez en el aire.', price:60, kind:'up', icon:'dj'},
  {id:'spin', name:'Giro tornado', desc:'Mejora tu giro (X): más grande, más largo y dos giros por salto.', price:50, kind:'up', icon:'spin'},
- {id:'fire', name:'Escupefuego', desc:'F: bola de fuego. Mantén F y sueltas una onda gigante. 5 cargas: se rellenan con orbes azules.', price:90, kind:'up', icon:'fire'},
+ {id:'fire', name:'Escupefuego', desc:'F lanza fuego. Mantén F: onda gigante. 5 cargas que rellenan los orbes azules.', price:90, kind:'up', icon:'fire'},
+ {id:'cape', name:'Supercapa', desc:'Planeas mucho más tiempo y más despacio. Mejora el planeo del Bosque.', price:70, kind:'up', icon:'cape'},
  {id:'heart', name:'Corazón extra', desc:'Empiezas cada mundo con 4 corazones.', price:80, kind:'up', icon:'heart'},
  {id:'artico', name:'Skin: zorro ártico', desc:'Pelaje blanco de nieve.', price:30, kind:'skin', filter:'grayscale(1) brightness(1.3) contrast(1.05)'},
  {id:'fuego', name:'Skin: zorro de lava', desc:'Rojo intenso, como las brasas.', price:30, kind:'skin', filter:'hue-rotate(-28deg) saturate(1.8) brightness(0.95)'},
@@ -760,16 +761,17 @@ function shopBuy(i){ const it=SHOP[i]; if(!it) return;
 function updateShop(){ if(shopMsg){ shopMsg.life-=1/60; if(shopMsg.life<=0) shopMsg=null; }
   if(pressed.pause||pressed.album||pressed.bag){ scene=shopFrom; return; }
   if(pressed.right) shopSel=(shopSel+1)%SHOP.length; if(pressed.left) shopSel=(shopSel+SHOP.length-1)%SHOP.length;
-  if(pressed.down) shopSel=Math.min(SHOP.length-1,shopSel+4); if(pressed.up) shopSel=Math.max(0,shopSel-4);
+  if(pressed.down) shopSel=Math.min(SHOP.length-1,shopSel+5); if(pressed.up) shopSel=Math.max(0,shopSel-5);
   if(pressed.act||pressed.jump) shopBuy(shopSel);
   if(click){ if(hit(1040,40,190,56)){ scene=shopFrom; return; } SHOP.forEach((it,i)=>{ const r=shopRect(i); if(hit(r.x,r.y,r.w,r.h)){ if(shopSel===i||isTouch) shopBuy(i); shopSel=i; } }); } }
-function shopRect(i){ const col=i%4,row=Math.floor(i/4); return {x:70+col*290,y:190+row*230,w:270,h:210}; }
+function shopRect(i){ const col=i%5,row=Math.floor(i/5); return {x:46+col*240,y:176+row*236,w:228,h:224}; }
 function shopIcon(it,x,y){ g.save();
   if(it.kind==='skin'){ g.filter=it.filter; spr(IMG.nilo_idle,x,y+40,86); }
   else if(it.icon==='dj'){ spr(IMG.nilo_jump,x,y+16,64); g.strokeStyle='#BFF3FF'; g.lineWidth=3; g.beginPath(); g.ellipse(x,y+22,22,5,0,0,7); g.stroke(); g.beginPath(); g.ellipse(x,y+31,14,4,0,0,7); g.stroke(); }
   else if(it.icon==='spin'){ g.translate(x,y); g.rotate(gt*4); spr(IMG.nilo_roll,0,30,60); g.rotate(-gt*4); g.strokeStyle='#BFF3FF'; g.lineWidth=4; g.beginPath(); g.arc(0,0,40,gt*6,gt*6+2.4); g.stroke(); }
   else if(it.icon==='fire'){ const gl=g.createRadialGradient(x,y,2,x,y,38); gl.addColorStop(0,'#FFF6C9'); gl.addColorStop(0.45,'#FFC93C'); gl.addColorStop(1,'#FF4D3C00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,38+Math.sin(gt*10)*3,0,7); g.fill(); }
   else if(it.icon==='magnet'){ if(ok(IMG.hud_gem)) g.drawImage(IMG.hud_gem,x-14,y-22,28,44); else { g.fillStyle=C.sun; drawGemShape(x,y,16); } g.strokeStyle='#ffffff88'; g.lineWidth=3; for(let k=0;k<3;k++){ const r=(gt*30+k*14)%42+8; g.beginPath(); g.arc(x,y,r,0,7); g.stroke(); } }
+  else if(it.icon==='cape'){ const wv=Math.sin(gt*6)*4; g.beginPath(); g.moveTo(x+8,y-18); g.bezierCurveTo(x-10,y-44,x-40,y-40+wv,x-46,y-10+wv); g.quadraticCurveTo(x-34,y-6,x-36,y+14+wv); g.quadraticCurveTo(x-20,y+2,x-14,y+18); g.quadraticCurveTo(x-2,y,x+8,y-6); g.closePath(); g.fillStyle='#4FA3E0'; g.fill(); g.strokeStyle='#1B3F6B'; g.lineWidth=3; g.stroke(); spr(IMG.nilo_jump,x+10,y+34,62); }
   else if(it.icon==='heart'){ if(ok(IMG.hud_heart)) g.drawImage(IMG.hud_heart,x-28,y-26,56,52); else heart(x,y,C.coral); }
   g.restore(); }
 function drawBagBtn(){ const x=W-230,y=630; const p=1+Math.sin(gt*3)*0.02; g.save(); g.translate(x+100,y+30); g.scale(p,p);
@@ -786,9 +788,9 @@ function drawShop(){
     g.fillStyle= own? '#2E6B4F' : '#3B2A55'; rr(r.x,r.y,r.w,r.h,20); g.fill(); g.strokeStyle= sel? C.sun : (own?'#7BD88F':'#6a5a9a'); g.lineWidth= sel?6:3; rr(r.x,r.y,r.w,r.h,20); g.stroke();
     shopIcon(it,r.x+r.w/2,r.y+56);
     text(it.name,r.x+r.w/2,r.y+112,19,C.cream,'center',FONT_T);
-    wrapText(it.desc,240,`700 14px ${FONT_B}`).slice(0,2).forEach((l,k)=>text(l,r.x+r.w/2,r.y+136+k*17,14,'#e6dcff','center',FONT_B,700));
+    wrapText(it.desc,204,`700 13px ${FONT_B}`).slice(0,3).forEach((l,k)=>text(l,r.x+r.w/2,r.y+134+k*16,13,'#e6dcff','center',FONT_B,700));
     const lab = own ? (it.kind==='skin' ? (eq?'Equipada':'Equipar') : 'Conseguido ✓') : `${it.price} gemas`;
-    g.fillStyle= own? '#7BD88F' : (afford? C.sun : '#8a7fae'); rr(r.x+60,r.y+r.h-34,r.w-120,26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
+    g.fillStyle= own? '#7BD88F' : (afford? C.sun : '#8a7fae'); rr(r.x+40,r.y+r.h-34,r.w-80,26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
   if(shopMsg){ g.globalAlpha=clamp(shopMsg.life*2,0,1); g.fillStyle=C.cream; rr(W/2-330,650,660,46,23); g.fill(); text(shopMsg.t,W/2,673,19,shopMsg.c,'center',FONT_T); g.globalAlpha=1; }
   else text(isTouch?'Toca una mejora para comprarla':'← → ↑ ↓ elegir · ENTER comprar o equipar · ESC salir',W/2,673,17,'#ffffffaa','center');
 }
@@ -1068,6 +1070,13 @@ function drawPlayer(){
   else bob=Math.sin(gt*3)*1.5;
   const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?54:(fr.startsWith('nilo_swim')?[70,71,81,71][P.swF||0]:(fr==='nilo_dive'?122:(runF?100:88))));
   if(P.spin>0){ fr='nilo_roll'; rot=gt*30; g.strokeStyle='#BFF3FFaa'; g.lineWidth=4; for(let k=0;k<3;k++){ g.beginPath(); g.arc(cx,foot-44,52+k*8,gt*12+k*2,gt*12+k*2+2.2); g.stroke(); } }
+  P.capeK=lerp(P.capeK||0,P.gliding?1:0,0.25);
+  if(P.capeK>0.05 && !P.swim){ const k=P.capeK, f=P.face, nx=cx-f*4, ny=foot-bob-58, wv=Math.sin(gt*9)*5, wv2=Math.sin(gt*7+1)*4; g.save(); g.lineJoin='round'; g.globalAlpha=Math.min(1,k*1.4);
+    g.beginPath(); g.moveTo(nx,ny); g.bezierCurveTo(nx-f*20*k,ny-46*k, nx-f*58*k,ny-60*k+wv, nx-f*86*k,ny-34*k+wv2);
+    g.quadraticCurveTo(nx-f*70*k,ny-20*k+wv2, nx-f*74*k,ny-4*k+wv); g.quadraticCurveTo(nx-f*54*k,ny-12*k, nx-f*50*k,ny+8*k+wv2); g.quadraticCurveTo(nx-f*34*k,ny-4*k, nx-f*26*k,ny+12*k); g.quadraticCurveTo(nx-f*10,ny+2, nx,ny+8); g.closePath();
+    const cg=g.createLinearGradient(nx,ny-50,nx,ny+10); cg.addColorStop(0,P.capeSup?'#FFE08A':'#7CC6F5'); cg.addColorStop(1,P.capeSup?'#F08A24':'#2F7FC4'); g.fillStyle=cg; g.fill(); g.strokeStyle='#1B3F6B'; g.lineWidth=3; g.stroke();
+    g.strokeStyle='#D8F1FFcc'; g.lineWidth=2.5; g.beginPath(); g.moveTo(nx-f*10*k,ny-14*k); g.quadraticCurveTo(nx-f*40*k,ny-44*k+wv, nx-f*70*k,ny-30*k+wv2); g.stroke();
+    g.strokeStyle='#ffffffaa'; g.lineWidth=2; for(let i=0;i<3;i++){ const yy=foot-20-i*22+Math.sin(gt*12+i)*3; g.beginPath(); g.moveTo(cx-f*(40+i*6),yy+44); g.lineTo(cx-f*(40+i*6),yy+62); g.stroke(); } g.restore(); rot+=f*0.12*k; }
   if(!P.swim && P.rolling<=0 && !(P.spin>0)){ if(P.charge>0.15) rot-=P.face*(0.10+Math.min(0.12,P.charge*0.15)); else if(P.fireT>0) rot+=P.face*0.22*(P.fireT/0.3); }
   g.save(); g.filter=SKINF[save.skin]||'none';
   const drawn=spr(IMG[fr],cx,foot-bob,hh,P.face<0,P.sx,P.sy,rot,a); g.restore();
@@ -1386,7 +1395,7 @@ function drawQuestion(){
 
 const BK={h:660,y:48}; BK.w=BK.h*429/306; BK.x=(1280-BK.w)/2;
 const BKL={x:BK.x+0.145*BK.w, w:0.32*BK.w, y:BK.y+0.135*BK.h, h:0.74*BK.h}, BKR={x:BK.x+0.565*BK.w, w:0.32*BK.w, y:BK.y+0.135*BK.h, h:0.74*BK.h};
-const ABL={x:BK.x+0.158*BK.w, w:0.295*BK.w, y:BK.y+0.17*BK.h, h:0.655*BK.h}, ABR={x:BK.x+0.572*BK.w, w:0.265*BK.w, y:BK.y+0.17*BK.h, h:0.655*BK.h};
+const ABL={x:BK.x+0.162*BK.w, w:0.288*BK.w, y:BK.y+0.165*BK.h, h:0.60*BK.h}, ABR={x:BK.x+0.572*BK.w, w:0.265*BK.w, y:BK.y+0.17*BK.h, h:0.655*BK.h};
 let albumSel=0;
 function albumTile(i){ const tw=(ABL.w-12)/2, th=(ABL.h-3*10)/4; return {x:ABL.x+(i%2)*(tw+12), y:ABL.y+Math.floor(i/2)*(th+10), w:tw, h:th}; }
 function updateAlbum(){

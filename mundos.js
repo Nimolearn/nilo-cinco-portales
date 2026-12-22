@@ -16,7 +16,7 @@ const WORLDS = {
 const WORLD_ORDER = ['bosque','lago','volcan','cumbre','gruta','castillo'];
 // poderes que da cada orbe (sirven para volver a mundos ya hechos y llegar a sus secretos)
 const POWERS = {
-  bosque:{k:'glide',name:'Planeo de bufanda',how:'Mantén ESPACIO en el aire para caer despacio y llegar más lejos.'},
+  bosque:{k:'glide',name:'Planeo de bufanda',how:'Mantén ESPACIO en el aire: la bufanda se abre como una capita y planeas un momento. En la forja está la Supercapa.'},
   lago:{k:'lung',name:'Pulmón de pez',how:'Bajo el agua el aire te dura el doble.'},
   volcan:{k:'ember',name:'Embestida de brasa',how:'Tu voltereta (tecla R) rompe los bloques de hielo y la roca agrietada.'},
   cumbre:{k:'grip',name:'Botas de escarcha',how:'Ya casi no resbalas en el hielo.'},
@@ -225,6 +225,10 @@ HINTS.dark=['Toca los cristales: se encienden y ya no se apagan.','En la vagonet
 HINTS.crush=['Las prensas bajan a ritmo fijo: cuenta y pasa cuando suben.','Las plataformas fantasma parpadean antes de desaparecer.'];
 function hazardHit(z,cause){ hurtPlayer(z.x+z.w/2,cause); }
 function updateExtras(dt,pb,pc){
+  P.gliding=false;
+  if(P.onGround||P.swim) P.glideT=0;
+  { const sup=!!save.up.cape, cap=sup?120:170, maxT=sup?4:0.9; if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && L.id!=='hub' && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.gliding=true; P.capeSup=sup; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
+  if(P.gliding && Math.random()<0.3) parts.push({x:P.x+P.w/2-P.face*18,y:P.y+14,vx:-P.face*40,vy:-30,life:0.35,max:0.35,color:'#8FD3FFcc',size:4,grav:0});
   if(!L.movers) return false;
   const pbx = P.crouch ? {x:P.x,y:P.y+26,w:P.w,h:P.h-26} : pb;
   for(const z of L.hazards){ z.t+=dt;
@@ -244,7 +248,6 @@ function updateExtras(dt,pb,pc){
   // viento
   for(const z of L.zones){ if(z.kind==='wind'){ const c=(gt+(z.ph||0))%(z.per||5); z.on=c<(z.dur||2.4); z.warn=c>(z.per||5)-0.8; if(z.on && ov(pb,z)){ pushX(P,z.fx*dt*(P.onGround?(P.crouch?0.15:0.55):1)); } if(z.on && Math.random()<0.5) parts.push({x:z.x+rnd(0,z.w),y:z.y+rnd(0,z.h),vx:z.fx*2.2,vy:rnd(-10,10),life:0.5,max:0.5,color:'#ffffffaa',size:rnd(2,5),grav:0}); } }
   for(const z of L.zones){ if(z.kind==='up' && ov(pb,z) && !P.pound){ const tgt=keys.jump?-z.f:150; P.vy=lerp(P.vy,tgt,dt*5)-PHYS.grav*dt; P.djUsed=false; P.spinUsed=0; if(!P.upS||gt-P.upS>0.45){ P.upS=gt; parts.push({x:P.x+P.w/2+rnd(-20,20),y:P.y+P.h,vx:0,vy:-260,life:0.5,max:0.5,color:'#ffffffcc',size:4,grav:0}); } } }
-  if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>170 && !P.pound && L.id!=='hub'){ P.vy=170; if(Math.random()<0.3) parts.push({x:P.x+P.w/2-P.face*18,y:P.y+14,vx:-P.face*40,vy:-30,life:0.35,max:0.35,color:'#8FD3FFcc',size:4,grav:0}); }
   // cristales de luz
   for(const l of L.lights){ l.t+=dt; if(!l.on && Math.hypot(l.x-pc.x,l.y-pc.y)<64){ l.on=true; Sfx.play('gem'); Sfx.play('check'); burst(l.x,l.y,18,'#C9B8FF',260,0.5,4,0); floatText(l.x,l.y-40,'¡Luz!',C.sun); } }
   if(L.cart) updateCart(dt);
@@ -468,18 +471,27 @@ function drawEnding(){ const k=clamp((ending.i+ending.t)/2,0,1);
     text('Creado por @NimoLearn · Una idea de Jero García',W/2,480,18,'#ffffffcc','center'); text('ENTER para seguir',W/2,560,20,C.cream,'center',FONT_T); } }
 
 // ---------------- álbum por mundos ----------------
-let albumPage=0;
+let albumPage=0, albumFlip=null;
+function albumArrow(cx,cy,dir,hot){ g.save(); g.translate(cx,cy); const r=30*(hot?1.08:1); const gr=g.createRadialGradient(-8,-10,4,0,0,r); gr.addColorStop(0,'#D9A066'); gr.addColorStop(1,'#7A4E28'); g.fillStyle='#3B2416'; g.beginPath(); g.arc(0,3,r+3,0,7); g.fill(); g.fillStyle=gr; g.beginPath(); g.arc(0,0,r,0,7); g.fill(); g.strokeStyle='#3B2416'; g.lineWidth=4; g.stroke(); g.strokeStyle='#F3D9A6aa'; g.lineWidth=2.5; g.beginPath(); g.arc(0,0,r-6,3.4,5.2); g.stroke();
+  g.fillStyle='#4E9A3A'; g.strokeStyle='#2c5a22'; g.lineWidth=2; g.beginPath(); g.ellipse(-dir*18,-24,11,5,dir*0.7,0,7); g.fill(); g.stroke();
+  g.lineJoin='round'; g.beginPath(); g.moveTo(dir*13,0); g.lineTo(-dir*8,-13); g.lineTo(-dir*8,13); g.closePath(); g.fillStyle='#FFF3CF'; g.fill(); g.strokeStyle='#3B2416'; g.lineWidth=3.5; g.stroke(); g.restore(); }
+function albumTurn(d){ albumPage=(albumPage+(d>0?1:5))%6; albumFlip={t:0,dir:d}; Sfx.play('open'); }
+function drawAlbumFlip(){ if(!albumFlip) return; albumFlip.t+=1/60/0.38; const k=albumFlip.t; if(k>=1){ albumFlip=null; return; } const sp=BK.x+0.5*BK.w, pw2=0.365*BK.w, y0=BK.y+0.105*BK.h, y1=BK.y+0.865*BK.h; const d=albumFlip.dir; const c=Math.cos(k*Math.PI); // 1 → -1
+  const side=d>0?1:-1, ex=sp+side*c*pw2, lift=Math.sin(k*Math.PI)*34; g.save();
+  g.fillStyle='rgba(40,25,10,'+(0.28*Math.sin(k*Math.PI))+')'; g.beginPath(); g.moveTo(sp,y0); g.lineTo(sp+side*c*pw2*1.06,y0-lift*0.3); g.lineTo(sp+side*c*pw2*1.06,y1+10); g.lineTo(sp,y1+6); g.fill();
+  const gr=g.createLinearGradient(sp,0,ex,0); gr.addColorStop(0,'#d8c49a'); gr.addColorStop(0.5,'#FBF1D8'); gr.addColorStop(1,'#efe0bb'); g.fillStyle=gr; g.beginPath(); g.moveTo(sp,y0); g.quadraticCurveTo((sp+ex)/2,y0-lift,ex,y0-lift*0.55); g.lineTo(ex,y1-lift*0.55); g.quadraticCurveTo((sp+ex)/2,y1-lift*0.2,sp,y1); g.closePath(); g.fill(); g.strokeStyle='#8b6a43'; g.lineWidth=2.5; g.stroke();
+  g.strokeStyle='#c9a46a88'; g.lineWidth=2; for(let i=1;i<5;i++){ const yy=y0+(y1-y0)*i/5-lift*0.4; g.beginPath(); g.moveTo(sp+(ex-sp)*0.18,yy); g.lineTo(sp+(ex-sp)*0.82,yy); g.stroke(); } g.restore(); }
 function albumList(){ const k=WORLD_ORDER[albumPage]; return QUESTIONS.filter(q=>q.mundo===k); }
 updateAlbum = function(){
   if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene='play'; Sfx.play('select'); return; }
   const list=albumList(), n=list.length; let s0=albumSel, p0=albumPage;
-  if(pressed.n1||(click&&hit(BK.x-10,BK.y+BK.h/2-40,70,80))) albumPage=(albumPage+5)%6; if(pressed.n2||pressed.n3||(click&&hit(BK.x+BK.w-60,BK.y+BK.h/2-40,70,80))) albumPage=(albumPage+1)%6;
-  if(pressed.right){ if(albumSel%2===0&&albumSel+1<n) albumSel++; else { albumPage=(albumPage+1)%6; albumSel=Math.max(0,albumSel-1); } }
-  if(pressed.left){ if(albumSel%2) albumSel--; else { albumPage=(albumPage+5)%6; albumSel=Math.min(7,albumSel+1); } }
+  if(albumFlip) return; if(pressed.n1||(click&&hit(BK.x-16,BK.y+BK.h/2-45,90,90))) albumTurn(-1); if(pressed.n2||pressed.n3||(click&&hit(BK.x+BK.w-74,BK.y+BK.h/2-45,90,90))) albumTurn(1);
+  if(pressed.right){ if(albumSel%2===0&&albumSel+1<n) albumSel++; else { albumTurn(1); albumSel=Math.max(0,albumSel-1); } }
+  if(pressed.left){ if(albumSel%2) albumSel--; else { albumTurn(-1); albumSel=Math.min(7,albumSel+1); } }
   if(pressed.down) albumSel=Math.min(n-1,albumSel+2); if(pressed.up) albumSel=Math.max(0,albumSel-2);
   if(click) for(let i=0;i<n;i++){ const t=albumTile(i); if(hit(t.x,t.y,t.w,t.h)) albumSel=i; }
   albumSel=clamp(albumSel,0,Math.max(0,albumList().length-1));
-  if(albumSel!==s0||albumPage!==p0) Sfx.play('select');
+  if(albumSel!==s0&&albumPage===p0) Sfx.play('select');
 };
 drawAlbum = function(){
   g.fillStyle='#120f33ee'; g.fillRect(0,0,W,H);
@@ -487,19 +499,21 @@ drawAlbum = function(){
   const wk=WORLD_ORDER[albumPage], WD=WORLDS[wk]; const list=albumList();
   outlined(`Álbum · ${WD.n}. ${WD.name}`,W/2,30,34,C.sun,C.ink,'center',7);
   g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
-  outlined('◀',BK.x+24,BK.y+BK.h/2,44,C.sun,C.ink,'center',7); outlined('▶',BK.x+BK.w-24,BK.y+BK.h/2,44,C.sun,C.ink,'center',7);
+  { const hl=ptr&&Math.abs(ptr.y-(BK.y+BK.h/2))<45; albumArrow(BK.x+30,BK.y+BK.h/2,-1,hl&&Math.abs(ptr.x-(BK.x+30))<45); albumArrow(BK.x+BK.w-30,BK.y+BK.h/2,1,hl&&Math.abs(ptr.x-(BK.x+BK.w-30))<45); }
+  if(albumFlip && albumFlip.t<0.5){ drawAlbumFlip(); text(`${QUESTIONS.filter(q=>save.cards[q.id]).length} de ${QUESTIONS.length} cartas  ·  ◀ ▶ cambian de mundo  ·  Q para cerrar`,W/2,H-12,15,'#ffffffcc','center'); return; }
   const COLS=['',C.leaf,'#B48CFF',C.sun,C.sky]; const got=QUESTIONS.filter(q=>save.cards[q.id]).length;
   list.forEach((q,i)=>{ const t=albumTile(i); const has=save.cards[q.id]; const sel=i===albumSel;
     g.fillStyle=has?'#FFFDF5':'#e9dcc0'; rr(t.x,t.y,t.w,t.h,10); g.fill(); g.strokeStyle=sel?'#D9A21B':(has?'#8b6a43':'#c4b08a'); g.lineWidth=sel?5:2; rr(t.x,t.y,t.w,t.h,10); g.stroke();
     if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(t.x+6,t.y+6,t.w-12,24,8); g.fill(); text(q.cat,t.x+t.w/2,t.y+18,12,C.ink,'center',FONT_T);
       const tl=wrapText(q.card,t.w-14,`800 15px ${FONT_T}`); tl.slice(0,3).forEach((l,k)=>text(l,t.x+t.w/2,t.y+48+k*18+(3-Math.min(3,tl.length))*9,15,'#3B2414','center',FONT_T)); }
     else { text('?',t.x+t.w/2,t.y+t.h/2-4,40,'#b39d74','center',FONT_T); text('Sin descubrir',t.x+t.w/2,t.y+t.h-14,11,'#9c8762','center'); } });
-  const q=list[albumSel]; if(!q) return; const has=save.cards[q.id], rx=ABR.x+ABR.w/2;
+  const q=list[albumSel]; if(!q){ drawAlbumFlip(); return; } const has=save.cards[q.id], rx=ABR.x+ABR.w/2;
   if(has){ g.fillStyle=COLS[q.tema]||C.leaf; rr(ABR.x+10,ABR.y+26,ABR.w-20,32,14); g.fill(); text(q.cat,rx,ABR.y+42,16,C.ink,'center',FONT_T);
     const tl=wrapText(q.card,ABR.w-20,`800 26px ${FONT_T}`); tl.forEach((l,k)=>text(l,rx,ABR.y+86+k*30,26,'#3B2414','center',FONT_T));
     let y=ABR.y+86+tl.length*30+10; g.strokeStyle='#c9a46a'; g.lineWidth=2; g.beginPath(); g.moveTo(ABR.x+30,y); g.lineTo(ABR.x+ABR.w-30,y); g.stroke();
     const el=wrapText(q.exp,ABR.w-24,`700 17px ${FONT_B}`); el.slice(0,13).forEach((l,k)=>text(l,rx,y+24+k*23,17,'#4a3424','center',FONT_B,700)); }
   else { text('?',rx,ABR.y+ABR.h/2-40,110,'#c4b08a','center',FONT_T); const hl=wrapText(`Esta carta sigue escondida. Búscala en los cofres de ${WD.name}.`,ABR.w-30,`700 17px ${FONT_B}`); hl.forEach((l,k)=>text(l,rx,ABR.y+ABR.h/2+50+k*23,17,'#8b6a43','center',FONT_B,700)); }
+  drawAlbumFlip();
   text(`${got} de ${QUESTIONS.length} cartas  ·  ◀ ▶ cambian de mundo  ·  Q para cerrar`,W/2,H-12,15,'#ffffffcc','center');
 };
 
