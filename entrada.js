@@ -16,11 +16,10 @@ document.getElementById('rotBtn').addEventListener('click', ()=>{ const d = docu
 // ---------------- "Nimolearn presenta" ----------------
 let splashT = 0;
 function updateSplash(dt){ if(!assetsReady) return; splashT += dt; if(splashT>3.4 || (splashT>0.5 && (click||pressed.act||pressed.jump||pressed.pause))){ scene='title'; tTitle=0; } }
-function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); const t=splashT, a=clamp(t/0.6,0,1)*clamp((3.4-t)/0.5,0,1);
-  const gr=g.createRadialGradient(W/2,300,40,W/2,320,560); gr.addColorStop(0,'#3A33A0'); gr.addColorStop(1,'#120f3300'); g.globalAlpha=a; g.fillStyle=gr; g.fillRect(0,0,W,H);
-  const k=0.94+0.06*clamp(t/1.2,0,1); g.fillStyle='#2B2680'; g.beginPath(); g.arc(W/2,300,210*k,0,7); g.fill(); g.strokeStyle=C.sun; g.lineWidth=8; g.stroke();
-  const im=IMG.nimolearn; if(ok(im)){ const h=300*k, w=h*im.naturalWidth/im.naturalHeight; g.drawImage(im,W/2-w/2,304-h/2,w,h); }
-  g.globalAlpha=a*clamp((t-0.8)/0.5,0,1); outlined('presenta',W/2,584,44,C.sun,C.ink); g.globalAlpha=1; }
+function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); const t=splashT, a=clamp(t/0.6,0,1)*clamp((3.4-t)/0.5,0,1), k=0.92+0.08*(1-Math.pow(1-clamp(t/1.2,0,1),3));
+  g.globalAlpha=a; const gr=g.createRadialGradient(W/2,250,30,W/2,290,520); gr.addColorStop(0,'#4A42B8'); gr.addColorStop(0.55,'#241F6E'); gr.addColorStop(1,'#120f3300'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  const im=IMG.nimolearn; if(ok(im)){ const h=430*k, w=h*im.naturalWidth/im.naturalHeight; g.imageSmoothingQuality='high'; g.drawImage(im,W/2-w/2,296-h/2,w,h); }
+  g.globalAlpha=a*clamp((t-0.9)/0.5,0,1); text('P R E S E N T A',W/2,590,30,C.sun,'center',FONT_T); g.globalAlpha=1; }
 
 // ---------------- vídeo de introducción ----------------
 // Cada escena dura lo que su texto; si existe assets/voz_intro.mp3 (CINE_VOICE) manda la voz.
@@ -128,4 +127,4 @@ function firstStart(){ if(!save.seenIntro){ openCine(()=>{ save.seenIntro=true; 
 function entradaUpdate(dt){ if(scene==='splash'){ updateSplash(dt); return true; } if(scene==='cine'){ updateCine(dt); return true; } updateTutorial(); return false; }
 function entradaRender(){ if(scene==='splash'){ drawSplash(); return true; } if(scene==='cine'){ drawCine(); return true; } return false; }
 scene = 'splash';
-window.__entrada = {openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};
+window.__entrada = {set splashT(v){ splashT=v; }, openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};
