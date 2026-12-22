@@ -47,7 +47,7 @@ addEventListener('resize', fit); fit();
 
 // ---------------- imágenes (generadas con Gemini, recortadas) ----------------
 const IMG = {}; { const im=new Image(); im.src='assets/logo.png'; IMG.logo=im; }
-['ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
+['nilo_crouch','ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_bosque.jpg'; IMG.bg=im; }
 ['hud_heart','hud_heart_empty','hud_gem','hud_card','hud_frame','hud_branch','hud_nilo','hud_acorn','hud_flower','hud_chest','hud_button','bud_walk','bud_angry','bud_jump','bud_ko','wasp_fly','wasp_dive','wasp_ko','spit_idle','spit_open','spit_ko','boss_roar','boss_hurt','boss_dizzy','boss_happy','ground','plat_wood','plat_stone','thorns','spring','log','sign','bridge','cp_off','cp_on','chispa','vera','bombo','aburrido'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_plaza.jpg'; IMG.plaza=im; }
@@ -962,13 +962,13 @@ function drawPlayer(){
   else if(P.inv>1.0) fr='nilo_hurt';
   else if(P.pound){ fr='nilo_roll'; rot=P.face*gt*24; }
   else if(!P.onGround) fr = P.vy<0?'nilo_jump':'nilo_fall';
-  else if(P.crouch){ fr='nilo_idle'; }
+  else if(P.crouch && ok(IMG.nilo_crouch)){ fr='nilo_crouch'; if(Math.abs(P.vx)>20) bob=Math.abs(Math.sin(P.runPh*1.2))*3; }
   else if(Math.abs(P.vx)>40){ const fi=Math.floor(P.runPh)%8; if(ok(IMG['nilo_r'+fi])){ fr='nilo_r'+fi; runF=true; } else fr='nilo_run'; if(fi%4===0 && P.lastStep!==fi){ P.lastStep=fi; dust(P.x+P.w/2-P.face*14,P.y+P.h,P.face); } }
   else bob=Math.sin(gt*3)*1.5;
-  const hh = fr==='nilo_roll'?70:(runF?100:88);
+  const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?54:(runF?100:88));
   if(P.spin>0){ fr='nilo_roll'; rot=gt*30; g.strokeStyle='#BFF3FFaa'; g.lineWidth=4; for(let k=0;k<3;k++){ g.beginPath(); g.arc(cx,foot-44,52+k*8,gt*12+k*2,gt*12+k*2+2.2); g.stroke(); } }
   g.save(); g.filter=SKINF[save.skin]||'none';
-  const drawn=spr(IMG[fr],cx,foot-bob,hh,P.face<0,P.sx*(P.crouch?1.12:1),P.sy*(P.crouch?0.68:1),rot,a); g.restore();
+  const drawn=spr(IMG[fr],cx,foot-bob,hh,P.face<0,P.sx,P.sy,rot,a); g.restore();
   if(!drawn){ drawNilo(cx,cy,P.face,P.sx,P.sy,P.rolling,a,P.anim); }
 }
 function drawChispa(x,y,s=1){ if(ok(IMG.chispa)){ const h=46*s; const gl=g.createRadialGradient(x,y,2,x,y,h); gl.addColorStop(0,'#FFF6C966'); gl.addColorStop(1,'#FFC93C00'); g.fillStyle=gl; g.fillRect(x-h,y-h,h*2,h*2); spr(IMG.chispa,x,y+h/2,h,P&&P.face<0,1,1,Math.sin(gt*4)*0.08); return; }
