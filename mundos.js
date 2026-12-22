@@ -445,11 +445,10 @@ function hubExtra(dt){ const near=Math.abs((P.x+P.w/2)-GATE.x)<34; L.gateNear=ne
   if(near) for(const p of L.portals) p.near=false;
   return false; }
 function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-cam.y, cx=1000-cam.x, cy=by-352+Math.sin(gt*1.2)*4;
-  // castillo flotando sobre el portal central y escalera de nubes que sube entre los portales 2 y 3
-  if(ok(IMG.hub_step) && open){ const st=[[0,-46,62],[8,-112,56],[-2,-176,50],[14,-232,46],[36,-282,42],[58,-322,38]]; st.forEach((s,i)=>{ const k=0.75+0.25*Math.sin(gt*2+i); g.globalAlpha=0.94; spr(IMG.hub_step,x+s[0],by+s[1]+Math.sin(gt*1.6+i)*3,s[2]*145/281); g.globalAlpha=1; }); }
-  if(ok(IMG.hub_castle)){ g.save(); if(!open){ g.globalAlpha=0.72; g.filter='brightness(0.78) saturate(0.6)'; } spr(IMG.hub_castle,cx,cy,150); g.restore(); if(open){ const gl=g.createRadialGradient(cx,cy-52,2,cx,cy-52,26); gl.addColorStop(0,'#FFE9A6cc'); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(cx-26,cy-78,52,52); } }
-  g.font=`800 15px ${FONT_B}`; const nm='6. Castillo Gris'; const tw=g.measureText(nm).width+22; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,cy-6,tw,26,13); g.fill(); text(nm,cx,cy+7,15,open?C.sun:C.cream,'center');
-  if(!open && ok(IMG.hub_step)){ g.globalAlpha=0.5; spr(IMG.hub_step,x,by-46,62*145/281); g.globalAlpha=1; }
+  // entrada a la Sala de los Orbes: puerta de piedra al fondo y poste con flecha al Castillo Gris
+  { const dim=IMG.sala_door; if(ok(dim)){ g.save(); if(!open) g.filter='brightness(0.8) saturate(0.7)'; spr(dim,x,by+2,150); g.restore(); }
+    const sx=x+78, sy=by; g.lineCap='round'; g.strokeStyle='#22140c'; g.lineWidth=15; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx,sy-118); g.stroke(); const pg2=g.createLinearGradient(sx-6,0,sx+6,0); pg2.addColorStop(0,'#b07a46'); pg2.addColorStop(1,'#6f4423'); g.strokeStyle=pg2; g.lineWidth=10; g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx,sy-118); g.stroke(); g.lineCap='butt';
+    g.save(); g.translate(sx+2,sy-104+Math.sin(gt*2.4)*2); g.rotate(-0.06); g.lineJoin='round'; const bw=150,bh=40; g.beginPath(); g.moveTo(-bw/2+22,-bh/2-9); g.lineTo(-bw/2-12,0); g.lineTo(-bw/2+22,bh/2+9); g.lineTo(-bw/2+22,bh/2); g.lineTo(bw/2,bh/2); g.lineTo(bw/2,-bh/2); g.lineTo(-bw/2+22,-bh/2); g.closePath(); const wg=g.createLinearGradient(0,-bh/2,0,bh/2); wg.addColorStop(0,'#d9a86a'); wg.addColorStop(1,'#a06a36'); g.fillStyle=wg; g.fill(); g.strokeStyle='#22140c'; g.lineWidth=5; g.stroke(); g.strokeStyle='#7a4a2244'; g.lineWidth=2; g.beginPath(); g.moveTo(-bw/2+30,-6); g.lineTo(bw/2-10,-8); g.moveTo(-bw/2+30,8); g.lineTo(bw/2-14,7); g.stroke(); text('Castillo Gris',14,1,18,'#3B2416','center',FONT_T,800); g.restore(); }
   if(L._hint){ hint(L._hint[0],L._hint[1],L._hint[2]); L._hint=null; }
   if(L.gateNear) hint(x,by+32,'↑ o tecla E: Sala de los Orbes'); }
 function cloudShape(x,y,s){ g.beginPath(); g.arc(x-40*s,y,30*s,0,7); g.arc(x,y-16*s,40*s,0,7); g.arc(x+42*s,y,30*s,0,7); g.arc(x,y+8*s,34*s,0,7); g.fill(); }

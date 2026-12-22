@@ -1378,7 +1378,7 @@ function drawDialogBox(line){
   // retrato
   g.fillStyle='#ffffff14'; g.beginPath(); g.arc(240,570,70,0,7); g.fill();
   g.save(); g.beginPath(); g.arc(240,570,74,0,7); g.clip();
-  if(line.who==='chispa') drawChispa(240,570,2.2); else if(line.who==='aburrido') drawAburrido(240,588,0.66); else if(line.who==='vera') drawVera(240,712,208,talkPose('vera'),1,false); else if(line.who==='bombo') drawBombo(240,742,236,talkPose('bombo')); else drawPortrait(line.who);
+  if(line.who==='chispa') drawChispa(240,570,2.2); else if(line.who==='aburrido'){ if(scene==='ending' && ok(IMG.b_aburrido2_happy)) drawPortrait('aburrido2'); else drawAburrido(240,560,0.56); } else if(line.who==='vera') drawVera(240,712,208,talkPose('vera'),1,false); else if(line.who==='bombo') drawBombo(240,742,236,talkPose('bombo')); else drawPortrait(line.who);
   g.restore();
   outlined(name,340,505,30,col,C.ink,'left',6);
   const lines=wrapText(line.t,760,`800 25px ${FONT_B}`); lines.forEach((l,i)=>text(l,340,550+i*34,25,C.cream,'left'));
@@ -1632,5 +1632,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="mundos.js"></script>
 <script src="extras.js"></script>
 <script src="sala.js"></script>
+<script src="mina.js"></script>
 </body>
 </html>
