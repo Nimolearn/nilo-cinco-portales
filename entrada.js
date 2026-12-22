@@ -70,7 +70,9 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
     if(ok(IMG.chispa)) spr(IMG.chispa,640+Math.cos(gt*1.3)*420,330+Math.sin(gt*2.6)*60,100,Math.sin(gt*1.3)>0);
     for(let i=0;i<26;i++){ g.fillStyle='#FFF6C8'; g.globalAlpha=0.35+0.35*Math.sin(gt*3+i); g.beginPath(); g.arc((i*173+gt*22)%W,560-((i*97+gt*(30+i))%480),3,0,7); g.fill(); } g.globalAlpha=1; }
   else if(sc.k==='gris'){ cineBG(IMG.plaza,z,u*20); const dark=clamp((t-0.95)/0.5,0,1), grey=clamp((t-3.3)/1.4,0,1);
-    const sad=t>1.0, droop=ease((t-1.0)/0.8); if(ok(IMG.vera)) spr(npcImg('vera',sad?'talk':'happy'),300,G+(sad?0:hop(1,16)),npcH('vera','happy',175)*(1-droop*0.08)); if(ok(IMG.bombo)) spr(npcImg('bombo',sad?'talk':'happy'),1000,G+(sad?0:hop(2,14)),npcH('bombo','happy',190)*(1-droop*0.08));
+    { const fear=t>1.0&&t<=3.6, sadp=t>3.6, pose=sadp?'sad':fear?'scared':'happy', jump=fear?-Math.max(0,1-(t-1.0)/0.35)*46:0, tr=fear?Math.sin(gt*46)*2.5:0, dr=sadp?1-ease((t-3.6)/0.8)*0.05:1;
+      if(ok(IMG.vera)) spr(npcImg('vera',pose),(fear?270:300)+tr,G+jump+(pose==='happy'?hop(1,16):0),npcH('vera',pose,175)*dr);
+      if(ok(IMG.bombo)) spr(npcImg('bombo',pose),(fear?1040:1000)-tr,G+jump*0.7+(pose==='happy'?hop(2,14):0),npcH('bombo',pose,190)*dr,sadp); }
     cineGrey(grey); g.fillStyle='#0c0a26'; g.globalAlpha=dark*0.55; g.fillRect(0,0,W,H); g.globalAlpha=1;
     // nubarrones que entran
     for(let i=0;i<7;i++){ const cx=i*210+Math.sin(gt*0.7+i)*30, cy=40+dark*90+Math.sin(i*1.7)*22; g.fillStyle='#2a2838'; g.globalAlpha=dark*0.92; g.beginPath(); g.ellipse(cx,cy,190,74,0,0,7); g.ellipse(cx+90,cy+30,150,60,0,0,7); g.fill(); } g.globalAlpha=1;
