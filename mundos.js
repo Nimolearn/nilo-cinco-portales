@@ -760,7 +760,7 @@ function makeCumbre(){
   b.block(-460,-600,80,1300);
   stash(b,lv,G,true);
   // la ladera
-  b.gnd(-400,1300); b.gnd(1080,900); b.gnd(2800,1200); b.gnd(5000,2300); b.gnd(7480,1720);
+  b.gnd(-400,1300); b.gnd(1080,900); b.gnd(2800,1200); b.gnd(5000,4200);
   b.sign(180,'El hielo resbala: suelta la dirección antes del borde');
   b.gemRow(280,G-60,6,46); b.enemy('bolin',560,G-40); b.crate(760,G-46,2); b.gemRow(900,G-150,4,50,50);
   b.block(1280,150,520,60); b.haz('drop',1340,210,40,76); b.haz('drop',1500,210,40,76); b.haz('drop',1680,210,40,76);
@@ -778,19 +778,18 @@ function makeCumbre(){
   b.plat(4262,430,110); b.plat(4592,390,110); b.plat(4900,440,100);
   b.gemCol(4155,-100,8,66); b.gemCol(4485,-200,9,66); b.gemCol(4815,-100,8,66);
   b.block(4250,-260,130,30); b.chest(4285,-260,'c3',true); lv.secretZones.push({x:4250,y:-420,w:130,h:160,id:'nido'});
-  // la avalancha
-  b.check(5080); b.chest(5200,G,'c5'); b.sign(5300,'Ese ruido... ¡CORRE!');
-  lv.chase={start:5420,end:7300,x:0,active:false,done:false,speed:250,v0:250,vmax:322,accel:9,gap:640,custom:drawAvalanche,title:'¡AVALANCHA!',sub:'Corre ladera abajo sin parar',again:'¡VUELVE LA NIEVE!',againSub:'Corre sin parar'};
-  b.block(5760,548,70,52); b.block(6080,540,80,60); b.crate(6360,G-46,1); b.crate(6360,G-92,1); b.block(6620,548,70,52); b.block(6900,530,90,70); b.crate(7120,G-46,1);
-  b.gemRow(5560,G-60,4,46); b.gemRow(5740,G-150,3,46,30); b.gemRow(5900,G-60,3,46); b.gemRow(6060,G-150,3,46,30); b.gemRow(6200,G-60,3,46); b.gemRow(6600,G-150,3,46,30); b.gemRow(6740,G-60,3,46); b.gemRow(6880,G-170,3,46,30); b.gemRow(7300,G-170,4,46,60);
+  // la avalancha: ya no se corre a pie, se baja a lomos de Témpano (extras.js)
+  b.check(5080); b.chest(5200,G,'c5'); b.sign(5300,'Ese ruido... ¡Témpano, el jabalí de hielo, te espera!');
+  b.gemRow(7300,G-170,4,46,60);
   // la cima
   b.check(7580); b.chest(7700,G,'c6'); b.sign(7800,'La cima. A Ventisco se le pisa cuando se marea'); b.gemRow(7600,G-60,5,46);
   b.block(9060,-500,200,1100);
   lv.boss=mkBoss('cumbre',8880,G,7960,9060,{name:'Ventisco',sub:'Guardián de la Cumbre Helada',q:['c7','c8'],gy:G,reset:(bb)=>{ bb.x=bb.x0; bb.y=bb.y0; bb.shots=[]; },orbAt:()=>({x:8500,y:G-150})});
   lv.drawBack=()=>{ for(const z of lv.zones){ if(z.kind!=='up') continue; const x=z.x-cam.x, y=z.y-cam.y; if(x>W+60||x+z.w<-60) continue; const gr=g.createLinearGradient(x,0,x+z.w,0); gr.addColorStop(0,'#ffffff00'); gr.addColorStop(0.5,'#ffffff30'); gr.addColorStop(1,'#ffffff00'); g.fillStyle=gr; g.fillRect(x,y,z.w,z.h);
       g.strokeStyle='#ffffffaa'; g.lineWidth=3; g.lineCap='round'; for(let i=0;i<9;i++){ const t=((gt*0.6+i/9)%1), lx=x+20+((i*53)%(z.w-40)), ly=y+z.h-t*z.h; g.globalAlpha=Math.sin(t*Math.PI)*0.9; g.beginPath(); g.moveTo(lx,ly); g.quadraticCurveTo(lx+Math.sin(gt*3+i)*10,ly-30,lx,ly-60); g.stroke(); } g.globalAlpha=1; g.lineCap='butt'; } };
-  lv.tick=()=>{ if(Math.random()<0.5) parts.push({x:cam.x+rnd(0,W+200),y:cam.y-10,vx:rnd(-90,-30),vy:rnd(80,160),life:5,max:5,color:'#ffffffcc',size:rnd(2,4),grav:0}); };
-  return b.finish(60,G-60);
+  lv.tick=()=>{ if(Math.random()<0.5) parts.push({x:cam.x+rnd(0,W+200),y:cam.y-10,vx:rnd(-90,-30),vy:rnd(80,160),life:5,max:5,color:'#ffffffcc',size:rnd(2,4),grav:0});
+    if(!lv.rideDone && P.x>5420 && P.x<7400 && scene==='play' && typeof startRide==='function') startRide(); };
+  b.finish(60,G-60); lv.totalGems += (typeof RIDE_GEMS!=='undefined'?RIDE_GEMS:0); return lv;
 }
 BOSS.cumbre={ barCol:'#7FC8FF', tip:'Salta por encima cuando ruede. Cuando choque y se maree, ¡písale la cabeza!',
   intro:[{who:'chispa',t:'¡Ventisco! Sin el Orbe de la Constancia lo deja todo a medias... menos enfadarse.'},{who:'chispa',t:'Cuando se haga una bola, salta por encima. Al chocar con la pared se marea: ¡ahí!'}],

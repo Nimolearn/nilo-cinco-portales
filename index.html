@@ -495,6 +495,7 @@ function update(dt){
   if(scene==='controls'){ updateControls(); return; }
   if(socialUpdate(dt)) return;
   if(entradaUpdate(dt)) return;
+  if(typeof extrasUpdate==='function' && extrasUpdate(dt)) return;
   if(scene==='title'){ tTitle+=dt;
     { const s0=titleSel; if(pressed.right) titleSel=Math.min(TBTN.length-1,titleSel+1); if(pressed.left) titleSel=Math.max(0,titleSel-1);
       if(ptr && ptr.moved){ ptr.moved=false; TBTN.forEach((b,i)=>{ if(ptr.x>=b.x && ptr.x<=b.x+b.w && ptr.y>=b.y && ptr.y<=b.y+b.h) titleSel=i; }); }
@@ -1378,10 +1379,10 @@ function drawQuestion(){
   const a=clamp(m.t*4,0,1); g.save(); g.translate(W/2,H/2); g.scale(0.9+0.1*a,0.9+0.1*a); g.translate(-W/2,-H/2);
   if(ok(IMG.ui_scroll)) g.drawImage(IMG.ui_scroll,QSC.x,QSC.y,QSC.w,QSC.h); else { g.fillStyle=C.cream; rr(QSC.ix-20,QSC.iy-20,QSC.iw+40,QSC.ih+40,20); g.fill(); }
   const cx=QSC.ix+QSC.iw/2;
-  const ctxT = m.ctx.type==='boss' ? '¡'+(L.boss&&L.boss.name||'La Zarza')+' se defiende! Acierta y carga el Rayo de idea' : m.ctx.type==='cross' ? (L.cross.label||'El cruce: acierta y se abre el puente alto') : (m.ctx.chest.hidden?'Cofre secreto':'Cofre de idea');
-  g.font=`800 16px ${FONT_T}`; const pw=Math.min(QSC.iw, g.measureText(ctxT+'  ·  '+q.cat).width+40);
+  const ctxT = m.ctx.type==='boss' ? '¡'+(L.boss&&L.boss.name||'La Zarza')+' se defiende! Acierta y carga el Rayo' : m.ctx.type==='cross' ? (L.cross.label||'El cruce: acierta y se abre el puente alto') : (m.ctx.chest.hidden?'Cofre secreto':'Cofre de idea');
+  let cfs=16, pw=0; for(;;){ g.font=`800 ${cfs}px ${FONT_T}`; pw=g.measureText(ctxT+'  ·  '+q.cat).width+44; if(pw<=QSC.iw-24 || cfs<=11) break; cfs--; }
   const PT=98, PB=344;   // zona útil del pergamino (entre los dos listones)
-  g.fillStyle=m.ctx.type==='boss'?C.danger:'#5B3A8C'; rr(cx-pw/2,PT,pw,30,15); g.fill(); text(ctxT+'  ·  '+q.cat,cx,PT+15,16,C.cream,'center',FONT_T);
+  g.fillStyle=m.ctx.type==='boss'?C.danger:'#5B3A8C'; rr(cx-pw/2,PT,pw,30,15); g.fill(); text(ctxT+'  ·  '+q.cat,cx,PT+15,cfs,C.cream,'center',FONT_T);
   if(!m.answered){
     const el=q.ej?wrapText(q.ej,QSC.iw-70,`700 18px ${FONT_B}`).slice(0,3):[]; let qs=26, ql=wrapText(q.q,QSC.iw-20,`800 26px ${FONT_B}`).slice(0,5); if(el.length && el.length+ql.length>5){ qs=23; ql=wrapText(q.q,QSC.iw-20,`800 23px ${FONT_B}`).slice(0,4); }
     const a0=PT+40, a1=PB-30, lh=qs+7, eh=el.length?el.length*23+16:0, th=eh+(ql.length-1)*lh; let y0=(a0+a1)/2-th/2;
@@ -1590,6 +1591,7 @@ function render(){
   if(scene==='controls'){ drawControls(); return; }
   if(socialRender()) return;
   if(entradaRender()) return;
+  if(typeof extrasRender==='function' && extrasRender()) return;
   if(scene==='title'){ drawTitle(); drawTitleBtns(); drawProfileChip(18,16); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
@@ -1611,5 +1613,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="social.js"></script>
 <script src="entrada.js"></script>
 <script src="mundos.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
