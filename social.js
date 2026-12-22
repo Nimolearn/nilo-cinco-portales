@@ -12,7 +12,8 @@ const COUNTRIES = [
   ['Guatemala','v',['#4997D0','#FFFFFF','#4997D0']], ['Portugal','v',['#006600','#FF0000','#FF0000']], ['Francia','v',['#0055A4','#FFFFFF','#EF4135']],
   ['Italia','v',['#009246','#FFFFFF','#CE2B37']], ['Alemania','h',['#000000','#DD0000','#FFCE00']], ['Otro país','h',['#7A4DFF','#3DA9FC','#5BD6A0']],
 ];
-const BADGES = ['hud_nilo','chispa','orb','gem','hud_heart','hud_acorn','hud_flower','chest','hud_card','bud','spring','crate'];
+// avatares: [imagen, zoom, desplazamiento x, desplazamiento y] para encuadrar la cara dentro del círculo
+const BADGES = [['nilo_win2',1.75,-0.22,0.0],['chispa',1.35,0,0.0],['vera_happy',2.3,0,-0.05],['bombo_happy',2.6,0,-0.1],['b_castillo_happy',1.25,-0.05,0.05],['boss_happy',1.3,0,0.02],['b_lago_happy',1.35,0.08,0.02],['b_volcan_happy',1.5,0,0.12],['b_cumbre_happy',2.1,0,-0.1],['b_gruta_happy',2.1,0,-0.1],['pingu',2.0,0,-0.05],['bud',1.25,0,0.02]];
 const REVIEW = {
   bosque:{t:'¡Dale al topo!',how:'Golpea con el martillo al topo que lleva la respuesta buena.',bg:'bg',ask:'¿Qué dato de este mundo te ha sorprendido más?'},
   lago:{t:'¡Explota la burbuja!',how:'Pincha la burbuja que guarda la respuesta buena.',bg:'lago_bg',ask:'¿Qué le contarías a un amigo de lo que has visto aquí?'},
@@ -64,7 +65,7 @@ function socBtn(x,y,w,h,t,sel,primary=true){ g.fillStyle = primary ? C.sun : '#3
 function drawFlag(ci,x,y,w,h){ const c = COUNTRIES[ci]||COUNTRIES[COUNTRIES.length-1]; g.save(); rr(x,y,w,h,5); g.clip(); const n=c[2].length;
   c[2].forEach((col,i)=>{ g.fillStyle=col; if(c[1]==='h') g.fillRect(x,y+i*h/n,w,h/n+1); else g.fillRect(x+i*w/n,y,w/n+1,h); }); g.restore(); g.strokeStyle='#00000055'; g.lineWidth=1.5; rr(x,y,w,h,5); g.stroke(); }
 function drawBadge(bi,x,y,r,sel){ g.fillStyle = sel ? C.sun : '#2B2680'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.strokeStyle = sel ? '#FFFFFF' : '#5B55C8'; g.lineWidth = sel?4:3; g.stroke();
-  const im = IMG[BADGES[bi]||BADGES[0]]; if(ok(im)){ const k=Math.min(r*1.35/im.naturalWidth, r*1.35/im.naturalHeight); g.drawImage(im,x-im.naturalWidth*k/2,y-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k); } }
+  const b = BADGES[bi]||BADGES[0], im = IMG[b[0]]; if(ok(im)){ const w=2*r*b[1]*Math.min(1,im.naturalWidth/im.naturalHeight), h=w*im.naturalHeight/im.naturalWidth; g.save(); g.beginPath(); g.arc(x,y,r-2.5,0,7); g.clip(); g.drawImage(im,x-w/2+b[2]*r,y-r*0.92+b[3]*r,w,h); g.restore(); } }
 
 // ---------------- ficha de jugador y cuenta (apodo + clave) ----------------
 // La clave nunca sale del dispositivo: se guarda y se envía solo su huella (SHA-256 con el apodo).
@@ -248,4 +249,4 @@ function socialUpdate(dt){ if(scene==='profile'){ updateProfile(); return true; 
 function socialRender(){ if(scene==='profile'){ drawProfile(); return true; } if(scene==='review'){ drawReview(); return true; } if(scene==='reflect'){ drawReflect(); return true; } if(scene==='rank'){ drawRank(); return true; } return false; }
 addEventListener('resize',()=>{ if(scene!=='profile' && scene!=='reflect') socHide(); });
 { const p0 = persist; persist = function(){ p0(); netPush(); }; }
-window.__social = {socKey, setRank(d){ rankData=d; rankState='ok'; }, openProfile, openReview, openReflect, openRank, socRecord, get rv(){return rv;}, get rk(){return rk;}, reviewPick, get el(){return socEl;}};
+window.__social = {drawBadge, socKey, setRank(d){ rankData=d; rankState='ok'; }, openProfile, openReview, openReflect, openRank, socRecord, get rv(){return rv;}, get rk(){return rk;}, reviewPick, get el(){return socEl;}};
