@@ -24,7 +24,7 @@ const POWERS = {
 };
 function pw(k){ return !!(save.pw && save.pw[k]); }
 function grantPower(w){ const p=POWERS[w]; if(!p) return null; save.pw=save.pw||{}; if(save.pw[p.k]) return null; save.pw[p.k]=true; return p; }
-function drawPowerNote(p){ const y=H-128; g.fillStyle='#1F1B5Cee'; rr(W/2-430,y,860,64,18); g.fill(); g.strokeStyle=C.sun; g.lineWidth=3; rr(W/2-430,y,860,64,18); g.stroke(); outlined('Poder nuevo: '+p.name,W/2,y+20,24,C.sun,C.ink,'center',5); text(p.how+' Vuelve a otros mundos: hay secretos que ahora alcanzas.',W/2,y+46,15,C.cream,'center'); }
+function drawPowerNote(p){ const x=1000,y=176,w=262; const lines=wrapText(p.how+' Vuelve a otros mundos: ahora alcanzas secretos nuevos.',w-30,`600 15px ${FONT_B}`); const h=84+lines.length*21; g.fillStyle='#2A2580ee'; rr(x,y,w,h,18); g.fill(); g.strokeStyle=C.sun; g.lineWidth=3; rr(x,y,w,h,18); g.stroke(); text('PODER NUEVO',x+w/2,y+24,14,C.cream,'center'); outlined(p.name,x+w/2,y+54,21,C.sun,C.ink,'center',5); lines.forEach((l,k)=>text(l,x+w/2,y+86+k*21,15,C.cream,'center')); }
 function hitBrk(s){ if(pw(s.brk)){ const k=L.solids.indexOf(s); if(k>=0) L.solids.splice(k,1); burst(s.x+s.w/2,s.y+s.h/2,36,s.col||'#DDF3FF',340,0.6,6,700); addShake(10); Sfx.play('crate'); floatText(s.x+s.w/2,s.y-20,'¡Paso abierto!',C.sun); }
   else if(!s.told||gt-s.told>2){ s.told=gt; floatText(s.x+s.w/2,s.y-20,'Hace falta la '+POWERS.volcan.name+' (Volcán de Brasa)',C.cream); Sfx.play('ko'); } }
 function drawBrk(s,x,y){ g.fillStyle=s.ice?'#bfe6ffcc':'#6b5a5a'; rr(x,y,s.w,s.h,10); g.fill(); g.strokeStyle=s.ice?'#ffffff':'#2a1c1c'; g.lineWidth=4; rr(x,y,s.w,s.h,10); g.stroke(); g.strokeStyle=s.ice?'#7fc8ff':'#FF9F43'; g.lineWidth=3; g.beginPath(); g.moveTo(x+s.w*0.3,y+6); g.lineTo(x+s.w*0.5,y+s.h*0.4); g.lineTo(x+s.w*0.35,y+s.h*0.65); g.lineTo(x+s.w*0.6,y+s.h-6); g.moveTo(x+s.w*0.5,y+s.h*0.4); g.lineTo(x+s.w*0.78,y+s.h*0.3); g.stroke(); }
@@ -380,7 +380,7 @@ function drawEnding(){ const k=clamp((ending.i+ending.t)/2,0,1);
   if(ok(IMG.plaza)){ g.filter=`grayscale(${(1-k).toFixed(2)})`; g.drawImage(IMG.plaza,0,0,W,H); g.filter='none'; } else { g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); }
   for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.globalAlpha=k; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); } g.globalAlpha=1;
   const G=600; spr(IMG.nilo_idle,520,G+Math.abs(Math.sin(gt*5))*-26,110); drawVera(380,G,150); drawBombo(900,G,165);
-  g.save(); if(k>0.5) g.filter=`hue-rotate(${Math.round(gt*40)%360}deg) saturate(${1+k})`; drawAburrido(720,G-150,0.9); g.restore();
+  if(k>0.5 && ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,720,G-30+Math.abs(Math.sin(gt*6))*-18,210); else { g.save(); if(k>0.5) g.filter=`hue-rotate(${Math.round(gt*40)%360}deg) saturate(${1+k})`; drawAburrido(720,G-150,0.9); g.restore(); }
   const ORB=['#7BD88F','#3DA9FC','#FF9F43','#DDF3FF','#B48CFF']; for(let i=0;i<5;i++){ const a=gt*1.2+i*Math.PI*2/5; const ox=640+Math.cos(a)*170, oy=210+Math.sin(a)*60; const gl=g.createRadialGradient(ox,oy,3,ox,oy,40); gl.addColorStop(0,'#fff'); gl.addColorStop(0.4,ORB[i]); gl.addColorStop(1,ORB[i]+'00'); g.fillStyle=gl; g.beginPath(); g.arc(ox,oy,40,0,7); g.fill(); }
   if(ending.i<ENDING.length) drawDialogBox(ENDING[ending.i]);
   else { g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); outlined('FIN',W/2,200,120,C.sun,C.ink,'center',16); outlined('Nilo y los Cinco Portales',W/2,300,44,'#FFF6DE',C.ink,'center',9);

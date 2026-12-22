@@ -334,7 +334,7 @@ function startLevel(id){
     worldIntro(id);
   } else {
     run = null;
-    banner = {title:'Plaza de los Portales', sub: orbCount()? `${orbCount()} de 5 orbes recuperados` : 'Recupera los Orbes de idea', t:2.6};
+    banner = {title:'Plaza de los Portales', sub: save.ended? '¡El color ha vuelto al reino!' : (orbCount()? `${Math.min(5,orbCount())} de 5 orbes recuperados` : 'Recupera los Orbes de idea'), t:2.6};
     Sfx.music('hub');
   }
   if(scene!=='dialog') scene='play';
