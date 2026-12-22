@@ -15,15 +15,19 @@ document.getElementById('rotBtn').addEventListener('click', ()=>{ const d = docu
     Promise.resolve(p).then(()=>screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(()=>{}).then(()=>setTimeout(()=>{ fit(); rotCheck(); },300)); }catch(e){} });
 
 // ---------------- "Nimolearn presenta" ----------------
-let splashT = 0;
-function updateSplash(dt){ if(!assetsReady) return; splashT += dt; if(splashT>3.4 || (splashT>0.5 && (click||pressed.act||pressed.jump||pressed.pause))){ scene='title'; tTitle=0; } }
-function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); const t=splashT, a=clamp(t/0.6,0,1)*clamp((3.4-t)/0.5,0,1), k=0.92+0.08*(1-Math.pow(1-clamp(t/1.2,0,1),3));
+let splashT = 0, splashGo = false, splashJ = null;
+// La sintonía de Nimolearn necesita un gesto del jugador (los navegadores no dejan sonar nada antes): primero "Pulsa para empezar".
+function updateSplash(dt){ if(!assetsReady) return; if(!splashGo){ splashT += dt; if(click||pressed.act||pressed.jump||pressed.pause||pressed.up||pressed.down||pressed.left||pressed.right){ splashGo=true; splashT=0; try{ Sfx.unlock&&Sfx.unlock(); splashJ=new Audio('assets/nimolearn_jingle.mp3'); splashJ.volume=0.9; splashJ.muted=Sfx.muted; splashJ.play().catch(()=>{}); }catch(e){} } return; }
+  splashT += dt; if(splashT>3.8 || (splashT>0.5 && (click||pressed.act||pressed.jump||pressed.pause))){ scene='title'; tTitle=0; } }
+function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(!splashGo){ const im=IMG.nimolearn; g.globalAlpha=0.22; if(ok(im)){ const h=400, w=h*im.naturalWidth/im.naturalHeight; g.drawImage(im,W/2-w/2,296-h/2,w,h); } g.globalAlpha=0.7+0.3*Math.sin(splashT*4); outlined(isTouch?'Toca para empezar':'Pulsa cualquier tecla para empezar',W/2,600,30,C.cream,'#120f33','center',6); g.globalAlpha=1; return; }
+  const t=splashT, a=clamp(t/0.6,0,1)*clamp((3.8-t)/0.5,0,1), k=0.92+0.08*(1-Math.pow(1-clamp(t/1.2,0,1),3));
   g.globalAlpha=a; const gr=g.createRadialGradient(W/2,250,30,W/2,290,520); gr.addColorStop(0,'#4A42B8'); gr.addColorStop(0.55,'#241F6E'); gr.addColorStop(1,'#120f3300'); g.fillStyle=gr; g.fillRect(0,0,W,H);
   const im=IMG.nimolearn; if(ok(im)){ const h=430*k, w=h*im.naturalWidth/im.naturalHeight; g.imageSmoothingQuality='high'; g.drawImage(im,W/2-w/2,296-h/2,w,h); }
   g.globalAlpha=a*clamp((t-0.9)/0.5,0,1); text('P R E S E N T A',W/2,590,30,C.sun,'center',FONT_T); g.globalAlpha=1; }
 
 // ---------------- vídeo de introducción ----------------
 // Cada escena dura lo que su texto; si existe assets/voz_intro.mp3 (CINE_VOICE) manda la voz.
+const CINE_END_VOICE = {src:'assets/voz_final.mp3', cues:[0,6.3,12.42,18.08,21.96]};   // voz de ElevenLabs (Gabriel Jiménez García)
 const CINE_VOICE = null;   // p. ej. {src:'assets/voz_intro.mp3', cues:[0,9.5,17,24,31.5]}
 const CINE = [
   {k:'reino', t:'El Reino de las Ideas brillaba gracias a cinco orbes: Curiosidad, Imaginación, Valor, Constancia e Ingenio.', fx:[[0.6,'gem'],[1.05,'gem'],[1.5,'gem'],[1.95,'gem'],[2.4,'gem']]},
@@ -42,11 +46,12 @@ const CINE_END = [
   {k:'titulo',t:'Gracias por jugar. Ahora te toca a ti: crea tu propio juego.', fx:[[0.55,'slam'],[0.6,'win']], hold:1.5},
 ];
 let cine = null;
-function cineDur(i){ if(cine.voice && CINE_VOICE.cues){ const c=CINE_VOICE.cues; return (i+1<c.length ? c[i+1] : (cine.voice.duration||c[i]+8)) - c[i]; } return 2.6 + cine.sc[i].t.length*0.05 + (cine.sc[i].hold||0); }
+function cineDur(i){ if(cine.voice && cine.vc.cues){ const c=cine.vc.cues; return (i+1<c.length ? c[i+1] : (cine.voice.duration||c[i]+8)) - c[i]; } return 2.6 + cine.sc[i].t.length*0.05 + (cine.sc[i].hold||0); }
 function openCine(done, script){ cine = {i:0, t:0, done, voice:null, sc:script||CINE}; scene='cine'; Sfx.music(script?'win':'hub');
-  if(CINE_VOICE && !script){ try{ const a=new Audio(CINE_VOICE.src); a.volume=1; a.muted=Sfx.muted; a.play().catch(()=>{}); cine.voice=a; }catch(e){} } }
+  cine.vc = script===CINE_END ? CINE_END_VOICE : (script?null:CINE_VOICE);
+  if(cine.vc){ try{ const a=new Audio(cine.vc.src); a.addEventListener('error',()=>{ if(cine) cine.voice=null; }); a.volume=1; a.muted=Sfx.muted; a.play().catch(()=>{}); cine.voice=a; }catch(e){} } }
 function closeCine(){ if(cine.voice){ try{ cine.voice.pause(); }catch(e){} } const d=cine.done; cine=null; d&&d(); }
-function cineNext(){ cine.i++; cine.t=0; if(cine.i>=cine.sc.length){ closeCine(); return; } if(cine.voice && CINE_VOICE.cues){ try{ cine.voice.currentTime=CINE_VOICE.cues[cine.i]; }catch(e){} } }
+function cineNext(){ cine.i++; cine.t=0; if(cine.i>=cine.sc.length){ closeCine(); return; } if(cine.voice && cine.vc.cues){ try{ if(Math.abs(cine.voice.currentTime-cine.vc.cues[cine.i])>0.6) cine.voice.currentTime=cine.vc.cues[cine.i]; }catch(e){} } }
 function updateCine(dt){ const t0=cine.t; cine.t += dt; (cine.sc[cine.i].fx||[]).forEach(f=>{ if(f[0]>=t0 && f[0]<cine.t) Sfx.play(f[1]); });
   if(pressed.pause || (click && hit(1090,24,166,48))){ Sfx.play('select'); closeCine(); return; }
   if(cine.t>0.4 && (click||pressed.act||pressed.jump)){ Sfx.play('select'); cineNext(); return; }
