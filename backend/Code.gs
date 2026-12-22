@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 // Clasificacion de "Nilo y los Cinco Portales". Va ligado a una hoja de Google.
 // Pestanas: Jugadores (una fila por jugador), Reflexiones (una fila por jugador y mundo), Resumen.
 var WORLDS = ['bosque','lago','volcan','cumbre','gruta','castillo'];
