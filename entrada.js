@@ -32,12 +32,19 @@ const CINE = [
   {k:'titulo',t:'Salta, nada, escala y, sobre todo... pregunta. Esta es la historia de Nilo y los Cinco Portales.'},
 ];
 const ORB_NAMES = ['Curiosidad','Imaginación','Valor','Constancia','Ingenio'], ORB_COLS = ['#7BD66A','#5BC8F5','#FF9F43','#DDF3FF','#B48CFF'];
+const CINE_END = [
+  {k:'color', t:'El último orbe se encendió... y el color volvió a cada rincón del Reino de las Ideas.'},
+  {k:'mundos',t:'Cinco mundos, cinco guardianes libres y un castillo que ya nunca más será gris.'},
+  {k:'nilo',  t:'Y todo porque un zorro curioso no dejó de preguntar. Ese zorro eras tú.'},
+  {k:'stats', t:'Esto es lo que te llevas del viaje. Nadie te lo puede quitar.'},
+  {k:'titulo',t:'Gracias por jugar. Ahora te toca a ti: lo que has aprendido sirve para crear tu propio juego.'},
+];
 let cine = null;
-function cineDur(i){ if(cine.voice && CINE_VOICE.cues){ const c=CINE_VOICE.cues; return (i+1<c.length ? c[i+1] : (cine.voice.duration||c[i]+8)) - c[i]; } return 2.6 + CINE[i].t.length*0.058; }
-function openCine(done){ cine = {i:0, t:0, done, voice:null}; scene='cine'; Sfx.music('hub');
-  if(CINE_VOICE){ try{ const a=new Audio(CINE_VOICE.src); a.volume=1; a.muted=Sfx.muted; a.play().catch(()=>{}); cine.voice=a; }catch(e){} } }
+function cineDur(i){ if(cine.voice && CINE_VOICE.cues){ const c=CINE_VOICE.cues; return (i+1<c.length ? c[i+1] : (cine.voice.duration||c[i]+8)) - c[i]; } return 2.6 + cine.sc[i].t.length*0.058; }
+function openCine(done, script){ cine = {i:0, t:0, done, voice:null, sc:script||CINE}; scene='cine'; Sfx.music(script?'win':'hub');
+  if(CINE_VOICE && !script){ try{ const a=new Audio(CINE_VOICE.src); a.volume=1; a.muted=Sfx.muted; a.play().catch(()=>{}); cine.voice=a; }catch(e){} } }
 function closeCine(){ if(cine.voice){ try{ cine.voice.pause(); }catch(e){} } const d=cine.done; cine=null; d&&d(); }
-function cineNext(){ cine.i++; cine.t=0; if(cine.i>=CINE.length){ closeCine(); return; } if(cine.voice && CINE_VOICE.cues){ try{ cine.voice.currentTime=CINE_VOICE.cues[cine.i]; }catch(e){} } }
+function cineNext(){ cine.i++; cine.t=0; if(cine.i>=cine.sc.length){ closeCine(); return; } if(cine.voice && CINE_VOICE.cues){ try{ cine.voice.currentTime=CINE_VOICE.cues[cine.i]; }catch(e){} } }
 function updateCine(dt){ cine.t += dt;
   if(pressed.pause || (click && hit(1090,24,166,48))){ Sfx.play('select'); closeCine(); return; }
   if(cine.t>0.4 && (click||pressed.act||pressed.jump)){ Sfx.play('select'); cineNext(); return; }
@@ -46,10 +53,19 @@ function cineBG(im, z, px){ if(!ok(im)){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W
 function cineGrey(a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.globalCompositeOperation='saturation'; g.fillStyle='#777'; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; g.globalAlpha=a*0.35; g.fillStyle='#3a3a48'; g.fillRect(0,0,W,H); g.restore(); }
 function cineOrb(x,y,r,col,a){ g.save(); g.globalAlpha=a; const gl=g.createRadialGradient(x,y,2,x,y,r*2.2); gl.addColorStop(0,col+'cc'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,r*2.2,0,7); g.fill();
   if(ok(IMG.orb)) g.drawImage(IMG.orb,x-r,y-r,r*2,r*2); else { g.fillStyle=col; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } g.restore(); }
-function drawCine(){ const sc=CINE[cine.i], t=cine.t, d=cineDur(cine.i), u=clamp(t/d,0,1), z=1.04+u*0.07;
+function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=clamp(t/d,0,1), z=1.04+u*0.07;
   if(sc.k==='reino'){ cineBG(IMG.plaza,z,-u*20);
     ORB_NAMES.forEach((n,i)=>{ const a=clamp((t-0.6-i*0.45)/0.5,0,1), x=250+i*195, y=250-Math.sin(i/4*Math.PI)*70+Math.sin(gt*2+i)*8; cineOrb(x,y,34,ORB_COLS[i],a); g.globalAlpha=a; outlined(n,x,y+62,22,C.cream,C.ink); g.globalAlpha=1; });
     if(ok(IMG.chispa)) spr(IMG.chispa,180,480+Math.sin(gt*3)*8,120); }
+  else if(sc.k==='color'){ cineBG(IMG.plaza,z,0); const G=560, b=i=>Math.abs(Math.sin(gt*5+i))*-20;
+    for(let i=0;i<60;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
+    if(ok(IMG.vera)) spr(npcImg('vera','happy'),330,G+b(1),npcH('vera','happy',190)); if(ok(IMG.nilo_idle)) spr(IMG.nilo_idle,560,G+b(0),170);
+    if(ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,790,G-20+b(2),240); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),1010,G+b(3),npcH('bombo','happy',210)); if(ok(IMG.chispa)) spr(IMG.chispa,660,300+Math.sin(gt*3)*10,100);
+    ORB_COLS.concat('#FFD23F').forEach((c,i)=>{ const a=gt*1.2+i*Math.PI/3; cineOrb(640+Math.cos(a)*250,190+Math.sin(a)*50,24,c,clamp(t-0.3*i,0,1)); }); }
+  else if(sc.k==='stats'){ cineBG(IMG.cover,z,0); g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); const r=socRecord(), p=save.profile||{name:'Nilo',badge:0,country:0};
+    g.fillStyle='#2B2680'; rr(290,130,700,380,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=5; rr(290,130,700,380,28); g.stroke();
+    drawBadge(p.badge,372,200,42,true); outlined(p.name,440,188,40,C.cream,C.ink,'left'); text(`Nivel ${r.level} · ${r.points} puntos`,442,228,20,C.sun,'left',FONT_T);
+    [['Orbes de idea',`${Math.min(6,r.orbs)} de 6`],['Cartas del álbum',`${r.cards} de ${QUESTIONS.length}`],['Gemas',String(r.gems)],['Aciertos en los repasos',r.rvTot?`${r.rvOk} de ${r.rvTot}`:'Sin hacer']].forEach((row,i)=>{ const a=clamp((t-0.5-i*0.35)/0.4,0,1), y=292+i*52; g.globalAlpha=a; g.fillStyle='#1F1B5C'; rr(330,y-22,620,44,14); g.fill(); text(row[0],352,y,21,C.cream,'left',FONT_T); text(row[1],928,y,22,C.sun,'right',FONT_T); g.globalAlpha=1; }); }
   else if(sc.k==='gris'){ cineBG(IMG.plaza,z,u*20); cineGrey(clamp((t-1.2)/2.2,0,1));
     ORB_NAMES.forEach((n,i)=>{ const k=clamp((t-1.0-i*0.25)/1.4,0,1); if(k<1) cineOrb(250+i*195+(640-(250+i*195))*k, 250-Math.sin(i/4*Math.PI)*70+(300-250)*k - k*120, 34*(1-k*0.6), ORB_COLS[i], 1-k*0.9); });
     if(ok(IMG.aburrido)){ const k=clamp(t/0.9,0,1); spr(IMG.aburrido,640,560-(1-k)*-260+Math.sin(gt*1.6)*10-80,340*k+1); } }
@@ -67,7 +83,7 @@ function drawCine(){ const sc=CINE[cine.i], t=cine.t, d=cineDur(cine.i), u=clamp
   const fade = clamp(t/0.35,0,1)*clamp((d-t)/0.35,0,1); g.fillStyle='#000'; g.globalAlpha=1-fade; g.fillRect(0,0,W,H); g.globalAlpha=1;
   g.fillStyle='#0b0922'; g.fillRect(0,0,W,84); g.fillRect(0,H-150,W,150);
   const lines=wrapText(sc.t,1060,`800 25px ${FONT_B}`); const y0=H-75-(lines.length-1)*17; g.globalAlpha=clamp(t/0.5,0,1); lines.forEach((l,i)=>text(l,W/2,y0+i*34,25,C.cream,'center',FONT_B,800)); g.globalAlpha=1;
-  CINE.forEach((s,i)=>{ g.fillStyle = i<cine.i ? C.sun : '#ffffff33'; rr(W/2-CINE.length*23+i*46,36,38,8,4); g.fill(); if(i===cine.i){ g.fillStyle=C.sun; rr(W/2-CINE.length*23+i*46,36,38*u,8,4); g.fill(); } });
+  cine.sc.forEach((s,i)=>{ g.fillStyle = i<cine.i ? C.sun : '#ffffff33'; rr(W/2-cine.sc.length*23+i*46,36,38,8,4); g.fill(); if(i===cine.i){ g.fillStyle=C.sun; rr(W/2-cine.sc.length*23+i*46,36,38*u,8,4); g.fill(); } });
   g.fillStyle='#ffffff22'; rr(1090,24,166,48,24); g.fill(); g.strokeStyle='#ffffff66'; g.lineWidth=2; rr(1090,24,166,48,24); g.stroke(); text('Saltar ▸',1173,48,20,C.cream,'center',FONT_T);
   text(isTouch?'Toca para avanzar':'ENTER para avanzar · ESC para saltar',24,48,15,'#ffffff99','left'); }
 
@@ -121,10 +137,31 @@ function drawTutorialProps(){ if(!L.friends) return; const G=L.ground;
     g.fillStyle='#FFFBE6'; g.beginPath(); g.ellipse(x,y-105,52+p*4,104+p*4,0,0,7); g.fill(); g.strokeStyle=C.sun; g.lineWidth=8; g.stroke();
     outlined('Plaza de los Portales',x,y-240,22,C.cream,C.ink); } }
 
+// ---------------- recompensa final ----------------
+// Carpeta pública de Drive con el "cómo se hizo": arte, historia, mecánicas, herramientas y prompts.
+const REWARD_URL = 'https://drive.google.com/drive/folders/19C6A3tkyELhWzOYnBBVaSl8yu0rnDL-N?usp=sharing';
+let rw = null;
+function openReward(from){ rw = {t:0, from:from||'results', opened:false}; scene='reward'; Sfx.play('win'); }
+function startFinale(){ openCine(()=>openReward('results'), CINE_END); }
+function rewardOpen(){ if(!REWARD_URL) return; rw.opened=true; save.rewardSeen=true; persist(); Sfx.play('open'); try{ window.open(REWARD_URL,'_blank','noopener'); }catch(e){} }
+function updateReward(dt){ rw.t+=dt; if(rw.t<0.6) return;
+  if(click){ if(hit(390,470,500,84)) rewardOpen(); else if(hit(515,580,250,56)){ const f=rw.from; rw=null; scene=f; } return; }
+  if(pressed.act||pressed.jump) rewardOpen(); else if(pressed.pause||pressed.roll){ const f=rw.from; rw=null; scene=f; } }
+function drawReward(){ cineBG(IMG.cover,1.06,0); g.fillStyle='#120f33d8'; g.fillRect(0,0,W,H); const t=rw.t, k=1-Math.pow(1-clamp(t/0.7,0,1),3);
+  g.save(); g.translate(W/2,250); for(let i=0;i<14;i++){ g.rotate(Math.PI/7); g.fillStyle = i%2 ? '#FFD23F22' : '#FFD23F0d'; g.beginPath(); g.moveTo(0,0); g.arc(0,0,620,gt*0.25,gt*0.25+Math.PI/14); g.closePath(); g.fill(); } g.restore();
+  for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); }
+  outlined('¡Lo has conseguido!',W/2,96,64*k+1,C.sun,C.ink,'center',10);
+  if(ok(IMG.chest)){ const h=170*k+1, bob=Math.sin(gt*3)*6; spr(IMG.chest,W/2,330+bob,h); } if(ok(IMG.nilo_idle)) spr(IMG.nilo_idle,430,340,150,false); if(ok(IMG.chispa)) spr(IMG.chispa,850,250+Math.sin(gt*3)*8,96);
+  text('Tu recompensa: el cofre del creador',W/2,382,28,C.cream,'center',FONT_T);
+  wrapText('Dentro está todo lo que hay detrás del juego: los personajes y escenarios, la historia, cómo funciona cada mecánica, las herramientas usadas y los prompts. Para que crees el tuyo.',860,`800 18px ${FONT_B}`).forEach((l,i)=>text(l,W/2,418+i*24,18,'#ffffffdd','center',FONT_B,800));
+  socBtn(390,470,500,84, REWARD_URL ? (rw.opened ? 'Abrir otra vez la recompensa ▸' : 'Abrir mi recompensa ▸') : 'Recompensa en preparación', true, true);
+  socBtn(515,580,250,56,'Seguir ▸',false,false);
+  text(isTouch?'Se abre una carpeta de Google Drive en otra pestaña':'ENTER abre la carpeta de Google Drive en otra pestaña · ESC para seguir',W/2,676,15,'#ffffffaa','center'); }
+
 // ---------------- flujo de la primera partida ----------------
 function firstStart(){ if(!save.seenIntro){ openCine(()=>{ save.seenIntro=true; persist(); if(!save.tutDone) startTutorial(); else startLevel('hub'); }); } else if(!save.tutDone) startTutorial(); else startLevel('hub'); }
 
-function entradaUpdate(dt){ if(scene==='splash'){ updateSplash(dt); return true; } if(scene==='cine'){ updateCine(dt); return true; } updateTutorial(); return false; }
-function entradaRender(){ if(scene==='splash'){ drawSplash(); return true; } if(scene==='cine'){ drawCine(); return true; } return false; }
+function entradaUpdate(dt){ if(scene==='splash'){ updateSplash(dt); return true; } if(scene==='cine'){ updateCine(dt); return true; } if(scene==='reward'){ updateReward(dt); return true; } updateTutorial(); return false; }
+function entradaRender(){ if(scene==='splash'){ drawSplash(); return true; } if(scene==='cine'){ drawCine(); return true; } if(scene==='reward'){ drawReward(); return true; } return false; }
 scene = 'splash';
-window.__entrada = {set splashT(v){ splashT=v; }, openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};
+window.__entrada = {startFinale, openReward, set splashT(v){ splashT=v; }, openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};

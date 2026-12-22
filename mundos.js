@@ -382,7 +382,7 @@ const ENDING=[
   {who:'vera',t:'El color ha vuelto a la plaza, Nilo. Y el Sr. Aburrido quiere cambiarse el nombre: ahora es el Sr. Divertido.'},
   {who:'chispa',t:'Gracias por jugar. Recuerda: cuando una clase se vuelva gris, ya sabes qué orbes hay que ir a buscar.'},
 ];
-function updateEnding(dt){ ending.t+=dt; if(ending.t>0.5 && (pressed.act||pressed.jump||click)){ Sfx.play('select'); ending.i++; ending.t=0; if(ending.i>ENDING.length){ ending=null; scene='results'; } } }
+function updateEnding(dt){ ending.t+=dt; if(ending.t>0.5 && (pressed.act||pressed.jump||click)){ Sfx.play('select'); ending.i++; ending.t=0; if(ending.i>ENDING.length){ ending=null; scene='results'; startFinale(); } } }
 function drawEnding(){ const k=clamp((ending.i+ending.t)/2,0,1);
   if(ok(IMG.plaza)){ g.filter=`grayscale(${(1-k).toFixed(2)})`; g.drawImage(IMG.plaza,0,0,W,H); g.filter='none'; } else { g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); }
   for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.globalAlpha=k; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); } g.globalAlpha=1;
