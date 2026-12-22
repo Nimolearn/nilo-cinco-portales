@@ -399,7 +399,7 @@ function loseLife(){
   P.hearts=P.maxHearts; P.dead=false;
   P.reset(L.cp.x, L.cp.y);
   floatText(P.x+20,P.y-20,'¡Otra vez!',C.cream);
-  if(L.chase && L.chase.active){ L.chase.active=false; L.chase.x=0; Sfx.music('forest'); }
+  if(L.chase && L.chase.active) restartChase();
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead){ // reinicia la fase actual
     const b=L.boss; b.state='idle'; b.t=1.5; b.vine=null; b.seeds=[]; b.hp = b.armor?2:1; }
 }
@@ -505,7 +505,7 @@ function updatePlayer(dt){
   let px=P.x+P.w/2-P.face*8, py=P.y+P.h/2+10;
   for(let i=0;i<P.scarf.length;i++){ const s=P.scarf[i]; const tx=px - P.face*7, ty=py + 2 + Math.sin(gt*10+i)*2; s.x=lerp(s.x,tx,0.5); s.y=lerp(s.y,ty,0.5); px=s.x; py=s.y; }
   // caer al vacío
-  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('hurt'); addShake(8); if(P.hearts<=0){ loseLife(); } else { P.reset(L.cp.x,L.cp.y); P.inv=1.2; if(L.chase&&L.chase.active){L.chase.active=false;Sfx.music('forest');} } }
+  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('hurt'); addShake(8); if(P.hearts<=0){ loseLife(); } else { P.reset(L.cp.x,L.cp.y); P.inv=1.2; if(L.chase&&L.chase.active) restartChase(); } }
 }
 
 function activateCp(cp){ if(cp.on) return; cp.on=true; L.cp={x:cp.x,y:L.ground-60}; Sfx.play('check'); flash=0.15; burst(cp.x,cp.y+40,28,'#FFD166',300); burst(cp.x,cp.y+40,16,C.mint,220); floatText(cp.x,cp.y-30,'¡Punto de control!',C.sun); if(P.hearts<P.maxHearts) P.hearts=P.maxHearts; }
@@ -596,8 +596,10 @@ function updateWorld(dt){
 function killEnemy(e){ e.alive=false; e.squash=0; const d=Math.sign((e.x+e.w/2)-(P.x+P.w/2))||1; e.ko={x:e.x+e.w/2,y:e.y+e.h,vx:d*rnd(140,260),vy:-620,rot:0,vr:d*rnd(6,10)}; floatText(e.x+e.w/2,e.y-20,['¡Paf!','¡Toma!','¡Bien!'][Math.floor(Math.random()*3)],C.sun); burst(e.x+e.w/2,e.y+e.h/2,12,e.type==='wasp'?C.sun:C.leaf,260); addShake(3); Sfx.play('stomp'); spawnGemPop(e.x+e.w/2,e.y); }
 
 // ---------------- persecución del tronco ----------------
+function restartChase(){ const ch=L.chase; ch.active=false; ch.restart=1.1; }
 function updateChase(dt){
   const ch=L.chase; if(ch.done) return;
+  if(ch.restart>0){ ch.restart-=dt; if(ch.restart<=0){ ch.restart=0; ch.active=true; ch.x=P.x-620; ch.speed=290; Sfx.music('chase'); banner={title:'¡VUELVE EL TRONCO!',sub:'Corre sin parar',t:1.6}; addShake(12); Sfx.play('slam'); } return; }
   if(!ch.active && P.x>ch.start && P.x<ch.end){ ch.active=true; ch.x=P.x-560; ch.speed=300; Sfx.music('chase'); banner={title:'¡CORRE!',sub:'El Tronco Rodante te persigue',t:1.8}; addShake(14); Sfx.play('slam'); }
   if(ch.active){ ch.speed=Math.min(375,ch.speed+dt*18); ch.x+=ch.speed*dt; ch.rot=(ch.rot||0)+ch.speed*dt/110; if(Math.random()<0.4) dust(ch.x+100,L.ground,-1); addShake(1.5);
     // aplasta cajas y enemigos a su paso
