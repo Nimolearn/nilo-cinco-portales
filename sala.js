@@ -63,7 +63,7 @@ function updateNubes(dt){ const s=sala; const prevFeet=P.y+P.h; const std=s.stan
   for(const c of s.clouds){ c.t+=dt; c.dx=0; if(c.kind==='mv'){ const nx=c.x0+Math.sin(s.t*1.1+c.ph)*120; c.dx=nx-c.x; c.x=nx; } if(c.kind==='pf'){ if(c.gone>0){ c.gone-=dt; if(c.gone<=0){ c.stood=0; } } } }
   let on=null; const feet=P.y+P.h, cx=P.x+P.w/2; if(P.vy>=0) for(const c of s.clouds){ if(c.kind==='pf' && c.gone>0) continue; if(Math.abs(cx-c.x)<c.w/2+8 && prevFeet<=c.y+12 && feet>=c.y){ on=c; break; } }
   if(on){ P.y=on.y-P.h; P.vy=0; P.onGround=true; s.standOn=on;
-    if(on.kind==='sp'){ P.vy=-1120; P.onGround=false; s.standOn=null; on.sq=1; Sfx.play('spring'); salaBurst(on.x,on.y,10,'#ffffff',200); }
+    if(on.kind==='sp'){ P.vy=-1120; P.onGround=false; P.djUsed=false; P.glideT=0; s.standOn=null; on.sq=1; Sfx.play('spring'); salaBurst(on.x,on.y,10,'#ffffff',200); }
     if(on.kind==='pf'){ on.stood=(on.stood||0)+dt; if(on.stood>0.75){ on.gone=2.6; salaBurst(on.x,on.y,16,'#ffffff',220); Sfx.play('crate'); } }
   } else { P.onGround=false; s.standOn=null; }
   for(const c of s.clouds) if(c.sq>0) c.sq=Math.max(0,c.sq-dt*4);
