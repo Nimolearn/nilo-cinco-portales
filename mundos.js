@@ -471,9 +471,16 @@ function updateEnding(dt){ ending.t+=dt; if(ending.t>0.5 && (pressed.act||presse
 function drawEnding(){ const k=clamp((ending.i+ending.t)/2,0,1);
   if(ok(IMG.plaza)){ g.filter=`grayscale(${(1-k).toFixed(2)})`; g.drawImage(IMG.plaza,0,0,W,H); g.filter='none'; } else { g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); }
   for(let i=0;i<50;i++){ g.fillStyle=['#FFC93C','#5BD6A0','#FF5A5F','#3DA9FC','#B48CFF'][i%5]; g.globalAlpha=k; g.fillRect((i*137+gt*60)%W,(i*71+gt*(80+i*3))%H,8,14); } g.globalAlpha=1;
-  const G=600; spr((ok(IMG.nilo_win)?IMG.nilo_win:IMG.nilo_idle),520,G+Math.abs(Math.sin(gt*5))*-26,140); drawVera(380,G-Math.abs(Math.sin(gt*5+1))*14,150,'happy'); drawBombo(900,G-Math.abs(Math.sin(gt*5+2))*14,165,'happy');
+  const G=ending.i<ENDING.length?456:600;   /* mientras hablan, todos quedan por encima del cuadro de diálogo */
+  spr((ok(IMG.nilo_win)?IMG.nilo_win:IMG.nilo_idle),520,G+Math.abs(Math.sin(gt*5))*-26,140); drawVera(380,G-Math.abs(Math.sin(gt*5+1))*14,150,'happy'); drawBombo(900,G-Math.abs(Math.sin(gt*5+2))*14,165,'happy');
   if(k>0.5 && ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,720,G-30+Math.abs(Math.sin(gt*6))*-18,210); else { g.save(); if(k>0.5) g.filter=`hue-rotate(${Math.round(gt*40)%360}deg) saturate(${1+k})`; drawAburrido(720,G-150,0.9); g.restore(); }
   const ORB=['#7BD88F','#3DA9FC','#FF9F43','#DDF3FF','#B48CFF']; for(let i=0;i<5;i++){ const a=gt*1.2+i*Math.PI*2/5; const ox=640+Math.cos(a)*170, oy=210+Math.sin(a)*60; const gl=g.createRadialGradient(ox,oy,3,ox,oy,40); gl.addColorStop(0,'#fff'); gl.addColorStop(0.4,ORB[i]); gl.addColorStop(1,ORB[i]+'00'); g.fillStyle=gl; g.beginPath(); g.arc(ox,oy,40,0,7); g.fill(); }
+  /* la fiesta completa: Chispa, los vecinos y todas las chispitas liberadas */
+  if(ok(IMG.chispa)) spr(IMG.chispa,610+Math.cos(gt*1.7)*40,G-190+Math.sin(gt*2.6)*16,84);
+  if(ok(IMG.raton_happy)) spr(IMG.raton_happy,250,G-Math.abs(Math.sin(gt*5+3))*14,120); if(ok(IMG.ardilla_happy)) spr(IMG.ardilla_happy,1040,G-Math.abs(Math.sin(gt*5+4))*14,108,true);
+  { let n=0; if(typeof cagesOf==='function' && typeof WORLD_ORDER!=='undefined') for(const w of WORLD_ORDER) n+=cagesCount(w); n=Math.min(n,18);
+    for(let i=0;i<n;i++){ const im=IMG['chispita'+(i%3)]; if(!ok(im)) continue; const a=gt*(0.9+(i%4)*0.18)+i*2.1, cx=120+((i*211)%1040), cy=150+((i*97)%190); g.globalAlpha=k; spr(im,cx+Math.cos(a)*46,cy+Math.sin(a*1.4)*30,46+(i%3)*6,Math.cos(a)<0); } g.globalAlpha=1;
+    if(n>0 && ending.i<ENDING.length) outlined(n+' chispitas libres celebran contigo',W/2,44,20,'#FFF6DE',C.ink,'center',5); }
   if(ending.i<ENDING.length) drawDialogBox(ENDING[ending.i]);
   else { g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); outlined('FIN',W/2,200,120,C.sun,C.ink,'center',16); outlined('Nilo y los Cinco Portales',W/2,300,44,'#FFF6DE',C.ink,'center',9);
     text('Has devuelto el juego y el color al reino.',W/2,370,24,C.cream,'center',FONT_T); text(`Cartas del álbum: ${Object.keys(save.cards).length} de ${QUESTIONS.length}`,W/2,420,22,C.sun,'center',FONT_T);
