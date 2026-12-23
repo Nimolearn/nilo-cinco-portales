@@ -91,11 +91,17 @@ const rnd = (a,b)=>a+Math.random()*(b-a);
 const ov = (a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
-function wrapText(t,maxW,font){g.font=font;const words=t.split(' ');const lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w;if(g.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;}if(l)lines.push(l);return lines;}
+/* En táctil no hay teclado: los textos que nombran una tecla nombran el botón de pantalla. */
+const TT_ON=('ontouchstart' in window)||navigator.maxTouchPoints>0, TT_MAP={E:'OK',C:'🔥',F:'🔥',X:'🌀',R:'⟳',G:'G',B:'🎒',Q:'▤',H:'▤'}, TT_C=new Map();
+function tt(t){ if(!TT_ON || typeof t!=='string' || t.length<3) return t; let r=TT_C.get(t); if(r!==undefined) return r;
+  r=t.replace(/↑ o tecla E/g,'▲ u OK').replace(/[Tt]ecla G/g,'toca la etiqueta').replace(/\b([Tt])ecla ([ECFXRBQH])\b/g,(m,c,k)=>(c==='T'?'Botón ':'botón ')+TT_MAP[k]).replace(/\bpulsa X\b/g,'pulsa 🌀').replace(/\bESPACIO\b/g,'⤒').replace(/\bESC\b/g,'☰');
+  if(r.startsWith('Teclas:')) r='Botones:'+r.slice(7).replace(/(^|· | )([ECBQ])(?= [a-záéíóú])/g,(m,p,k)=>p+TT_MAP[k]);
+  if(TT_C.size>4000) TT_C.clear(); TT_C.set(t,r); return r; }
+function wrapText(t,maxW,font){t=tt(t);g.font=font;const words=t.split(' ');const lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w;if(g.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;}if(l)lines.push(l);return lines;}
 const VOFF={};
 function voff(){ const f=g.font; let v=VOFF[f]; if(v===undefined){ g.textBaseline='middle'; const m=g.measureText('Hxo'); v=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2; if(!isFinite(v)) v=0; if(assetsReady) VOFF[f]=v; } return v; }
-function text(t,x,y,size,color,align='left',font=FONT_B,weight=800){g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(t,x,y+voff());}
-function outlined(t,x,y,size,color,stroke,align='center',lw=8){g.font=`800 ${size}px ${FONT_T}`;g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=stroke;const vo=voff();g.strokeText(t,x,y+vo);g.fillStyle=color;g.fillText(t,x,y+vo);}
+function text(t,x,y,size,color,align='left',font=FONT_B,weight=800){t=tt(t);g.font=`${weight} ${size}px ${font}`;g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(t,x,y+voff());}
+function outlined(t,x,y,size,color,stroke,align='center',lw=8){t=tt(t);g.font=`800 ${size}px ${FONT_T}`;g.textAlign=align;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle=stroke;const vo=voff();g.strokeText(t,x,y+vo);g.fillStyle=color;g.fillText(t,x,y+vo);}
 
 // ---------------- guardado ----------------
 const SAVE_KEY = window.NILO_PRUEBA ? 'globia2-prueba-v1' : 'globia2-demo-v1';
@@ -1369,14 +1375,14 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
       for(let i=0;i<7;i++){ const a=gt*2+i*0.9; g.fillStyle=i%2?'#ffffffdd':col; g.beginPath(); g.arc(cx+Math.cos(a)*(rx-6),cyp+Math.sin(a)*(ry-10),3,0,7); g.fill(); } }
     if(save.orbs[p.world] && ok(IMG.orb)) g.drawImage(IMG.orb,cx-18,O[1]-62+Math.sin(gt*3)*4,36,36);
     g.font=`800 15px ${FONT_B}`; const tw=g.measureText(pnum+p.name).width+22; { const ly=O[1]-100; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,ly,tw,26,13); g.fill(); text(pnum+p.name,cx,ly+13,15,C.cream,'center'); }
-    if(p.near){ L._hint=[cx,O[1]-124,p.open?'↑ o tecla E para entrar':'Cerrado: falta el orbe anterior']; } return; }
+    if(p.near){ L._hint=[cx,O[1]-124,p.open?(isTouch?'▲ u OK para entrar':'↑ o tecla E para entrar'):'Cerrado: falta el orbe anterior']; } return; }
   g.fillStyle='#5b5e6e'; rr(x-14,y-14,p.w+28,p.h+14,40); g.fill(); g.strokeStyle=C.ink; g.lineWidth=4; rr(x-14,y-14,p.w+28,p.h+14,40); g.stroke();
   if(lit){ const sw=g.createRadialGradient(x+p.w/2,y+p.h/2,6,x+p.w/2,y+p.h/2,p.h*0.7); sw.addColorStop(0,'#ffffff'); sw.addColorStop(0.3,p.color); sw.addColorStop(1,C.ink); g.fillStyle=sw; rr(x,y,p.w,p.h,30); g.fill();
     for(let i=0;i<5;i++){ const a=gt*2+i*1.25; g.fillStyle='#ffffff88'; g.beginPath(); g.arc(x+p.w/2+Math.cos(a)*30,y+p.h/2+Math.sin(a)*50,4,0,7); g.fill(); } }
   else { g.fillStyle='#3a3c48'; rr(x,y,p.w,p.h,30); g.fill(); g.fillStyle='#8a8c98'; rr(x+p.w/2-16,y+p.h/2-6,32,26,6); g.fill(); g.strokeStyle='#8a8c98'; g.lineWidth=5; g.beginPath(); g.arc(x+p.w/2,y+p.h/2-6,11,Math.PI,0); g.stroke(); }
   if(save.orbs[p.world]){ g.fillStyle=C.sun; g.beginPath(); g.arc(x+p.w/2,y-34,12,0,7); g.fill(); }
   g.font=`800 16px ${FONT_B}`; const tw=g.measureText(p.name).width+24; g.fillStyle=C.cream; rr(x+p.w/2-tw/2,y+p.h+10,tw,28,8); g.fill(); text(p.name,x+p.w/2,y+p.h+24,16,C.ink,'center');
-  if(p.near){ hint(x+p.w/2,y-60,p.open?'↑ o tecla E para entrar':'Cerrado: falta el orbe anterior'); } }
+  if(p.near){ hint(x+p.w/2,y-60,p.open?(isTouch?'▲ u OK para entrar':'↑ o tecla E para entrar'):'Cerrado: falta el orbe anterior'); } }
 function atajosOn(){ return !!(save.ended || window.NILO_PRUEBA); }
 function hintBubble(x,y){ g.fillStyle=C.cream; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); text('!',x,y+1,20,C.danger,'center',FONT_T); }
 const TOUCH_KEYS={E:'OK',C:'🔥',F:'🔥',G:'Toca',X:'🌀',R:'⟳',ESC:'☰',ESPACIO:'⤒','↑':'▲','↓':'▼','←':'◀','→':'▶'};
