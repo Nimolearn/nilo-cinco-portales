@@ -47,7 +47,9 @@ function c2DrawFalls(lv){ const im=IMG.c2_fall, hk=IMG.gancho; if(!ok(im)) retur
     // cadena y gancho del techo
     g.strokeStyle='#17181f'; g.lineWidth=7; g.setLineDash([10,7]); g.beginPath(); g.moveTo(x,top-58); g.lineTo(x,top-700); g.stroke(); g.strokeStyle='#8d91a3'; g.lineWidth=3.5; g.beginPath(); g.moveTo(x,top-58); g.lineTo(x,top-700); g.stroke(); g.setLineDash([]);
     if(ok(hk)) g.drawImage(hk,x-19,top-66,38,70);
-    if(f.st==='warn'||f.st==='fall'){ const a=0.25+0.3*Math.abs(Math.sin(gt*14)); g.fillStyle=`rgba(224,36,94,${a})`; g.beginPath(); g.ellipse(x,f.gy-cam.y-3,44,9,0,0,7); g.fill(); }
+    if(f.st==='warn'||f.st==='fall'){ const gy=f.gy-cam.y, k=f.st==='warn'?clamp(1-f.w/0.9,0,1)*0.55:0.55+0.45*clamp((f.y-(f.gy-FALL.drop-FALL.s))/FALL.drop,0,1), rw=20+30*k;   /* sombra del bloque: crece y se oscurece según se acerca */
+      g.save(); g.translate(x,gy-2); g.scale(1,0.24); const sg=g.createRadialGradient(0,0,2,0,0,rw); sg.addColorStop(0,`rgba(12,10,22,${0.25+0.5*k})`); sg.addColorStop(0.7,`rgba(12,10,22,${0.18+0.3*k})`); sg.addColorStop(1,'rgba(12,10,22,0)'); g.fillStyle=sg; g.beginPath(); g.arc(0,0,rw,0,7); g.fill(); g.restore();
+      if(f.st==='warn'){ for(let i=0;i<5;i++){ const ph=(gt*1.9+i*0.37+f.ph)%1, px=x+Math.sin(i*12.9+f.x)*26, py=top+FALL.s+ph*(gy-top-FALL.s); g.fillStyle=`rgba(185,188,203,${0.9*(1-ph*0.5)})`; g.beginPath(); g.arc(px,py,2.2+(i%3),0,7); g.fill(); } g.fillStyle='rgba(200,202,214,0.35)'; for(let i=0;i<3;i++){ const ph=(gt*1.3+i*0.33)%1; g.beginPath(); g.arc(x-18+i*18,top+FALL.s+6+ph*26,7*(1-ph)+3,0,7); g.fill(); } } }
     const sh=f.st==='warn'?Math.sin(gt*50)*3:0, sq=f.st==='land'&&f.w>0.55?0.86:1; g.globalAlpha=f.a; g.drawImage(im,x-FALL.s/2+sh-(1/sq-1)*FALL.s/2,f.y-cam.y+FALL.s*(1-sq),FALL.s/sq,FALL.s*sq); g.globalAlpha=1; } }
 function c2Beep(f){ if(Sfx.tone) Sfx.tone(f,0.09,'sine',0.14); }
 function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2; if(lv.falls) c2Falls(lv,dt);

@@ -29,11 +29,9 @@ const PUZ = {
             {map:['###########','#....X.#..#','#......#..#','##.#..#...#','#........##','#..#......#','#.N.#...#.#','###########']}]},
   gruta:   {type:'tubos', x:2885, gy:600, title:'Las tuberías de la mina', rounds:[{cols:4,rows:3,extra:1,mix:3},{cols:5,rows:4,extra:3,mix:5},{cols:6,rows:4,extra:5,mix:8}],
             why:'Cada tubo solo tiene dos bocas: si una mira a la roca, la luz no pasa.'},
-  castillo:{type:'minas', x:4885, gy:240, title:'Las losas de las serpientes', rounds:[
-            {map:['11?0','*?1?','1?2*','??*2']},
-            {map:['1**?','?232','???*','0122','?1*?']},
-            {map:['???1*','1?2?2','?**2*','2*4?1','?2*10']}],
-            why:'Cada número cuenta las serpientes que tocan su losa. Cruzando dos números se sabe dónde están.'}
+  castillo:{type:'eco', x:4885, gy:240, title:'El eco de los cristales', rounds:[{cols:2,rows:2,len:4},{cols:3,rows:2,len:5},{cols:3,rows:3,len:6}],
+            help:'Mira el orden en que se encienden los cristales y repítelo igual',
+            why:'La memoria se entrena: repetir el orden en voz baja ayuda a no perderse.'}
 };
 const PUZ_NAME={sol:'Sol',luna:'Luna',estrella:'Estrella',llama:'Llama'};
 let PZ=null;
@@ -122,7 +120,7 @@ function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=d
   n.x=tx; n.y=ty; PZ.moves++; return true; }
 function puzAct(i){ const D=PZ.D;
   if(D.type==='tubos'){ if(PZ.linked) return; const c=PZ.tub[i]; c.r=(c.r+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); puzTubosFlow(); if(PZ.linked) Sfx.play('power'); return; }
-  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; Sfx.play('gem'); } else { PZ.inp=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }
+  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; Sfx.play('gem'); } else { PZ.inp=0; PZ.moves=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }   /* fallar no gasta intentos: se repite el orden */
   if(D.type==='luces'){ const m=puzLitMask(i); PZ.lit=PZ.lit.map((v,k)=>(m>>k&1)?1-v:v); PZ.moves++; PZ.spin={i,t:1}; Sfx.play('check'); return; }
   if(D.type==='minas'){ if(/[0-9]/.test(PZ.cell[i])){ Sfx.play('ko'); return; } PZ.flag[i]=PZ.flag[i]?0:1; PZ.moves++; Sfx.play(PZ.flag[i]?'crate':'select'); return; }
   if(D.type==='cuadro'){ if(D.mode==='giro'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); }
