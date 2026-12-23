@@ -17,7 +17,7 @@
   .tb.on{background:#fff6}
   #tl{left:18px;bottom:22px}#tr{left:108px;bottom:22px}
   #tj{right:18px;bottom:22px;width:92px;height:92px}#tk{right:122px;bottom:30px}#ts{right:122px;bottom:112px}#td{left:63px;bottom:112px}#ta{right:40px;bottom:130px;width:60px;height:60px;font-size:16px}
-  #tm{right:16px;top:14px;width:52px;height:52px;font-size:15px}
+  #tp{left:198px;bottom:22px}#tf{right:206px;bottom:30px}#tm{right:16px;top:14px;width:52px;height:52px;font-size:15px}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
   #rot .ph:after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#FFF6DE}
@@ -31,7 +31,7 @@
 <div id="touch">
   <div class="tb" id="tl" data-k="left">◀</div><div class="tb" id="tr" data-k="right">▶</div>
   <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb" id="td" data-k="down">▼</div>
-  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="ta" data-k="act">OK</div><div class="tb" id="tm" data-k="album">▤</div>
+  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb" id="ta" data-k="act">OK</div><div class="tb" id="tm" data-k="album">▤</div>
 </div>
 <div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
@@ -157,6 +157,7 @@ function pollPad(){ let gp=null; try{ for(const p of (navigator.getGamepads?navi
 // táctil
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints>0;
 if(isTouch) document.getElementById('touch').style.display='block';
+setInterval(()=>{ const e=document.getElementById('tp'); if(e) e.style.display=(isTouch&&save.up&&save.up.run)?'':'none'; },800);
 document.querySelectorAll('.tb').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock();};
@@ -566,7 +567,7 @@ function updatePlayer(dt){
   P.swim=false; if(prePlayer(dt)) return;
   const left=keys.left, right=keys.right;
   const dir = P.cartOn ? 1 : (right?1:0)-(left?1:0);
-  if(save.up.run){ for(const d of ['left','right']) if(pressed[d]){ if(P._tapD===d && gt-(P._tapT||0)<0.3){ if(!P.sprint){ P.sprint=true; Sfx.play('roll'); } } P._tapD=d; P._tapT=gt; } if(!keys.left && !keys.right) P.sprint=false; } else P.sprint=false;
+  if(save.up.run){ for(const d of ['left','right']) if(pressed[d]){ if(P._tapD===d && gt-(P._tapT||0)<0.3){ if(!P.sprint){ P.sprint=true; Sfx.play('roll'); } } P._tapD=d; P._tapT=gt; } if(keys.sprint && (keys.left||keys.right) && !P.sprint){ P.sprint=true; Sfx.play('roll'); } if(!keys.left && !keys.right) P.sprint=false; } else P.sprint=false;
   P.anim+=dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032);
   if(P.inv>0) P.inv-=dt; if(window.NILO_PRUEBA){ P.hearts=P.maxHearts; if(typeof AIRMAX!=='undefined' && P.air<AIRMAX*0.4) P.air=AIRMAX*0.4; }
   if(P.rollCd>0) P.rollCd-=dt;
@@ -810,6 +811,7 @@ let shopSel=0, shopMsg=null, shopFrom='play';
 function openShop(from){ shopFrom=from; scene='shop'; shopSel=0; shopTab=0; Sfx.play('select'); }
 function shopOwned(it){ return it.kind==='skin' ? !!save.skins[it.id] : (it.kind==='cskin' ? !!(save.cskins||{})[it.id] : !!save.up[it.id]); }
 function shopBuy(i){ const it=SHOP[i]; if(!it) return;
+  if(it.secret && !shopOwned(it)){ Sfx.play('ko'); shopMsg={t:'No se vende: está escondida en un secreto de '+WORLDS[it.from].name+'.',c:'#A0213F',life:2.4}; return; }
   if(it.kind==='cskin'){ const CS=save.cskins||(save.cskins={}); if(CS[it.id]){ save.cskin=save.cskin===it.id?'':it.id; persist(); Sfx.play('select'); shopMsg={t:save.cskin===it.id?'¡Chispa estrena color!':'Chispa vuelve a su dorado',c:'#1E6B4A',life:1.6}; return; }
     if((save.wallet||0)<it.price){ Sfx.play('ko'); shopMsg={t:`Te faltan ${it.price-save.wallet} gemas. ¡Cruza un portal a por más!`,c:'#A0213F',life:2}; return; } save.wallet-=it.price; CS[it.id]=true; save.cskin=it.id; persist(); Sfx.play('win'); flash=0.2; shopMsg={t:`¡${it.name} conseguido!`,c:'#1E6B4A',life:2}; return; }
   if(shopOwned(it)){ if(it.kind==='skin'){ save.skin = save.skin===it.id?'clasico':it.id; persist(); Sfx.play('select'); shopMsg={t:save.skin===it.id?'¡Skin equipada!':'Vuelves al Nilo clásico',c:'#1E6B4A',life:1.6}; } return; }
@@ -819,10 +821,11 @@ function updateShop(){ if(shopMsg){ shopMsg.life-=1/60; if(shopMsg.life<=0) shop
   if(pressed.pause||pressed.album||pressed.bag){ scene=shopFrom; return; }
   const V=shopView(), n=V.length; if(pressed.n1||pressed.n2||pressed.spin){ shopTab=pressed.n1?0:(pressed.n2?1:1-shopTab); shopSel=0; Sfx.play('select'); return; }
   if(pressed.right) shopSel=(shopSel+1)%n; if(pressed.left) shopSel=(shopSel+n-1)%n;
-  if(pressed.down) shopSel=Math.min(n-1,shopSel+5); if(pressed.up) shopSel=Math.max(0,shopSel-5);
+  if(pressed.down) shopSel=Math.min(n-1,shopSel+shopCols()); if(pressed.up) shopSel=Math.max(0,shopSel-shopCols());
   if(pressed.act||pressed.jump) shopBuy(V[shopSel]);
   if(click){ if(hit(1040,40,190,56)){ scene=shopFrom; return; } for(let t=0;t<2;t++) if(hit(410+t*240,124,220,46) && shopTab!==t){ shopTab=t; shopSel=0; Sfx.play('select'); return; } V.forEach((si,i)=>{ const r=shopRect(i); if(hit(r.x,r.y,r.w,r.h)){ if(shopSel===i||isTouch) shopBuy(si); shopSel=i; } }); } }
-function shopRect(i){ const col=i%5,row=Math.floor(i/5); return {x:46+col*240,y:176+row*236,w:228,h:224}; }
+function shopCols(){ return shopView().length>10?6:5; }
+function shopRect(i){ const n=shopCols(), col=i%n,row=Math.floor(i/n); return n===6?{x:43+col*200,y:176+row*236,w:192,h:224}:{x:46+col*240,y:176+row*236,w:228,h:224}; }
 function shopIcon(it,x,y){ g.save();
   if(it.kind==='cskin'){ g.filter=it.filter; (window.__chispaRaw||drawChispa)(x,y+6,1.25); }
   else if(it.kind==='skin'){ g.filter=it.filter; spr(it.paint?skinPainted(it.paint,'nilo_idle'):(SKIN_ORIG.nilo_idle||IMG.nilo_idle),x,y+40,86); }
@@ -847,11 +850,11 @@ function drawShop(){
   g.fillStyle=C.ink; rr(1040,40,190,56,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1040,40,190,56,20); g.stroke(); text('Cerrar  ✕',1135,68,20,C.cream,'center',FONT_T);
   shopView().forEach((si,i)=>{ const it=SHOP[si]; const r=shopRect(i); const own=shopOwned(it), eq=(it.kind==='skin'&&save.skin===it.id)||(it.kind==='cskin'&&save.cskin===it.id), sel=i===shopSel; const afford=(save.wallet||0)>=it.price;
     g.fillStyle= own? '#2E6B4F' : '#3B2A55'; rr(r.x,r.y,r.w,r.h,20); g.fill(); g.strokeStyle= sel? C.sun : (own?'#7BD88F':'#6a5a9a'); g.lineWidth= sel?6:3; rr(r.x,r.y,r.w,r.h,20); g.stroke();
-    shopIcon(it,r.x+r.w/2,r.y+56);
-    text(it.name,r.x+r.w/2,r.y+112,19,C.cream,'center',FONT_T);
-    wrapText(it.desc,204,`700 13px ${FONT_B}`).slice(0,3).forEach((l,k)=>text(l,r.x+r.w/2,r.y+134+k*16,13,'#e6dcff','center',FONT_B,700));
-    const lab = own ? (it.kind!=='up' ? (eq?'Equipada ✓':'Equipar') : 'Conseguido ✓') : `${it.price} gemas`;
-    g.fillStyle= own? (it.kind!=='up' && !eq ? '#7CC8FF' : '#7BD88F') : (afford? C.sun : '#8a7fae'); rr(r.x+40,r.y+r.h-34,r.w-80,26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
+    const hid=it.secret&&!own; if(hid){ shopIcon(Object.assign({},it,{filter:'brightness(0) opacity(0.45)',paint:null}),r.x+r.w/2,r.y+56); outlined('?',r.x+r.w/2,r.y+58,40,C.sun,C.ink,'center',6); } else shopIcon(it,r.x+r.w/2,r.y+56);
+    text(hid?'Skin secreta':(r.w<200?it.name.replace('Skin: ','').replace('Chispa: ','Chispa ').replace(/^z/,'Z'):it.name),r.x+r.w/2,r.y+112,r.w<200?17:19,C.cream,'center',FONT_T);
+    wrapText(hid?'Escondida bajo un suelo agrietado de '+WORLDS[it.from].name+'.':it.desc,r.w-24,`700 13px ${FONT_B}`).slice(0,3).forEach((l,k)=>text(l,r.x+r.w/2,r.y+134+k*16,13,'#e6dcff','center',FONT_B,700));
+    const lab = own ? (it.kind!=='up' ? (eq?'Equipada ✓':'Equipar') : 'Conseguido ✓') : (it.secret?'Secreto':`${it.price} gemas`);
+    g.fillStyle= own? (it.kind!=='up' && !eq ? '#7CC8FF' : '#7BD88F') : (afford? C.sun : '#8a7fae'); rr(r.x+(r.w<200?26:40),r.y+r.h-34,r.w-(r.w<200?52:80),26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
   if(shopMsg){ g.globalAlpha=clamp(shopMsg.life*2,0,1); g.fillStyle=C.cream; rr(W/2-330,650,660,46,23); g.fill(); text(shopMsg.t,W/2,673,19,shopMsg.c,'center',FONT_T); g.globalAlpha=1; }
   else text(isTouch?'Toca una mejora para comprarla':'← → ↑ ↓ elegir · ENTER comprar o equipar · 1 y 2 cambian de pestaña · ESC salir',W/2,673,17,'#ffffffaa','center');
 }
@@ -1569,6 +1572,7 @@ const CTRL_ROWS=[
  ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['⤒']],
  ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','⤒']],
  ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['⤒','~en el aire']],
+ ['Carrera (forja)',    ['~Dos veces','←','~o','→'],       ['~Dos veces','←','~o','→'],           ['»','~con','◀','▶']],
  ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
  ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['🌀']],
  ['Agacharse',          ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
@@ -1600,7 +1604,7 @@ function drawControls(){
   const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta aparecen los botones en pantalla. Juega con el aparato en horizontal.'][ctrlTab];
   wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
   // tabla de acciones
-  const px=590, py=96, pw=630, rh=40; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
+  const px=590, py=96, pw=630, rh=38; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
   CTRL_ROWS.forEach((r,i)=>{ const y=py+12+i*rh+rh/2; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(px+10,y-rh/2+2,pw-20,rh-4,10); g.fill(); } text(r[0],px+26,y,17,C.cream,'left',FONT_T); ctrlTokens(r[1+ctrlTab],px+268,y); });
   text('← → o toca una pestaña para cambiar · ENTER para cerrar',W/2,H-22,15,'#ffffffaa','center');
 }
@@ -1773,5 +1777,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="mercado.js"></script>
 <script src="chispitas.js"></script>
 <script src="jefes.js"></script>
+<script src="secretos.js"></script>
 </body>
 </html>
