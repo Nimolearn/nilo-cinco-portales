@@ -1130,12 +1130,12 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
   if(ok(IMG.plaza)){ const O=PORTAL_OPEN[L.portals.indexOf(p)]||[p.cx,220,400,40]; const cx=O[0]-cam.x, ay=200, ah=230;
     const cyp=(O[1]+O[2])/2, rx=O[3], ry=(O[2]-O[1])/2, col=p.color||'#ffffff';
     { const pc=portalCrop(p); if(pc){ g.globalAlpha=lit?1:0.8; g.drawImage(pc,cx-110,ay-60); g.globalAlpha=1; } }   // el arco, a todo color
-    g.save(); archPath(cx,O[1],O[2],rx); g.clip();
-    { const bgi=p.world==='bosque'?IMG.bg:IMG[p.world+'_bg']; if(ok(bgi)){ const nw=bgi.naturalWidth, sw=nw*0.24, sx=nw*0.38+Math.sin(gt*0.45+p.t*1.7)*nw*0.035; g.drawImage(bgi,sx,0,sw,bgi.naturalHeight,cx-rx,cyp-ry,rx*2,ry*2); } else { g.fillStyle=col; g.fillRect(cx-rx,cyp-ry,rx*2,ry*2); }
-      const gl=g.createRadialGradient(cx,cyp,6,cx,cyp,ry); gl.addColorStop(0,col+'00'); gl.addColorStop(1,col+(lit?'cc':'99')); g.fillStyle=gl; g.fillRect(cx-rx,cyp-ry,rx*2,ry*2);
-      g.strokeStyle='#ffffff'+(lit?'aa':'44'); g.lineWidth=3; for(let k=0;k<3;k++){ const a=gt*(lit?1.6:0.5)+k*2.1; g.beginPath(); g.ellipse(cx,cyp,rx*(0.35+k*0.2),ry*(0.35+k*0.2),0,a,a+1.9); g.stroke(); }
-      if(!lit){ g.fillStyle='#14112b99'; g.fillRect(cx-rx,cyp-ry,rx*2,ry*2); } }
-    g.restore(); g.strokeStyle=col; g.globalAlpha=lit?0.7:0.4; g.lineWidth=3; archPath(cx,O[1],O[2],rx); g.stroke(); g.globalAlpha=1;
+    // el remolino ya está pintado en el arco: encima solo va luz suave, sin bordes
+    { g.save(); g.translate(cx,cyp); g.scale(1,ry/rx); const pu=0.75+0.25*Math.sin(gt*2.2+p.t*1.3);
+      if(lit){ g.globalCompositeOperation='lighter'; const gl=g.createRadialGradient(0,0,2,0,0,rx*1.05); gl.addColorStop(0,'rgba(255,255,255,'+(0.30*pu).toFixed(3)+')'); gl.addColorStop(0.55,col+'33'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.beginPath(); g.arc(0,0,rx*1.05,0,7); g.fill();
+        g.strokeStyle='rgba(255,255,255,0.5)'; g.lineWidth=2.5; g.lineCap='round'; for(let k=0;k<3;k++){ const a=gt*1.5+k*2.1+p.t; g.beginPath(); g.arc(0,0,rx*(0.28+k*0.2),a,a+1.5); g.stroke(); } }
+      else { const gl=g.createRadialGradient(0,0,2,0,0,rx*1.12); gl.addColorStop(0,'rgba(20,17,43,0.86)'); gl.addColorStop(0.72,'rgba(20,17,43,0.78)'); gl.addColorStop(1,'rgba(20,17,43,0)'); g.fillStyle=gl; g.beginPath(); g.arc(0,0,rx*1.12,0,7); g.fill(); }
+      g.restore(); }
     if(!lit){ g.fillStyle='#f1eefc'; rr(cx-14,cyp-4,28,22,5); g.fill(); g.strokeStyle='#f1eefc'; g.lineWidth=5; g.beginPath(); g.arc(cx,cyp-4,9,Math.PI,0); g.stroke(); g.fillStyle='#2a2550'; g.beginPath(); g.arc(cx,cyp+6,3.5,0,7); g.fill(); }
     else { const gl=g.createRadialGradient(cx,cyp,6,cx,cyp,120); gl.addColorStop(0,col+(p.near?'88':'44')); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.fillRect(cx-120,ay-20,240,ah+60);
       for(let i=0;i<7;i++){ const a=gt*2+i*0.9; g.fillStyle=i%2?'#ffffffdd':col; g.beginPath(); g.arc(cx+Math.cos(a)*(rx-6),cyp+Math.sin(a)*(ry-10),3,0,7); g.fill(); } }

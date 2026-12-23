@@ -926,12 +926,13 @@ SPEAKERS.castillo=['Sr. Aburrido','#b9bccb'];
 EDEF.ficha={ai:'flutter',w:40,h:44,dh:58,col:'#d9dbe6',col2:'#9aa0b5',pose:e=>({rot:Math.sin(e.t*4)*0.25}),foot:6,sp:60};
 EDEF.reloj={ai:'bud',w:46,h:44,vx:-70,dh:62,col:'#9aa0b5',col2:'#E0245E',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,foot:4};
 
+const CAST_D=3400;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
 function makeCastillo(){
-  const lv=baseLevel('castillo',7900), b=LB(lv), G=600;
+  const lv=baseLevel('castillo',7900+CAST_D), b=LB(lv), G=600;
   lv.camTop=-500; lv.music='castillo'; lv.bossMusic='boss'; lv.dirt=['#7d8091','#34363f']; lv.rock=['#7b7f90','#3f4250','#b9bccb']; lv.edge='#23252e'; lv.gfilt='grayscale(1) brightness(0.9)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40; lv.platTop=0.3;
   b.block(-460,-600,80,1300);
   const cr=(x,gy=G,ph=0,per=2.6)=>b.haz('crusher',x,gy-340,110,150,{travel:190,per,ph,k:0});
-  b.gnd(-400,1200); b.gnd(1000,900); b.gnd(2700,1100); b.gnd(5900,2000);
+  b.gnd(-400,1200); b.gnd(1000,900); b.gnd(2700,1100); b.gnd(5900+CAST_D,2000); if(typeof castilloExtra==='function') castilloExtra(lv,b,G);
   stash(b,lv,G,false);
   b.sign(170,'Las prensas bajan a ritmo fijo: pasa cuando suben');
   b.gemRow(280,G-60,4,46); cr(520); b.gemRow(650,G-60,3,46); b.enemy('reloj',700,G-44);
@@ -950,9 +951,9 @@ function makeCastillo(){
   // secreto: bajo la galería
   b.gnd(4400,720); b.chest(4900,G,'k5',true); b.gemRow(4560,G-60,6,50); lv.secretZones.push({x:4480,y:400,w:640,h:200,id:'sotano'}); b.blink(5160,560,90,3,0,0.6);
   // antesala y salón del trono
-  b.check(5980); b.chest(6100,G,'k6'); b.sign(6220,'El salón del trono. Esquiva sus deberes y espera a que le entre el sueño'); b.gemRow(6000,G-60,5,46);
-  b.block(7660,-500,240,1100);
-  lv.boss=mkBoss("castillo",7300,G-300,6460,7660,{name:'Sr. Aburrido',sub:'El que olvidó cómo se juega',q:['k7','k8'],gy:G,reset:(bb)=>{ bb.x=bb.x0; bb.y=bb.y0; bb.shots=[]; bb.marks=[]; },marks:[],orbAt:()=>({x:7060,y:G-150}),onDead:()=>{}});
+  b.check(5980+CAST_D); b.chest(6100+CAST_D,G,'k6'); b.sign(6220+CAST_D,'El salón del trono. Esquiva sus deberes y espera a que le entre el sueño'); b.gemRow(6000+CAST_D,G-60,5,46);
+  b.block(7660+CAST_D,-500,240,1100);
+  lv.boss=mkBoss("castillo",7300+CAST_D,G-300,6460+CAST_D,7660+CAST_D,{name:'Sr. Aburrido',sub:'El que olvidó cómo se juega',q:['k7','k8'],gy:G,reset:(bb)=>{ bb.x=bb.x0; bb.y=bb.y0; bb.shots=[]; bb.marks=[]; },marks:[],orbAt:()=>({x:7060+CAST_D,y:G-150}),onDead:()=>{}});
   return b.finish(60,G-60);
 }
 BOSS.castillo={ barCol:'#9aa0b5', tip:'Esquiva los deberes y salta sus bostezos. Cuando se duerma, ¡písale la chistera!',
