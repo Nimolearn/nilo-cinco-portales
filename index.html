@@ -1784,7 +1784,7 @@ function drawTema(k){ const T=TEMAS[k], ink='#3B2414'; let y=BKL.y+34; const lx=
   for(const l of wrapText(T.intro,lw,`700 16px ${FONT_B}`)){ text(l,lx,y,16,ink,'left',FONT_B,700); y+=21; } y+=10;
   storyLabel('Te lo preguntarán en',lx+20,y-2,lw-40,34,14); y+=48;
   for(const l of wrapText(T.donde,lw,`800 15px ${FONT_B}`)){ text(l,lx+lw/2,y,15,'#5B3A8C','center'); y+=19; }
-  const im=IMG[T.img]; if(ok(im)){ const h=Math.min(120,BKL.y+BKL.h-y-12); if(h>60) spr(im,lx+lw/2,BKL.y+BKL.h-6+Math.sin(gt*3)*3,h); }
+  const im=IMG[T.img]; if(ok(im)){ const base=BKL.y+BKL.h-40, h=Math.min(120,base-y-6); if(h>56) spr(im,lx+lw/2,base+Math.sin(gt*3)*3,h);   /* los pies dentro de la página */ }
   const rx0=BKR.x-4, rw=BKR.w-44; y=BKR.y+30; text('Ideas clave',rx0+rw/2,y,22,'#8A3B2A','center',FONT_T); y+=38;
   T.ideas.forEach((t,i)=>{ g.fillStyle=T.col; g.beginPath(); g.arc(rx0+9,y,9,0,7); g.fill(); text(String(i+1),rx0+9,y+1,12,C.ink,'center',FONT_T); for(const l of wrapText(t,rw-28,`700 15px ${FONT_B}`)){ text(l,rx0+26,y,15,ink,'left',FONT_B,700); y+=19; } y+=12; }); }
 function storyNext(){ if(save.ended) return '¡Lo has conseguido! El color ha vuelto al reino. Aún puedes volver a por los secretos.'; for(const w of WORLD_ORDER){ if(!save.orbs[w]) return w==='castillo' ? 'Ya tienes los cinco orbes: cruza la puerta del Castillo Gris, en el centro de la plaza.' : `Entra en el portal ${WORLDS[w].n}, ${WORLDS[w].name}, y recupera el Orbe de ${WORLDS[w].orb}.`; } return ''; }
@@ -1798,9 +1798,9 @@ function drawStory(){
   if(storyPage>0){ drawTema(storyPage-1); if(typeof drawAlbumFlip==='function') drawAlbumFlip(); storyNav(); return; }
   const ink='#3B2414'; let y=BKL.y+30; const lx=BKL.x+22, lw=BKL.w-34;
   text('Qué ha pasado',lx+lw/2,y,22,'#8A3B2A','center',FONT_T); y+=30;
-  for(const para of ['El Sr. Aburrido ha convertido las clases en fichas grises: sin juego, sin color y sin preguntas.','Se llevó los cinco Orbes de idea y los escondió tras los portales, con sus guardianes vueltos grises y gruñones.','Nilo y Chispa cruzan cada portal, liberan al guardián y traen el orbe a la plaza. Cada orbe abre el portal siguiente y da un poder nuevo.','Su arma son los deberes: hojas grises que lanza desde arriba para quitarte las ganas de jugar. Esquívalas.','Con los cinco se abre el Castillo Gris.']){ for(const l of wrapText(para,lw,`700 15px ${FONT_B}`)){ text(l,lx,y,15,ink,'left',FONT_B,700); y+=19; } y+=8; }
-  storyLabel('Ahora te toca',lx+20,y-2,lw-40,34,15); y+=46;
-  for(const l of wrapText(storyNext(),lw,`800 15px ${FONT_B}`)){ text(l,lx,y,15,'#5B3A8C','left'); y+=19; }
+  for(const para of ['El Sr. Aburrido ha convertido las clases en fichas grises: sin juego, sin color y sin preguntas.','Se llevó los cinco Orbes de idea y los escondió tras los portales, con sus guardianes vueltos grises y gruñones.','Nilo y Chispa cruzan cada portal, liberan al guardián y traen el orbe. Cada orbe abre el portal siguiente y da un poder nuevo.','Su arma son los deberes: hojas grises que lanza para quitarte las ganas de jugar. Con los cinco orbes se abre el Castillo Gris.']){ for(const l of wrapText(para,lw,`700 15px ${FONT_B}`)){ text(l,lx,y,15,ink,'left',FONT_B,700); y+=18; } y+=7; }
+  storyLabel('Ahora te toca',lx+20,y,lw-40,32,15); y+=46;
+  for(const l of wrapText(storyNext(),lw,`800 15px ${FONT_B}`).slice(0,3)){ text(l,lx,y,15,'#5B3A8C','left'); y+=18; }
   const rx0=BKR.x-4, rw=BKR.w-44; y=BKR.y+30; text('Los orbes de idea',rx0+rw/2,y,22,'#8A3B2A','center',FONT_T); y+=40;
   for(const w of WORLD_ORDER){ const got=!!save.orbs[w]; if(ok(IMG.orb)){ g.globalAlpha=got?1:0.28; g.drawImage(IMG.orb,rx0,y-16,32,32); g.globalAlpha=1; }
     text(`${WORLDS[w].n}. ${WORLDS[w].name}`,rx0+42,y-8,17,got?ink:'#8c7a66','left',FONT_T); text('Orbe de '+WORLDS[w].orb+(got?'':' · por recuperar'),rx0+42,y+11,13,got?'#2E7D4F':'#9a8a78','left',FONT_B,700);
