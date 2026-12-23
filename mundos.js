@@ -706,7 +706,7 @@ function makeVolcan(){
   for(const [x,y,w,k,a] of pl){ if(k==='p') b.plat(x,y,w); else if(k==='c') b.crumble(x,y,w); else b.mover(x,y,w,a,0,3.1,(x%7)/7); if(k!=='m') b.gemRow(x+w/2-44,y-46,3,44); }
   b.block(2700,-600,400,40); b.check(2790,-600); b.chest(2990,-600,'v3');
   b.block(2500,-1810,360,40); b.check(2580,-1810); b.chest(2770,-1810,'v5');
-  b.haz('jet',3150,-320,50,150,{per:3,dur:1}); b.haz('jet',2400,-1190,50,150,{per:3,dur:1,ph:1.5}); b.haz('jet',2600,-2400,50,150,{per:2.6,dur:1});
+  b.haz('jet',3105,-320,50,150,{per:3,dur:1}); b.haz('jet',2430,-1190,50,150,{per:3,dur:1,ph:1.5}); b.haz('jet',2610,-2400,50,150,{per:2.6,dur:1});   /* centradas en su repisa: antes se salían por un lado */
   b.enemy('fbat',2900,-420); b.enemy('fbat',2700,-1420); b.enemy('fbat',3000,-2180);
   mkRise(lv,{y0:760,top:T+70,speed:58,x0:2320,x1:3320,start:()=>P.x>2340&&P.y<430,end:()=>P.y+P.h<=T+2&&P.x>3330&&P.onGround});
   // el cráter
