@@ -21,8 +21,13 @@ function salaZero(){ P.rolling=0; P.swim=false; P.gliding=false; P.pound=false; 
 function salaSay(t,x,col){ sala.msg={t,x,life:t.length>60?5.2:3.4,col:col||'#FFF6DE'}; sala.msg.max=sala.msg.life; }
 function salaBurst(x,y,n,col,spd){ for(let i=0;i<n;i++){ const a=Math.random()*6.283, s=(spd||260)*(0.3+Math.random()*0.7); sala.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.9,max:0.9,col,s:3+Math.random()*5}); } }
 function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.vx=lerp(P.vx,dir*340,Math.min(1,dt*11)); if(dir) P.face=dir; P.x+=P.vx*dt;
-  P.vy=Math.min(1500,P.vy+2300*dt); if((pressed.jump) && P.onGround){ P.vy=-(jumpV||780); P.onGround=false; Sfx.play('jump'); } if(!keys.jump && P.vy<-260) P.vy=-260;
-  P.anim=(P.anim||0)+dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032); salaZero(); }
+  P.vy=Math.min(1500,P.vy+2300*dt); const flip=Math.max(0,(P.flipT||0)-dt); let glide=false;
+  if(P.onGround){ P.djUsed=false; P.glideT=0; }
+  if((pressed.jump) && P.onGround){ P.vy=-(jumpV||780); P.onGround=false; Sfx.play('jump'); }
+  else if(pressed.jump && !P.onGround && save.up.dj && !P.djUsed){ P.djUsed=true; P.vy=-(jumpV||780)*0.86; Sfx.play('jump'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180); salaZero(); P.flipT=0.42; P.anim=(P.anim||0)+dt; return; }
+  if(!keys.jump && P.vy<-260) P.vy=-260;
+  { const sup=!!save.up.cape, cap=sup?120:170, maxT=sup?4:0.9; if(pw('glide') && !P.onGround && keys.jump && P.vy>=cap && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; glide=true; P.capeSup=sup; } }
+  P.anim=(P.anim||0)+dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032); salaZero(); P.flipT=flip; P.gliding=glide; }
 
 function updateSala(dt){ const s=sala; s.t+=dt; if(s.flash>0) s.flash-=dt; if(s.shake>0) s.shake=Math.max(0,s.shake-dt*24); if(s.msg){ s.msg.life-=dt; if(s.msg.life<=0) s.msg=null; }
   for(const p of s.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.life-=dt; } s.parts=s.parts.filter(p=>p.life>0); parts.length=0;
@@ -45,7 +50,7 @@ function updateHall(dt){ const s=sala; const prevY=P.y; salaMove(dt); P.y+=P.vy*
       if(salaAll()){ s.doorT=0.01; } } });
   if(s.doorT>0 && s.door<1){ s.doorT+=dt; if(s.doorT>1.3){ s.shake=Math.max(s.shake,5); s.door=Math.min(1,s.door+dt/1.6); if(Math.random()<0.5) salaBurst(SALA_DX+rnd(-120,120),SALA_FY-rnd(0,380),1,'#FFE9A6',120); if(s.door>=1){ Sfx.play('portal'); Sfx.play('check'); s.flash=0.5; salaSay('La puerta se abre. ¡A las nubes!',SALA_DX,'#FFE9A6'); } } }
   const atDoor=Math.abs(px-SALA_DX)<80; s.atDoor=atDoor;
-  if(atDoor && (pressed.up||pressed.act)){ if(s.door>=1){ Sfx.play('portal'); s.flash=0.5; s.phase='nubes'; salaClouds(); }
+  if(atDoor && (pressed.up||pressed.act)){ if(s.door>=1){ Sfx.play('portal'); s.flash=0.5; if(save.ended && pressed.act && !pressed.up){ s.fade=0.01; } else { s.phase='nubes'; salaClouds(); } }
     else { const n=SALA_KEYS.filter((k,i)=>!salaAwake(i)).length; salaSay(n===1?'Falta un guardián por despertar.':`Faltan ${n} guardianes por despertar.`,SALA_DX); Sfx.play('ko'); } } }
 
 // ---------------- escalera de nubes ----------------
@@ -95,7 +100,7 @@ function drawHall(){ const s=sala, bg=IMG.sala_bg; if(ok(bg)){ g.drawImage(bg,-c
     if(s.door>=1){ g.save(); g.globalCompositeOperation='lighter'; for(let i=0;i<7;i++){ const a=-1.2+i*0.4+Math.sin(gt*0.8+i)*0.06; const gr=g.createLinearGradient(x,y+dh*0.6,x+Math.sin(a)*520,y+dh*0.6+Math.cos(a)*520); gr.addColorStop(0,'rgba(255,233,166,0.20)'); gr.addColorStop(1,'rgba(255,233,166,0)'); g.fillStyle=gr; g.beginPath(); g.moveTo(x-40,y+dh*0.55); g.lineTo(x+40,y+dh*0.55); g.lineTo(x+Math.sin(a)*560+90,y+dh*0.6+Math.cos(a)*560); g.lineTo(x+Math.sin(a)*560-90,y+dh*0.6+Math.cos(a)*560); g.fill(); } g.restore(); }
     if(ok(im)) g.drawImage(im,x-dw/2+sk,y,dw,dh); else { g.fillStyle='#6b4a2b'; g.fillRect(x-150,y+80,300,dh-80); }
     SALA_SOCK.forEach((p,i)=>{ const on=salaAwake(i); if(on) salaOrb(x-dw/2+p[0]*dw+sk,y+p[1]*dh,dw*0.036,SALA_COLS[i],true); });
-    if(s.atDoor && s.door>=1){ const pu=1+Math.sin(gt*8)*0.08; g.fillStyle='#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(x-22*pu,y-52-22*pu+40,44*pu,44*pu,10); g.fill(); g.stroke(); text(isTouch?'▲':'E',x,y-11,24,'#1F1B5C','center',FONT_T); } }
+    if(s.atDoor && s.door>=1){ const pu=1+Math.sin(gt*8)*0.08; g.fillStyle='#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(x-22*pu,y-52-22*pu+40,44*pu,44*pu,10); g.fill(); g.stroke(); text(isTouch?'▲':(save.ended?'↑':'E'),x,y-11,24,'#1F1B5C','center',FONT_T); if(save.ended) hint(x,y-64,isTouch?'▲ subir por las nubes':'↑ subir por las nubes  ·  E ir directo al castillo'); } }
   // guardianes
   s.g.forEach((k,i)=>{ const x=SALA_GX[i]-cam.x; if(x<-260||x>W+260) return; const col=SALA_COLS[i], on=k.st===2;
     if(on){ const gl=g.createRadialGradient(x,SALA_FY-190,10,x,SALA_FY-190,230); gl.addColorStop(0,col+'77'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.beginPath(); g.arc(x,SALA_FY-190,230,0,7); g.fill(); }
