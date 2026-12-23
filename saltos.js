@@ -27,7 +27,7 @@ function updateLianas(dt){ if(!L||!L.lianas||!L.lianas.length) return; const pcx
   for(const v of L.lianas){ v.cd=Math.max(0,v.cd-dt); v.idle+=dt;
     if(!v.on){ // se mece sola un poco y vuelve al centro
       v.om+=(-(PHYS.grav/LIA.len)*Math.sin(v.th)-v.om*1.4)*dt; v.th+=v.om*dt; if(Math.abs(v.th)<0.03&&Math.abs(v.om)<0.05) v.th=Math.sin(v.idle*1.3)*0.03;
-      const e=lianaEnd(v); if(v.cd<=0 && !P.onGround && !P.dead && scene==='play' && !(P.inv>0.9) && Math.abs(pcx-e.x)<38 && P.y<e.y+26 && P.y+P.h>e.y-44){ v.on=true; v.om=clamp(P.vx/LIA.len*1.15,-1.9,1.9); P.rolling=0; P.pound=false; Sfx.play('check'); burst(e.x,e.y,8,'#8DE08A',180,0.4,4,300); }
+      const e=lianaEnd(v); if(v.cd<=0 && !P.onGround && !P.dead && scene==='play' && !(P.inv>0.9) && Math.abs(pcx-e.x)<38 && P.y<e.y+26 && P.y+P.h>e.y-44){ v.on=true; v.om=clamp(P.vx/LIA.len*1.15,-1.9,1.9); P.rolling=0; P.pound=false; Sfx.play('liana'); v._sg=Math.sign(v.om)||1; burst(e.x,e.y,8,'#8DE08A',180,0.4,4,300); }
       continue; }
     if(pressed.jump){ lianaLet(v,true); continue; } if(keys.down || P.inv>0.9 || P.dead){ lianaLet(v,false); continue; }
     const push=(keys.right?1:0)-(keys.left?1:0);
@@ -41,7 +41,7 @@ function drawLianas(){ if(!L||!L.lianas) return; const im=IMG.liana; if(!ok(im))
     for(let k=1;k<=2;k++) g.drawImage(im,0,0,im.naturalWidth,cut,x-ww/2,y-hh*0.72*k,ww,hh*0.72);
     g.save(); g.translate(x,y); g.rotate(-v.th); g.drawImage(im,-ww/2,0,ww,hh); g.restore();
     if(!v.on && Math.abs(P.x+P.w/2-v.ax)<210 && P.onGround) LIA_H.push([x,y+LIA.len-74,'Salta al lazo y colúmpiate']);
-    else if(v.on){ LIA_H.push([x,y+LIA.len+120,'← → impulso  ·  SALTO te suelta']); } } }
+    else if(v.on){ { const sg=Math.sign(v.om); if(sg && sg!==v._sg){ v._sg=sg; if(Math.abs(v.th)>0.25) Sfx.play('liana'); } }   /* cruje en cada vaivén */  LIA_H.push([x,y+LIA.len+120,'← → impulso  ·  SALTO te suelta']); } } }
 { const sl=startLevel, uw=updateWorld, def=drawExtrasBack;
   startLevel=function(id){ sl(id); placeSaltos(); };
   updateWorld=function(dt){ uw(dt); updateLianas(dt); };
