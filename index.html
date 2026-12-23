@@ -876,6 +876,8 @@ function updateBoss(dt){
     b.rolls=(b.rolls||0)+1; b.rollDir=P.face; b.rollCd=0.35; b.rollT=5; Sfx.play('stomp'); addShake(8); burst(P.x+P.w/2,L.ground-30,16,C.cream,260);
     if(b.rolls>=2){ b.rolls=0; b.rollDir=0; b.state='dizzy'; b.t=3.6; b.vine=null; floatText(b.x-50,L.ground-300,'¡Se ha mareado!',C.sun); }
     else floatText(b.x-50,L.ground-300,'¡Se tambalea! Rueda hacia el otro lado',C.cream); }
+  /* la Zarza pincha: tocarle el cuerpo duele, salvo rodando contra sus pies o cuando está mareada (Jero, 23/12) */
+  if(b.state!=='dizzy' && b.state!=='stun' && !(P.rolling>0) && P.inv<=0 && ov({x:P.x,y:P.y,w:P.w,h:P.h},{x:b.x-140,y:L.ground-250,w:200,h:250})){ hurtPlayer(b.x-40,'boss'); P.vx=(P.x+P.w/2<b.x-40?-1:1)*420; P.vy=-380; }
   if(b.state==='dizzy'){ const hz={x:b.x-200,y:L.ground-260,w:300,h:150};
     if(b.hitT<=0 && P.vy>0 && !P.onGround && ov({x:P.x,y:P.y,w:P.w,h:P.h},hz) && P.y+P.h<L.ground-110){ P.vy=-760; b.hitT=0.6; b.hp--; Sfx.play('stomp'); addShake(12); burst(b.x-50,L.ground-230,30,'#FF7BD5',320); floatText(b.x-50,L.ground-280,b.armor?'¡Golpe!':'¡Golpe de idea!',C.sun); if(b.hp<=0){ bossPhaseEnd(); return; } b.state='idle'; b.t=0.9; }
     else if(b.t<=0){ b.state='idle'; b.t=0.6; } return; }
