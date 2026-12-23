@@ -712,7 +712,7 @@ function makeVolcan(){
   b.gnd(3320,2100,T); b.block(5140,T-900,200,900);
   b.check(3460,T); b.chest(3640,T,'v6'); b.sign(3760,'El cráter. Magmo no ve bien: salta cuando él salte',T); b.gemRow(3500,T-60,6,46);
   lv.boss=mkBoss('volcan',4860,T,3900,5120,{name:'Magmo',sub:'Guardián del Volcán de Brasa',q:['v7','v8'],camY:-3000,cpY:T-60,gy:T,reset:(bb)=>{ bb.x=bb.x0; bb.y=bb.y0; bb.shots=[]; bb.marks=null; },orbAt:()=>({x:4500,y:T-150})});
-  lv.drawBack=()=>{ const x=2240-cam.x; if(x<W+100&&x>-1200){ g.fillStyle='#1c0a12cc'; g.fillRect(2320-cam.x,T-cam.y,1000,3000); } };
+  lv.drawBack=()=>{ const x=2240-cam.x; if(x<W+100&&x>-1200){ g.fillStyle='#1c0a12cc'; g.fillRect(2320-cam.x,T-cam.y,1000,3000); for(const s of L.solids) if(s.kind==='block' && !s.nodraw && s.x>=2300 && s.x+s.w<=3340) drawBlock(s,s.x-cam.x,s.y-cam.y); } };   /* las repisas de dentro se pintan otra vez por delante del velo oscuro: antes quedaban negras */
   return b.finish(60,G-60);
 }
 BOSS.volcan={ barCol:'#FF7A3C', tip:'Salta sus ondas. Cuando se enfríe y se quede negro, ¡písale la cabeza!',
