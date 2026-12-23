@@ -131,7 +131,7 @@ const QMAP = Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 // ---------------- entrada ----------------
 const keys = {}; const pressed = {};
 const KEYMAP = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
-  Space:'jump',KeyZ:'jump',KeyR:'roll',KeyK:'roll',KeyX:'spin',KeyV:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
+  Space:'jump',KeyZ:'jump',KeyR:'roll',KeyK:'roll',KeyX:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
   Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyH:'story',KeyV:'video',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
 const downCodes=new Set();
 function syncMods(e){ if(!e.shiftKey && (downCodes.has('ShiftLeft')||downCodes.has('ShiftRight'))){ downCodes.delete('ShiftLeft'); downCodes.delete('ShiftRight'); if(!downCodes.has('KeyK')) keys.roll=false; } }
