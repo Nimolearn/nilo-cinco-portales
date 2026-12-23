@@ -120,7 +120,7 @@ function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=d
   n.x=tx; n.y=ty; PZ.moves++; return true; }
 function puzAct(i){ const D=PZ.D;
   if(D.type==='tubos'){ if(PZ.linked) return; const c=PZ.tub[i]; c.r=(c.r+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); puzTubosFlow(); if(PZ.linked) Sfx.play('power'); return; }
-  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; Sfx.play('gem'); } else { PZ.inp=0; PZ.moves=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }   /* fallar no gasta intentos: se repite el orden */
+  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; ecoNote(i); } else { PZ.inp=0; PZ.moves=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }   /* fallar no gasta intentos: se repite el orden */
   if(D.type==='luces'){ const m=puzLitMask(i); PZ.lit=PZ.lit.map((v,k)=>(m>>k&1)?1-v:v); PZ.moves++; PZ.spin={i,t:1}; Sfx.play('check'); return; }
   if(D.type==='minas'){ if(/[0-9]/.test(PZ.cell[i])){ Sfx.play('ko'); return; } PZ.flag[i]=PZ.flag[i]?0:1; PZ.moves++; Sfx.play(PZ.flag[i]?'crate':'select'); return; }
   if(D.type==='cuadro'){ if(D.mode==='giro'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); }
@@ -133,7 +133,7 @@ function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5;
   if(pressed.roll || (click&&hit(880,84,120,44))){ click=null; puzReset(); Sfx.play('select'); return; }
   const G=puzGrid();
   if(D.type==='tubos'){ puzTubosFlow(); if(PZ.linked){ PZ.ballT+=dt*7; } else PZ.ballT=0; }
-  if(D.type==='eco'){ if(PZ.flash){ PZ.flash.t-=dt; if(PZ.flash.t<=0) PZ.flash=null; } if(PZ.showT!=null){ const k0=Math.floor(PZ.showT/0.7); PZ.showT+=dt; const k1=Math.floor(PZ.showT/0.7); if(k1!==k0 && k1>=0 && k1<PZ.seq.length) Sfx.play('check'); if(PZ.showT>=PZ.seq.length*0.7+0.2){ PZ.showT=null; PZ.msg=null; } click=null; return; } }
+  if(D.type==='eco'){ if(PZ.flash){ PZ.flash.t-=dt; if(PZ.flash.t<=0) PZ.flash=null; } if(PZ.showT!=null){ const k0=Math.floor(PZ.showT/0.7); PZ.showT+=dt; const k1=Math.floor(PZ.showT/0.7); if(k1!==k0 && k1>=0 && k1<PZ.seq.length) ecoNote(PZ.seq[k1]); if(PZ.showT>=PZ.seq.length*0.7+0.2){ PZ.showT=null; PZ.msg=null; } click=null; return; } }
   if(D.type==='hielo'){ let dx=0,dy=0; const n=PZ.n, still=Math.abs(n.ax-n.x)+Math.abs(n.ay-n.y)<0.05;
     if(pressed.left) dx=-1; else if(pressed.right) dx=1; else if(pressed.up) dy=-1; else if(pressed.down) dy=1;
     if(click && !dx && !dy){ const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-G.y0)/G.T), ddx=cx-n.x, ddy=cy-n.y; if(Math.abs(ddx)>Math.abs(ddy)) dx=Math.sign(ddx); else if(ddy) dy=Math.sign(ddy); }
@@ -162,6 +162,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
       if(PZ.hold===i) puzGlow(cx-T/2+2,cy-T/2+2+lift,T-4,T-4,'#8DE08A'); }
     if(!PZ.won){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-26,y+34+Math.sin(gt*6)*4,54); }
     outlined(D.help+'  ·  E',640,624,19,C.cream,'#2a2233','center',5); }
+  if(D.type==='eco' && (Sfx.muted||save.sfxOff)) outlined('Cada cristal tiene su nota: activa el sonido con el botón de abajo a la derecha',640,96,16,'#FFE9A8','#2a2233','center',4);
   else if(D.type==='hielo'){ const T=G.T, wi=IMG.cumbre_block, n=PZ.n;
     for(let y=0;y<G.rows;y++) for(let x=0;x<G.cols;x++){ const px=G.x0+x*T, py=G.y0+y*T, q=ok(wi)?Math.min(wi.naturalWidth,wi.naturalHeight):0; if(q) g.drawImage(wi,0,0,q,q,px,py,T,T); else if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T);
       if(PZ.wall.includes(x+','+y) && ok(IMG.puz_wall)){ g.drawImage(IMG.puz_wall,px,py,T,T); g.fillStyle='rgba(120,170,230,0.28)'; g.fillRect(px,py,T,T); } }
@@ -223,3 +224,6 @@ function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, 
   startLevel=function(id){ sl(id); placePuzDoor(); };
   updateWorld=function(dt){ uw(dt); updatePuzDoor(); };
   drawExtrasBack=function(){ deb(); drawPuzDoor(); }; }
+
+/* cada cristal del eco tiene su nota (escala pentatónica) */
+function ecoNote(i){ const N=[262,294,330,392,440,523,587,659,784]; if(Sfx.tone) Sfx.tone(N[i%N.length],0.32,'triangle',0.22); else Sfx.play('check'); }

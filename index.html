@@ -1525,7 +1525,7 @@ function drawWorld(){
   if(flash>0){ g.fillStyle=`rgba(255,250,230,${flash})`; g.fillRect(0,0,W,H); }
 }
 
-function drawSoundBtns(){ const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]];
+function drawSoundBtns(){ const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]]; if(scene==='puzzle') items.splice(0,2);
   for(const [x,ic,off] of items){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,H-62,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,H-38,24,0,7); g.fill(); }
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
 function drawBanner(){ if(!banner) return; const a=clamp(Math.min(banner.t, 3.2-banner.t)*2.5,0,1); const off=(1-a)*40;
@@ -1803,7 +1803,7 @@ function render(){
   if(scene==='ending'){ drawEnding(); return; }
   drawWorld(); drawHUD(); drawBanner(); if(scene==='play') drawHint(); drawSoundBtns();
   if(scene==='question') drawQuestion();
-  if(scene==='puzzle' && typeof drawPuzzle==='function') drawPuzzle();
+  if(scene==='puzzle' && typeof drawPuzzle==='function'){ drawPuzzle(); drawSoundBtns(); }   /* sonido y música a mano también dentro del puzle, sin oscurecer */
   if(scene==='timeask' && typeof drawTimeAsk==='function') drawTimeAsk();
   if(scene==='dialog' && dialog) drawDialogBox(dialog.lines[Math.min(dialog.i,dialog.lines.length-1)]);
   if(scene==='album') drawAlbum();
