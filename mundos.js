@@ -933,7 +933,7 @@ SPEAKERS.castillo=['Sr. Aburrido','#b9bccb'];
 EDEF.ficha={ai:'flutter',w:40,h:44,dh:58,col:'#d9dbe6',col2:'#9aa0b5',pose:e=>({rot:Math.sin(e.t*4)*0.25}),foot:6,sp:60};
 EDEF.reloj={ai:'bud',w:46,h:44,vx:-70,dh:62,col:'#9aa0b5',col2:'#E0245E',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,foot:4};
 
-const CAST_D=4600;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
+const CAST_D=5300;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
 function makeCastillo(){
   const lv=baseLevel('castillo',7900+CAST_D), b=LB(lv), G=600;
   lv.camTop=-500; lv.music='castillo'; lv.bossMusic='boss_final'; lv.dirt=['#7d8091','#34363f']; lv.rock=['#7b7f90','#3f4250','#b9bccb']; lv.edge='#23252e'; lv.gfilt='grayscale(1) brightness(0.9)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40; lv.platTop=0.3;

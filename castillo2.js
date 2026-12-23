@@ -17,16 +17,18 @@ function castilloExtra(lv,b,G){ const X=C2.x0;
   lv.snakes=[X+1900,X+2110,X+2330].map((x,i)=>({x,per:2.5-i*0.2,ph:i*0.9,t:0,k:0}));
   b.gemRow(X+1700,G-150,3,60); b.gemRow(X+1990,G-150,2,50); b.gemRow(X+2200,G-150,2,50); b.gemRow(X+2420,G-150,2,50);
   // 3) cerrojos de pitidos
-  b.gnd(X+2540,2100); b.check(X+2610); b.sign(X+2700,'Cerrojos de pitidos: pi, pi, pi en rojo... y pulsa W justo en el pi VERDE');
+  b.gnd(X+2540,2800); b.check(X+2610); b.sign(X+2700,'Cerrojos de pitidos: pi, pi, pi en rojo... y pulsa W justo en el pi VERDE');
   lv.locks=[[X+2900,3,0.5],[X+3120,4,0.4],[X+3340,2,0.32],[X+3560,5,0.28]].map((d,i)=>({x:d[0],n:d[1],iv:d[2],t:0,open:0,done:false,boom:0,solid:null,i}));
   lv.locks.forEach(k=>{ k.solid={x:k.x,y:G-330,w:44,h:330,nodraw:true}; lv.solids.push(k.solid); });
   b.gemRow(X+2960,G-60,3,44); b.gemRow(X+3180,G-60,3,44); b.gemRow(X+3400,G-60,3,44);
   // 4) palanca y muro que avanza: hasta la antesala (X+3400 = suelo viejo desplazado)
-  b.check(X+3840); b.sign(X+3910,'La palanca abre la reja... y despierta al muro. ¡Corre!');
-  lv.lever={x:X+4000,on:false,t:0}; lv.wall={x:X+3740,x0:X+3740,on:false,v:150};
-  lv.gate2={x:X+4540,open:0,solid:{x:X+4540,y:G-330,w:44,h:330,nodraw:true}}; lv.solids.push(lv.gate2.solid);
-  [X+4130,X+4290,X+4450].forEach((x,i)=>b.haz('crusher',x,G-340,110,150,{travel:190,per:1.9,ph:i*0.63,k:0}));
-  b.gemRow(X+4060,G-60,2,36); b.gemRow(X+4226,G-60,2,36); b.gemRow(X+4386,G-60,2,36);
+  b.check(X+4190); b.sign(X+4450,'La palanca abre la reja... y despierta al muro. ¡Corre!');
+  lv.lever={x:X+4330,on:false,t:0}; lv.wall={x:X+4070,x0:X+4070,on:false,v:150};
+  /* el muro es de piedra de verdad: no se atraviesa; una escalera de bloques sube hasta su almena y se baja por el otro lado */
+  lv.wall.solid={x:X+4070-120,y:G-420,w:175,h:420,nodraw:true}; lv.solids.push(lv.wall.solid); b.block(X+4070-450,G-120,110,120); b.block(X+4070-340,G-240,110,240); b.block(X+4070-230,G-360,110,360); b.gemRow(X+4070-110,G-470,3,44);
+  lv.gate2={x:X+5240,open:0,solid:{x:X+5240,y:G-330,w:44,h:330,nodraw:true}}; lv.solids.push(lv.gate2.solid);
+  [X+4580,X+4820,X+5060].forEach((x,i)=>b.haz('crusher',x,G-340,110,150,{travel:190,per:1.9,ph:i*0.63,k:0}));   /* carrera más larga: prensa, respiro con gemas, prensa */
+  b.gemRow(X+4706,G-60,2,40); b.gemRow(X+4946,G-60,2,40); b.gemRow(X+5160,G-60,2,36);
   // 5) la escalinata vieja: bloques miedosos que se sueltan del gancho
   b.sign(3730,'Los bloques miedosos se sueltan del gancho: pasa cuando acaben de caer');
   lv.falls=[[3940,480,0],[4140,360,1.1],[4330,240,2.2]].map(d=>({x:d[0],gy:d[1],ph:d[2],t:0,y:0,vy:0,st:'hang',a:1}));
@@ -72,7 +74,7 @@ function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2; if(lv.falls) c2Falls(lv,dt)
     if(pressed.up){ if(k.green){ k.done=true; Sfx.play('ok'); Sfx.play('slam'); addShake(6); floatText(k.x,G-200,'¡Cerrojo abierto!','#8DE08A'); burst(k.x+22,G-170,18,'#8DE08A',260); }
       else { k.boom=0.9; k.t=0; k.step=-1; Sfx.play('slam'); addShake(10); burst(k.x-10,G-150,22,'#FF5A4A',320); hurtPlayer(k.x+40,'enemy'); floatText(k.x-40,G-210,'¡En rojo no! Espera al verde',C.cream); } } }
   // ---- palanca, reja y muro ----
-  const lev=lv.lever, w=lv.wall, gt2=lv.gate2; lev.near=Math.abs(px-lev.x)<60 && Math.abs((P.y+P.h)-G)<60;
+  const lev=lv.lever, w=lv.wall, gt2=lv.gate2; w.solid.x=w.x-120; lev.near=Math.abs(px-lev.x)<60 && Math.abs((P.y+P.h)-G)<60;
   if(lev.near && pressed.act && !lev.on){ lev.on=true; w.on=true; w.x=w.x0; Sfx.play('slam'); addShake(8); banner={title:'¡CORRE!',sub:'El muro avanza y las prensas no esperan',t:1.6}; }
   if(lev.on && gt2.open<1){ gt2.open=Math.min(1,gt2.open+dt*1.4); gt2.solid.y=G-330+gt2.open*340; if(gt2.open>=1) gt2.solid.h=0; }
   if(w.on){ w.x+=w.v*dt; if(Math.random()<0.5) parts.push({x:w.x+70,y:G-rnd(0,20),vx:rnd(20,120),vy:rnd(-160,-40),life:0.5,max:0.5,color:'#b9bccb',size:rnd(3,7),grav:500});
@@ -88,12 +90,16 @@ function c2Snake(x,y,len,warn){ // serpiente pintada que baja del techo (cabeza 
   g.save(); g.translate(x,y); g.rotate(Math.sin(gt*3+x)*(warn?0.03:0.07)); g.drawImage(im,-w/2,len+46-h,w,h); g.restore(); }
 function castillo2Draw(lv,G){ const gy=G-cam.y; if(lv.falls) c2DrawFalls(lv);
   // barra del techo: cadenas, barra y argollas
-  { const br=lv.bar, x0=br.x0-cam.x, x1=br.x1-cam.x, y=br.y-cam.y; if(x1>-60 && x0<W+60){ for(let x=br.x0+20; x<br.x1; x+=170){ const sx=x-cam.x; g.strokeStyle='#17181f'; g.lineWidth=7; g.setLineDash([10,7]); g.beginPath(); g.moveTo(sx,y-8); g.lineTo(sx,y-600); g.stroke(); g.strokeStyle='#8d91a3'; g.lineWidth=3.5; g.beginPath(); g.moveTo(sx,y-8); g.lineTo(sx,y-600); g.stroke(); g.setLineDash([]); }
-      c2Iron(x0,y,x1,y,13); for(let x=br.x0+60; x<br.x1; x+=110){ const sx=x-cam.x; g.strokeStyle='#17181f'; g.lineWidth=6; g.beginPath(); g.arc(sx,y+13,11,0,7); g.stroke(); g.strokeStyle='#c9a24a'; g.lineWidth=3; g.beginPath(); g.arc(sx,y+13,11,0,7); g.stroke(); }
-      for(const s of lv.snakes){ const sx=s.x-cam.x; if(sx<-80||sx>W+80) continue; const top=y-70; // agujero en el techo
-        g.fillStyle='#0d0e14'; g.strokeStyle='#23252e'; g.lineWidth=5; g.beginPath(); g.ellipse(sx,top,36,17,0,0,7); g.fill(); g.stroke(); g.strokeStyle='#8d91a3'; g.lineWidth=3; g.beginPath(); g.ellipse(sx,top-2,40,20,0,Math.PI,0); g.stroke();
-        if(s.warn){ const sh=Math.sin(gt*40)*3; g.fillStyle='#fff6c9'; g.beginPath(); g.ellipse(sx-9+sh,top+2,5,4,0,0,7); g.ellipse(sx+9+sh,top+2,5,4,0,0,7); g.fill(); g.globalAlpha=0.6+0.4*Math.sin(gt*20); outlined('!',sx,top+42,30,'#FF5A4A','#23252e','center',6); g.globalAlpha=1; }
-        if(s.k>0){ g.save(); g.beginPath(); g.rect(sx-70,top,140,400); g.clip(); c2Snake(sx,top,20+150*s.k,false); g.restore(); } }
+  { const br=lv.bar, x0=br.x0-cam.x, x1=br.x1-cam.x, y=br.y-cam.y; if(x1>-60 && x0<W+60){ const CH=IMG.c3_chain, BR=IMG.c3_bar, RG=IMG.c3_ring, GA=IMG.c3_gargola;
+      /* cadenas pintadas que bajan del techo */
+      if(ok(CH)) for(let x=br.x0+60; x<br.x1; x+=220){ const sx=x-cam.x; if(sx<-30||sx>W+30) continue; for(let cy=y-10-78; cy>-90; cy-=74) g.drawImage(CH,sx-8,cy,16,82); }
+      /* barra de hierro por tramos: cada abrazadera cae sobre una argolla */
+      if(ok(BR)){ g.save(); g.beginPath(); g.rect(x0-8,y-30,x1-x0+16,60); g.clip(); for(let x=br.x0-50; x<br.x1; x+=110){ const sx=x-cam.x; if(sx<-140||sx>W+20) continue; g.drawImage(BR,sx-6,y-16,122,31); } g.restore(); } else c2Iron(x0,y,x1,y,13);
+      if(ok(RG)) for(let x=br.x0+60; x<br.x1; x+=110){ const sx=x-cam.x; if(sx<-40||sx>W+40) continue; g.drawImage(RG,sx-17,y-8,34,44); }
+      for(const s of lv.snakes){ const sx=s.x-cam.x; if(sx<-110||sx>W+110) continue; const top=y-70, sh=s.warn?Math.sin(gt*40)*2.5:0;   /* gárgola del techo: la serpiente sale de su boca */
+        if(ok(GA)) g.drawImage(GA,sx-78+sh,top-100,156,127); else { g.fillStyle='#0d0e14'; g.beginPath(); g.ellipse(sx,top,36,17,0,0,7); g.fill(); }
+        if(s.warn){ g.fillStyle='rgba(255,236,150,'+(0.6+0.4*Math.sin(gt*20))+')'; g.beginPath(); g.arc(sx-17+sh,top-52,5,0,7); g.arc(sx+17+sh,top-52,5,0,7); g.fill(); g.globalAlpha=0.6+0.4*Math.sin(gt*20); outlined('!',sx,top+52,30,'#FF5A4A','#23252e','center',6); g.globalAlpha=1; }
+        if(s.k>0){ g.save(); g.beginPath(); g.rect(sx-70,top+2,140,400); g.clip(); c2Snake(sx,top-10,30+150*s.k,false); g.restore(); if(ok(GA)){ g.save(); g.beginPath(); g.rect(sx-78,top-100,156,96); g.clip(); g.drawImage(GA,sx-78,top-100,156,127); g.restore(); } } }
       if(!br.on && Math.abs((P.x+P.w/2)-br.x0)<240 && P.x+P.w/2<br.x0+40) hint((br.x0+60)-cam.x,y-34,'Salta para agarrarte'); } }
   // cerrojos de pitidos: columna pintada que se hunde y caja con dos lámparas
   for(const k of lv.locks){ const x=k.x-cam.x; if(x<-200||x>W+200) continue; const drop=k.open*340;
@@ -113,5 +119,5 @@ function castillo2Draw(lv,G){ const gy=G-cam.y; if(lv.falls) c2DrawFalls(lv);
   { const w=lv.wall, im=w.on?IMG.c2_wall_angry:IMG.c2_wall_sleep, x=w.x-cam.x-80; if(ok(im) && x>-320&&x<W+80){ const sh=w.on?Math.sin(gt*46)*2:0, hh=440, ww=hh*im.naturalWidth/im.naturalHeight; g.drawImage(im,x-45+sh,gy-hh+4,ww,hh);
       if(!w.on){ const ex=x+38, ey=gy-250; g.globalAlpha=0.8; for(let i=0;i<3;i++) text('z',ex+62+i*13,ey-50-i*15-((gt*14+i*9)%18),15+i*4,'#e9e6ff','center',FONT_T); g.globalAlpha=1; } } }
 }
-loadImgs(['c2_wall_sleep','c2_wall_angry','c2_snake','c2_col','c2_gate','c2_box','c2_lever','c2_base','c2_fall','gancho']);
+loadImgs(['c2_wall_sleep','c2_wall_angry','c2_snake','c2_col','c2_gate','c2_box','c2_lever','c2_base','c2_fall','gancho','c3_bar','c3_ring','c3_gargola','c3_chain','c3_lever','c3_slab']);
 window.__c2={C2};

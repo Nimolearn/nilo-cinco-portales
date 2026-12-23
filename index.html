@@ -250,7 +250,7 @@ let flash=0;
 const P = {
   x:0,y:0,w:40,h:54,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuf:0,rolling:0,rollCd:0,inv:0,hearts:3,maxHearts:3,
   sx:1,sy:1,anim:0,scarf:[],dead:false,wasGround:false,
-  reset(x,y){ this.x=x; this.y=y; this.vx=0; this.vy=0; this.rolling=0; this.inv=0; this.dead=false; this.scarf=[]; for(let i=0;i<6;i++) this.scarf.push({x,y}); }
+  reset(x,y){ this.h=54; this.x=x; this.y=y; this.vx=0; this.vy=0; this.rolling=0; this.inv=0; this.dead=false; this.scarf=[]; for(let i=0;i<6;i++) this.scarf.push({x,y}); }
 };
 const PHYS = {grav:2300, run:340, acc:2600, air:1700, fric:2400, jump:840, jumpCut:0.45, roll:600, rollT:0.42, rollCd:0.3, maxFall:1100};
 
@@ -585,7 +585,10 @@ function updatePlayer(dt){
   if(pressed.spin && !(P.spin>0) && (P.spinCd||0)<=0 && P.rolling<=0 && !P.pound && (P.onGround || (P.spinUsed||0) < (save.up.spin?2:1))){ P.spin=save.up.spin?0.62:0.42; if(!P.onGround) P.spinUsed=(P.spinUsed||0)+1; Sfx.play('roll'); burst(P.x+P.w/2,P.y+P.h/2,8,'#BFF3FF',220,0.3,4,0); }
   // culetazo: abajo en el aire
   if(pressed.down && !P.onGround && !P.pound && P.rolling<=0 && L.id!=='hub'){ P.pound=true; P.mega=!!P.djUsed; P.spin=0; P.vx=0; P.vy=1250; Sfx.play('roll'); if(P.mega) burst(P.x+P.w/2,P.y+P.h/2,14,'#FFB347',260,0.35,5,0); }
-  P.crouch = keys.down && P.onGround && P.rolling<=0 && !(P.spin>0);
+  { let wc = keys.down && P.onGround && P.rolling<=0 && !(P.spin>0); const TALL=54, LOW=30; P.tun=false;   /* agachado el cuerpo mide menos: cabe por pasos bajos */
+    if(P.h<TALL){ const hb={x:P.x+3,y:P.y-(TALL-P.h),w:P.w-6,h:TALL-P.h-1}; if(L.solids.some(s2=>!s2.gone && ov(hb,s2))){ wc=true; P.tun=true; } }
+    if(wc && P.h===TALL){ P.h=LOW; P.y+=TALL-LOW; } else if(!wc && P.h<TALL){ P.y-=TALL-P.h; P.h=TALL; }
+    P.crouch = wc; }
   P.fireCd=(P.fireCd||0)-dt;
   if(P.fireT>0) P.fireT-=dt;
   if(save.up.fire && L.id!=='hub'){ if(P.ammo===undefined) P.ammo=AMMO_MAX;
@@ -1162,12 +1165,13 @@ function drawPlayer(){
       if(P._cw!==fi){ P._cw=fi; if(fi%2===0) dust(P.x+P.w/2-P.face*22,P.y+P.h,-P.face); } } }
   else if(Math.abs(P.vx)>40 && !P.cartOn){ const fi=Math.floor(P.runPh)%8; if(ok(IMG['nilo_r'+fi])){ fr='nilo_r'+fi; runF=true; } else fr='nilo_run'; if(fi%4===0 && P.lastStep!==fi){ P.lastStep=fi; dust(P.x+P.w/2-P.face*14,P.y+P.h,P.face); } }
   else bob=Math.sin(gt*3)*1.5;
-  const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?54:(fr.startsWith('nilo_crawl')?60:(fr.startsWith('nilo_swim')?[70,71,81,71][P.swF||0]:(fr==='nilo_dive'?122:(runF?100:88)))));
+  const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?(P.tun?46:54):(fr.startsWith('nilo_crawl')?(P.tun?48:60):(fr.startsWith('nilo_swim')?[70,71,81,71][P.swF||0]:(fr==='nilo_dive'?122:(runF?100:88)))));
   if(P.spin>0){ fr='nilo_roll'; rot=gt*30; g.strokeStyle='#BFF3FFaa'; g.lineWidth=4; for(let k=0;k<3;k++){ g.beginPath(); g.arc(cx,foot-44,52+k*8,gt*12+k*2,gt*12+k*2+2.2); g.stroke(); } }
   P.capeK=lerp(P.capeK||0,P.gliding?1:0,0.25);
   let hh2=0; const plain=!P.swim && P.rolling<=0 && !(P.spin>0) && !P.pound && !(P.inv>1.0);
   const onL=L.lianas&&L.lianas.find(v=>v.on);
-  if(onL && ok(IMG.nilo_grip)){ fr='nilo_grip'; hh2=124; rot=-onL.th*0.55; bob=0; }   // agarrado a la liana con las dos manos
+  const onB=(L.bar&&L.bar.on)?L.bar:null;
+  if((onL||onB) && ok(IMG.nilo_grip)){ fr='nilo_grip'; hh2=124; rot=onL?-onL.th*0.55:0; bob=0; }   // agarrado a la liana con las dos manos
   else if(P.gliding && !P.swim && ok(IMG.nilo_glide)){ fr=(P.capeSup&&ok(IMG.nilo_glide2))?'nilo_glide2':'nilo_glide'; hh2=150; rot=P.face*Math.sin(gt*5)*0.06; bob=Math.sin(gt*6)*2; }
   else if(plain && P.dance>0 && ok(IMG.nilo_dance)){ fr=(Math.sin(gt*7)>0||!ok(IMG.nilo_win))?'nilo_dance':'nilo_win'; hh2=104; if(save.party && save.party[L.world] && ok(IMG.nilo_party)){ fr='nilo_party'; hh2=114; } rot=Math.sin(gt*9)*0.10; bob=Math.abs(Math.sin(gt*9))*16; }
   else if(plain && (P.fireT>0||P.charge>0.15) && ok(IMG.nilo_fire)){ fr='nilo_fire'; hh2=92; rot=0; }
@@ -1180,7 +1184,9 @@ function drawPlayer(){
   if(!hh2 && !P.swim && P.rolling<=0 && !(P.spin>0)){ if(P.charge>0.15) rot-=P.face*(0.10+Math.min(0.12,P.charge*0.15)); else if(P.fireT>0) rot+=P.face*0.22*(P.fireT/0.3); }
   g.save(); g.filter=SKINF[save.skin]||'none';
   let drawn=false;
-  if(fr==='nilo_grip'){ const im=IMG.nilo_grip, e=lianaEnd(onL), gh=128, gw=gh*im.naturalWidth/im.naturalHeight; g.translate(e.x-cam.x,e.y-cam.y+6); g.rotate(-onL.th*0.8); g.scale(P.face<0?-1:1,1); g.globalAlpha=a; g.drawImage(im,-gw*0.80,-gh*0.06,gw,gh); drawn=true; }   /* las manos del dibujo caen justo en el lazo */
+  if(fr==='nilo_grip' && !onL && onB){ const im=IMG.nilo_grip, gh=128, gw=gh*im.naturalWidth/im.naturalHeight, R0=onB.x0+60, STEP=110, px0=P.x+P.w/2, kf=(px0-R0)/STEP, ki=Math.round(kf), fr2=kf-ki, hx=R0+ki*STEP+fr2*STEP*0.35, mv=Math.min(1,Math.abs(P.vx)/120);   /* de argolla en argolla: las manos se quedan en la argolla y el cuerpo se balancea */
+    g.translate(hx-cam.x,onB.y-cam.y+22); g.rotate(-fr2*0.9*mv + Math.sin(gt*3)*0.05*(1-mv)); g.scale(P.face<0?-1:1,1); g.globalAlpha=a; g.drawImage(im,-gw*0.80,-gh*0.06,gw,gh); drawn=true; }
+  else if(fr==='nilo_grip'){ const im=IMG.nilo_grip, e=lianaEnd(onL), gh=128, gw=gh*im.naturalWidth/im.naturalHeight; g.translate(e.x-cam.x,e.y-cam.y+6); g.rotate(-onL.th*0.8); g.scale(P.face<0?-1:1,1); g.globalAlpha=a; g.drawImage(im,-gw*0.80,-gh*0.06,gw,gh); drawn=true; }   /* las manos del dibujo caen justo en el lazo */
   else drawn=spr(IMG[fr],cx,foot-bob+(fr==='nilo_fire'&&P.charge>0.15?Math.sin(gt*40)*1.2:0),hh2||hh,P.face<0,P.sx*cwx,P.sy*cwy,rot,a); g.restore();
   if(P.sprint && Math.hypot(P.vx,P.vy)>(P.swim?280:PHYS.run*1.08)){ g.save(); g.strokeStyle='#DDF6FFaa'; g.lineWidth=3; g.lineCap='round'; for(let k=0;k<4;k++){ const ly=cy-34+k*17, off=((gt*240+k*31)%46); g.globalAlpha=0.75*(1-off/46); g.beginPath(); g.moveTo(cx-P.face*(34+off),ly); g.lineTo(cx-P.face*(62+off),ly); g.stroke(); } g.restore(); }
   if(!drawn){ drawNilo(cx,cy,P.face,P.sx,P.sy,P.rolling,a,P.anim); }
@@ -1333,7 +1339,7 @@ function bossFirstQ(b,pre){ if(b.asked) return; const ids=[1,2,3,4,5,6].map(n=>p
 function bossLife(b){ if(b.dead) return 0; if(b.state==='stun') return Math.max(0,(3-b.phase)*3);   /* fase recién superada: la barra no vuelve a subir */
   const cur = b.asked ? Math.max(0,b.hp) : Math.min(3,Math.max(0,b.hp)+1); const v=Math.max(0,(3-b.phase)*3 + cur); b._min=Math.min(b._min==null?9:b._min,v); return b._min; }
 const BOSS_FACE={bosque:[0.32,0.50,0.46],lago:[0.40,0.50,0.50],volcan:[0.50,0.33,0.52],cumbre:[0.50,0.30,0.64],gruta:[0.50,0.36,0.56],castillo:[0.50,0.50,0.66]};
-function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw/2-8, by=94, bh=22;
+function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw/2-8, by=120, bh=22;
   if(b._bar==null){ b._bar=life; b._lag=life; b._drop=0; }
   if(life<b._bar-0.01 && b._drop<=0){ b._drop=0.5; b._dropN=Math.round(b._bar-life); if(life>0) bossSay(b, life<=3&&!b._lowSaid ? (b._lowSaid=true,'low') : (b._dropN>1?'ray':'hit')); } b._bar+=(life-b._bar)*0.25; if(Math.abs(life-b._bar)<0.01) b._bar=life;
   if(b._drop>0) b._drop-=1/60; else b._lag+=(life-b._lag)*0.08; if(b._lag<life) b._lag=life;
@@ -1347,7 +1353,7 @@ function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw
     g.fillStyle='#ffffff55'; rr(bx+4,by+3,Math.max(0,wf-8),5,3); g.fill(); }
   for(let i=1;i<9;i++){ const x=bx+bw*i/9; g.fillStyle=i%3===0?'#1c120c':'#1c120c66'; g.fillRect(x-(i%3===0?2:1),by-(i%3===0?4:0),i%3===0?4:2,bh+(i%3===0?8:0)); }
   // medallón con la cara
-  const mx=bx-40, my=by+bh/2; g.fillStyle='#3B2416'; g.beginPath(); g.arc(mx,my,34,0,7); g.fill(); g.fillStyle='#F3E2B8'; g.beginPath(); g.arc(mx,my,29,0,7); g.fill();
+  const mx=bx-48, my=by+bh/2; g.fillStyle='#3B2416'; g.beginPath(); g.arc(mx,my,34,0,7); g.fill(); g.fillStyle='#F3E2B8'; g.beginPath(); g.arc(mx,my,29,0,7); g.fill();
   { const F=BOSS_FACE[b.kind||'bosque']||[0.5,0.35,0.55], fi=IMG[b.kind?'b_'+b.kind:'boss']; if(ok(fi)) face=fi;   // cara centrada en el medallón: [centro x, centro y, ancho de la cara] de cada guardián
     if(ok(face)){ g.save(); g.beginPath(); g.arc(mx,my,27,0,7); g.clip(); const k=58/(face.naturalWidth*F[2]); g.drawImage(face,mx-face.naturalWidth*k*F[0],my-face.naturalHeight*k*F[1],face.naturalWidth*k,face.naturalHeight*k); g.restore(); } }
   g.lineWidth=4; g.strokeStyle=life<=3?C.danger:'#E9B44C'; g.beginPath(); g.arc(mx,my,31,0,7); g.stroke();
@@ -1510,6 +1516,7 @@ function drawWorld(){
   g.globalAlpha=1;
   // hojas en primer plano
   drawExtrasFront();
+  for(const s of L.signs) drawSign(s);   /* otra pasada: el texto de los letreros queda por delante de jaulas y barras */
   g.restore();
   drawOverlay();
   // viñeta
@@ -1827,6 +1834,7 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="mazos.js"></script>
 <script src="pesca.js"></script>
 <script src="saltos.js"></script>
+<script src="pasos.js"></script>
 <script src="puzles.js"></script>
 <script src="ficha.js"></script>
 <script src="cursor.js"></script>
