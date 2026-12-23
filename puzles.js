@@ -46,7 +46,7 @@ function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'
 function puzSetRound(){ const B=PZ.base; PZ.D=Object.assign({},B,(B.rounds||[{}])[PZ.rd||0]); PZ.pic=null; }
 function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,base:D,rd:0,t:0,won:0,sel:0,moves:0,msg:null}; puzSetRound(); puzReset(); scene='puzzle'; if(D.type==='eco') Sfx.quiet(); else Sfx.music('puzzle'); Sfx.play('portal'); }   /* en el eco no hay música de fondo: solo se oyen las notas */
 function puzR(){ return PZ.D; }
-function puzReset(){ puzReset0(); PZ.fail=0; PZ.max=puzMin()+2; if(PUZ[PZ.w].type==='rueda'){ PZ.best=PZ.max-2; PZ.max=0; } /* la rueda no tiene límite: se prueba sin perder */ }
+function puzReset(){ puzReset0(); PZ.fail=0; { const mn=puzMin(); PZ.max=mn+(PUZ[PZ.w].type==='tubos'?Math.max(6,Math.ceil(mn*0.6)):4); }   /* las tuberías dan más margen: cada giro de más cuesta varios para deshacerlo */ if(PUZ[PZ.w].type==='rueda'){ PZ.best=PZ.max-2; PZ.max=0; } /* la rueda no tiene límite: se prueba sin perder */ }
 function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   if(D.type==='cuadro'){ const n=D.cols*D.rows; if(!PZ.pic) PZ.pic=puzPicture(PZ.w,D.cols,D.rows); PZ.rot=[]; PZ.ord=[];
     for(let i=0;i<n;i++){ PZ.rot.push(0); PZ.ord.push(i); }
@@ -64,7 +64,7 @@ function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
 function puzLitMask(i){ const w=PZ.gw, h=PZ.gh, x=i%w, y=Math.floor(i/w); let m=1<<i; if(x>0) m|=1<<(i-1); if(x<w-1) m|=1<<(i+1); if(y>0) m|=1<<(i-w); if(y<h-1) m|=1<<(i+w); return m; }
 function puzMinLuces(){ const n=PZ.gw*PZ.gh, full=(1<<n)-1; let st=0; PZ.lit.forEach((v,i)=>{ if(v) st|=1<<i; }); const need=st^full, masks=[]; for(let i=0;i<n;i++) masks.push(puzLitMask(i)); let best=n;
   for(let m=0;m<(1<<n);m++){ let c=0, t=0; for(let i=0;i<n;i++) if(m>>i&1){ c++; if(c>=best) break; t^=masks[i]; } if(c<best && t===need) best=c; } return best; }
-// Movimientos justos: cada puzle deja los mínimos necesarios más dos. Si se acaban, no se ha conseguido.
+// Movimientos: cada puzle deja los mínimos necesarios más cuatro (las tuberías, más de seis). Si se acaban, no se ha conseguido.
 function puzCycles(ord,goal){ const n=ord.length, seen=[]; let c=0; for(let i=0;i<n;i++){ if(seen[i]) continue; c++; let j=i; while(!seen[j]){ seen[j]=1; j=goal.indexOf(ord[j]); } } return n-c; }
 function puzMinSoko(){ const key=(n,st)=>n.x+','+n.y+'|'+st.map(o=>o.x+','+o.y).sort().join(';'); const goal=st=>PZ.pl.every(p=>st.some(o=>o.x===p.x&&o.y===p.y));
   let q=[{n:{x:PZ.n.x,y:PZ.n.y},st:PZ.st.map(o=>({x:o.x,y:o.y})),d:0}]; const seen=new Set([key(q[0].n,q[0].st)]);
