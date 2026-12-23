@@ -680,7 +680,7 @@ function update(dt){
   if(entradaUpdate(dt)) return;
   skinSync();
   if(typeof extrasUpdate==='function' && extrasUpdate(dt)) return;
-  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(licOpen){ if(click||pressed.act||pressed.jump||pressed.pause||pressed.spin){ licOpen=0; Sfx.play('select'); click=null; for(const k in pressed) pressed[k]=false; } return; } if(click && hit(LIC.x,LIC.y,LIC.w,LIC.h)){ Sfx.unlock(); licOpen=1; Sfx.play('select'); click=null; return; } if(click && hit(HEC.x,HEC.y,HEC.w,HEC.h)){ Sfx.unlock(); licOpen=2; Sfx.play('select'); click=null; return; } if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
+  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(licOpen){ if(click && hit(autBtn().x,autBtn().y,autBtn().w,autBtn().h)){ click=null; return; } if(click||pressed.act||pressed.jump||pressed.pause||pressed.spin){ licOpen=0; Sfx.play('select'); click=null; for(const k in pressed) pressed[k]=false; } return; } if(click && hit(LIC.x,LIC.y,LIC.w,LIC.h)){ Sfx.unlock(); licOpen=1; Sfx.play('select'); click=null; return; } if(click && hit(HEC.x,HEC.y,HEC.w,HEC.h)){ Sfx.unlock(); licOpen=2; Sfx.play('select'); click=null; return; } if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
     { const s0=titleSel; if(pressed.right) titleSel=Math.min(TBTN.length-1,titleSel+1); if(pressed.left) titleSel=Math.max(0,titleSel-1);
       if(ptr && ptr.moved){ ptr.moved=false; TBTN.forEach((b,i)=>{ if(ptr.x>=b.x && ptr.x<=b.x+b.w && ptr.y>=b.y && ptr.y<=b.y+b.h) titleSel=i; }); }
       if(titleSel!==s0){ Sfx.unlock(); Sfx.play('select'); }
@@ -1681,7 +1681,10 @@ function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se jueg
   for(const [x,ic,off] of items){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,H-62,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,H-38,24,0,7); g.fill(); }
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
 /* Aviso de licencia en la portada: Creative Commons Reconocimiento-NoComercial 4.0 (CC BY-NC 4.0) */
-const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn'; let licOpen=0;   /* 0 cerrado, 1 licencia, 2 hecho con */
+const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn', AUTOR_URL='https://www.linkedin.com/in/jerogarciasanchez/'; let licOpen=0;
+function autBtn(){ return {x:W/2-200,y:(licOpen===2?636:586)+14,w:400,h:46}; }   /* botón pinchable con el perfil del autor, bajo los dos cuadros */
+function drawAutBtn(){ const b=autBtn(); g.fillStyle='#0b3a8c'; rr(b.x-3,b.y-3,b.w+6,b.h+6,26); g.fill(); g.fillStyle='#2D7FF9'; rr(b.x,b.y,b.w,b.h,23); g.fill(); text('Conoce a '+LIC_AUTOR+' en LinkedIn  ↗',b.x+b.w/2,b.y+b.h/2+1,18,'#fff','center',FONT_T); }
+cv.addEventListener('click',e=>{ if(scene!=='title') return; const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, b=licOpen?autBtn():{x:W-215,y:H-30,w:215,h:30}; if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ try{ window.open(AUTOR_URL,'_blank','noopener'); }catch(_){} } });   /* 0 cerrado, 1 licencia, 2 hecho con */
 const HEC={x:W-124-10-148-10-132,y:18,w:132,h:40};
 const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['Canva','Apoyo en la generación de imágenes'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','AI Builder y generación de juego']];
 function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
@@ -1692,12 +1695,12 @@ function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.f
   for(const [a,b] of rows){ g.fillStyle='#ffffff12'; rr(px+36,y-24,pw-72,62,16); g.fill(); text(a,px+60,y+7,20,C.sun,'left',FONT_T); wrapText(b,pw-270,`700 17px ${FONT_B}`).slice(0,2).forEach((l,i,arr)=>text(l,px+200,y+7+(i-(arr.length-1)/2)*21,17,C.cream,'left',FONT_B,700)); y+=76; }
   text('El logotipo de Nimolearn queda fuera de esta licencia: todos los derechos reservados.',W/2,py+ph-94,15,C.cream,'center',FONT_B,800);
   text('Texto completo: creativecommons.org/licenses/by-nc/4.0/deed.es',W/2,py+ph-66,15,'#d9d3f5','center',FONT_B,700);
-  text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-32,15,'#ffffffaa','center'); }
+  text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-32,15,'#ffffffaa','center'); drawAutBtn(); }
 function drawHecho(){ g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=552, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
   outlined('Hecho con',W/2,py+48,32,C.sun,C.ink,'center',6); text('Las herramientas con las que se ha creado este juego',W/2,py+88,17,'#d9d3f5','center',FONT_B,800);
   HECHO.forEach(([a,b],i)=>{ const y=py+118+i*52; g.fillStyle='#ffffff12'; rr(px+36,y,pw-72,44,14); g.fill(); text(a,px+60,y+23,20,C.sun,'left',FONT_T); text(b,px+330,y+23,17,C.cream,'left',FONT_B,700); });
   text('Idea, diseño y dirección: '+LIC_AUTOR+'  ·  Música, sonidos y voces, con la licencia de su plataforma.',W/2,py+ph-58,15,'#d9d3f5','center',FONT_B,800);
-  text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-28,15,'#ffffffaa','center'); }
+  text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-28,15,'#ffffffaa','center'); drawAutBtn(); }
 function drawSoundTop(){ for(const [x,ic,off] of [[W-124,'♪',Sfx.musicOff],[W-68,'🔊',Sfx.muted]]){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,14,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,38,24,0,7); g.fill(); } text(ic,x+24,39,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,26); g.lineTo(x+36,50); g.stroke(); g.lineCap='butt'; } } }   /* música y sonido también en la portada, arriba a la derecha */
 function drawBanner(){ if(!banner) return; const a=clamp(Math.min(banner.t, 3.2-banner.t)*2.5,0,1); const off=(1-a)*40;
   let ts=52; g.font=`800 ${ts}px ${FONT_T}`; const tw=g.measureText(banner.title||'').width; if(tw>760) ts=Math.floor(ts*760/tw);
@@ -1935,7 +1938,7 @@ function drawTitleBtns(){ const t=tTitle;
       outlined(b.t,0,b.k==='bag'?2:0,b.k==='bag'?22:20,sel?'#FFE9A8':'#FFF6DE','#3B2416','center',5); }
     g.restore(); });
   outlined(isTouch?'Toca un botón':'← → para elegir · ENTER para entrar',W/2,H-13,14,'#FFF6DE','#1F1B5C','center',4);
-  outlined('Creado por @NimoLearn',W-20,H-13,15,'#FFE9A8','#1F1B5C','right',4); }
+  outlined('Creado por @NimoLearn  ↗',W-20,H-13,15,'#FFE9A8','#1F1B5C','right',4); g.strokeStyle='#FFE9A8'; g.lineWidth=1.5; g.beginPath(); g.moveTo(W-205,H-3); g.lineTo(W-20,H-3); g.stroke(); }   /* pinchable: abre el perfil del autor */
 function drawLoading(){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); const n=Object.values(IMG).filter(im=>im.complete).length, tot=Object.keys(IMG).length; text('Cargando…',W/2,H/2-30,28,C.cream,'center',FONT_T); g.fillStyle='#ffffff22'; rr(W/2-200,H/2+10,400,16,8); g.fill(); g.fillStyle=C.sun; rr(W/2-200,H/2+10,400*n/Math.max(1,tot),16,8); g.fill(); }
 let pauseSel=0;
 function bankRun(){ if(run && L && L.id!=='hub'){ save.wallet=(save.wallet||0)+run.gems+(run.bonus||0); persist(); } }
