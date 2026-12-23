@@ -8,8 +8,8 @@
 loadImgs(['lago_spring','volcan_spring','cumbre_spring','gruta_spring','castillo_spring','liana','ui_scroll_lago','ui_scroll_volcan','ui_scroll_cumbre','ui_scroll_gruta','ui_scroll_castillo']);
 // [x, y del suelo, alto del dibujo]
 const SPRINGS_W = {
-  lago:[[240,-470]], volcan:[[1850,600],[2400,600]], cumbre:[[430,600],[1400,150],[3020,600]],
-  gruta:[[420,600],[900,600],[2670,600]], castillo:[[410,600],[1190,600]] };
+  lago:[[160,-470]], volcan:[[1850,600],[2400,600]], cumbre:[[430,600],[1400,150],[3020,600]],
+  gruta:[[420,600],[2670,600]], castillo:[[410,600],[1190,600]] };
 const SPRING_H = { lago:56, volcan:80, cumbre:56, gruta:86, castillo:100 };
 // [x del ancla, y del suelo de debajo]
 const LIANAS = { bosque:[[1310,600],[2080,600],[5780,600],[6470,600]], gruta:[[2745,600]] };

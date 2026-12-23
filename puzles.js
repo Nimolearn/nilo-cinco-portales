@@ -1,0 +1,104 @@
+"use strict";
+// ============================================================
+//  PUZLES: una Puerta del Enigma en cada mundo (tecla E).
+//   · cuadro   : recomponer un cuadro girando sus piezas (Bosque) o cambiándolas de sitio (Cumbre)
+//   · estatuas : empujar las estatuas hasta las losas del sol (Volcán, Gruta)
+//   · medallas : colocar los medallones en su pedestal siguiendo el acertijo (Lago, Castillo)
+//  Flechas mueven, E actúa, R reinicia, ESC sale. También con ratón o dedo.
+//  La primera vez que se resuelve da PUZ_GEMS gemas. Se guarda en save.puz[mundo].
+// ============================================================
+loadImgs(['puz_door','puz_door_open','puz_statue','puz_plate','puz_plate_on','puz_floor','puz_wall','puz_sol','puz_luna','puz_estrella','puz_llama','puz_pedestal','puz_mano']);
+const PUZ_GEMS=40;
+const PUZ = {
+  bosque:  {type:'cuadro', mode:'giro',  cols:3, rows:3, x:520, gy:600, title:'El cuadro de La Zarza', help:'Gira cada pieza hasta recomponer el cuadro'},
+  lago:    {type:'medallas', x:285, gy:-470, title:'Los medallones del lago', set:['sol','luna','estrella'], sol:['luna','estrella','sol'],
+            clues:['La luna y el sol no se pueden ni ver: nunca están juntos.','La estrella queda a la izquierda del sol.']},
+  volcan:  {type:'estatuas', x:2950, gy:600, title:'Los zorros de piedra', map:['#######','#..o..#','#.S.S.#','#N...o#','#######']},
+  cumbre:  {type:'cuadro', mode:'cambio', cols:4, rows:3, x:690, gy:600, title:'El retrato de Ventisco', help:'Elige dos piezas para cambiarlas de sitio'},
+  gruta:   {type:'estatuas', x:900, gy:600, title:'La cámara de las tres losas', map:['########','#o....o#','#.S.#S.#','#N..S..#','#...o..#','########']},
+  castillo:{type:'medallas', x:10960, gy:600, title:'La cerradura del castillo', set:['sol','luna','estrella','llama'], sol:['luna','estrella','sol','llama'],
+            clues:['La llama arde en un extremo.','El sol está justo a la derecha de la estrella.','La luna no soporta el calor: no está al lado de la llama.','La luna va antes que la estrella.']}
+};
+const PUZ_NAME={sol:'Sol',luna:'Luna',estrella:'Estrella',llama:'Llama'};
+let PZ=null;
+function puzDone(w){ return !!(save.puz && save.puz[w]); }
+function placePuzDoor(){ if(!L) return; L.puzDoor=null; const D=PUZ[L.world]; if(!D || !ok(IMG.puz_door)) return; L.puzDoor={x:D.x,gy:D.gy,near:false}; }
+function puzShuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'); c.width=cols*T; c.height=rows*T; const x=c.getContext('2d');
+  const bg=(w==='bosque')?IMG.bg:IMG[w+'_bg']; if(ok(bg)){ const k=Math.max(c.width/bg.naturalWidth,c.height/bg.naturalHeight), dw=bg.naturalWidth*k, dh=bg.naturalHeight*k; x.drawImage(bg,(c.width-dw)/2,(c.height-dh)/2,dw,dh); } else { x.fillStyle='#3a5a4a'; x.fillRect(0,0,c.width,c.height); }
+  const bs=(w==='bosque')?IMG.boss:IMG['b_'+w]; if(ok(bs)){ const hh=c.height*0.82, ww=hh*bs.naturalWidth/bs.naturalHeight; x.drawImage(bs,c.width*0.5-ww/2,c.height-hh-8,ww,hh); }
+  const ni=IMG.nilo_win||IMG.nilo_idle; if(ok(ni)){ const hh=c.height*0.36, ww=hh*ni.naturalWidth/ni.naturalHeight; x.drawImage(ni,c.width*0.12-ww/2+20,c.height-hh-10,ww,hh); }
+  return c; }
+function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,t:0,won:0,sel:0,moves:0,msg:null}; puzReset(); scene='puzzle'; Sfx.play('portal'); }
+function puzReset(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
+  if(D.type==='cuadro'){ const n=D.cols*D.rows; if(!PZ.pic) PZ.pic=puzPicture(PZ.w,D.cols,D.rows); PZ.rot=[]; PZ.ord=[];
+    for(let i=0;i<n;i++){ PZ.rot.push(0); PZ.ord.push(i); }
+    if(D.mode==='giro'){ do{ for(let i=0;i<n;i++) PZ.rot[i]=Math.floor(Math.random()*4); }while(PZ.rot.filter(r=>r).length<n-2); }
+    else { do{ puzShuffle(PZ.ord); }while(PZ.ord.filter((v,i)=>v===i).length>1); } }
+  else if(D.type==='estatuas'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.st=[]; PZ.pl=[]; PZ.wall=[];
+    D.map.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='#') PZ.wall.push(x+','+y); if(ch==='o'||ch==='*') PZ.pl.push({x,y}); if(ch==='S'||ch==='*') PZ.st.push({x,y,ax:x,ay:y}); if(ch==='N') PZ.n={x,y,ax:x,ay:y,face:1}; })); }
+  else { PZ.ord=D.set.slice(); do{ puzShuffle(PZ.ord); }while(PZ.ord.some((v,i)=>v===D.sol[i])); } }
+function puzSolved(){ const D=PZ.D;
+  if(D.type==='cuadro') return PZ.rot.every(r=>r%4===0) && PZ.ord.every((v,i)=>v===i);
+  if(D.type==='estatuas') return PZ.pl.every(p=>PZ.st.some(s=>s.x===p.x&&s.y===p.y));
+  return PZ.ord.every((v,i)=>v===D.sol[i]); }
+function puzWin(){ PZ.won=0.001; Sfx.play('win'); const first=!puzDone(PZ.w); if(first){ (save.puz||(save.puz={}))[PZ.w]=1; save.wallet=(save.wallet||0)+PUZ_GEMS; persist(); } PZ.first=first; }
+// rejilla de cada tipo, en pantalla
+function puzGrid(){ const D=PZ.D; if(D.type==='cuadro'){ const T=D.cols===3?140:132; return {T,x0:640-D.cols*T/2,y0:372-D.rows*T/2,cols:D.cols,rows:D.rows}; }
+  if(D.type==='estatuas'){ const T=Math.min(84,Math.floor(430/PZ.gh)); return {T,x0:640-PZ.gw*T/2,y0:372-PZ.gh*T/2,cols:PZ.gw,rows:PZ.gh}; }
+  const n=D.set.length, T=150; return {T,x0:640-n*T/2,y0:372,cols:n,rows:1}; }
+function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=dx; if(PZ.wall.includes(tx+','+ty)) return false;
+  const s=PZ.st.find(s=>s.x===tx&&s.y===ty);
+  if(s){ const bx=tx+dx, by=ty+dy; if(PZ.wall.includes(bx+','+by) || PZ.st.some(o=>o.x===bx&&o.y===by)){ Sfx.play('ko'); return false; } s.x=bx; s.y=by; Sfx.play('crate'); if(PZ.pl.some(p=>p.x===bx&&p.y===by)) Sfx.play('check'); }
+  n.x=tx; n.y=ty; PZ.moves++; return true; }
+function puzAct(i){ const D=PZ.D;
+  if(D.type==='cuadro'){ if(D.mode==='giro'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); }
+    else if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ [PZ.ord[i],PZ.ord[PZ.hold]]=[PZ.ord[PZ.hold],PZ.ord[i]]; PZ.moves++; Sfx.play('crate'); } PZ.hold=-1; } }
+  else if(D.type==='medallas'){ if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ [PZ.ord[i],PZ.ord[PZ.hold]]=[PZ.ord[PZ.hold],PZ.ord[i]]; PZ.moves++; Sfx.play('crate'); } PZ.hold=-1; } } }
+function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5; if(PZ.spin.t<=0) PZ.spin=null; }
+  if(PZ.won>0){ PZ.won+=dt; if(PZ.won>0.8 && (pressed.act||pressed.jump||pressed.pause||click)){ click=null; scene='play'; PZ=null; } return; }
+  if(pressed.pause || (click&&hit(1010,84,110,44))){ click=null; scene='play'; PZ=null; Sfx.play('select'); return; }
+  if(pressed.roll || (click&&hit(880,84,120,44))){ click=null; puzReset(); Sfx.play('select'); return; }
+  const G=puzGrid();
+  if(D.type==='estatuas'){ let dx=0,dy=0; if(pressed.left) dx=-1; else if(pressed.right) dx=1; else if(pressed.up) dy=-1; else if(pressed.down) dy=1;
+    if(click && !dx && !dy){ const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-G.y0)/G.T), ddx=cx-PZ.n.x, ddy=cy-PZ.n.y; if(Math.abs(ddx)>Math.abs(ddy)) dx=Math.sign(ddx); else if(ddy) dy=Math.sign(ddy); }
+    if(dx||dy) puzMoveNilo(dx,dy);
+    for(const o of PZ.st.concat([PZ.n])){ o.ax+=(o.x-o.ax)*Math.min(1,dt*18); o.ay+=(o.y-o.ay)*Math.min(1,dt*18); } }
+  else { const n=G.cols*G.rows; let s=PZ.sel; if(pressed.left && s%G.cols>0) s--; if(pressed.right && s%G.cols<G.cols-1) s++; if(pressed.up && s>=G.cols) s-=G.cols; if(pressed.down && s<n-G.cols) s+=G.cols; if(s!==PZ.sel){ PZ.sel=s; Sfx.play('select'); }
+    if(pressed.act||pressed.jump) puzAct(PZ.sel);
+    if(click){ const hh=D.type==='medallas'?G.T+80:G.T, yy=D.type==='medallas'?G.y0-90:G.y0; const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-yy)/hh); if(cx>=0&&cx<G.cols&&cy>=0&&cy<G.rows){ PZ.sel=cy*G.cols+cx; puzAct(PZ.sel); } } }
+  if(puzSolved()) puzWin(); }
+function puzGlow(x,y,w,h,col){ g.save(); g.shadowColor=col; g.shadowBlur=18; g.strokeStyle=col; g.lineWidth=5; rr(x,y,w,h,10); g.stroke(); g.restore(); }
+function puzBtn(x,y,w,t){ if(ok(IMG.ui_plank)) g.drawImage(IMG.ui_plank,x,y,w,44); text(t,x+w/2,y+22,15,C.cream,'center',FONT_T); }
+function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#120f33d0'; g.fillRect(0,0,W,H);
+  if(ok(IMG.puz_panel)) g.drawImage(IMG.puz_panel,100,40,1080,650);
+  else { const sc=IMG['ui_scroll_'+PZ.w]||IMG.ui_scroll; if(ok(sc)){ const hh=640, ww=hh*sc.naturalWidth/sc.naturalHeight; g.drawImage(sc,640-ww/2,45,ww,hh); } }
+  outlined(D.title,640,104,30,'#FFE9A8','#2a2233','center',7);
+  puzBtn(880,84,120,'R · Reiniciar'); puzBtn(1010,84,110,'ESC · Salir');
+  if(D.type==='cuadro'){ const T=G.T, S=150;
+    for(let i=0;i<G.cols*G.rows;i++){ const cx=G.x0+(i%G.cols)*T+T/2, cy=G.y0+Math.floor(i/G.cols)*T+T/2, src=PZ.ord[i]; let a=PZ.rot[i]*Math.PI/2; if(PZ.spin&&PZ.spin.i===i) a-=PZ.spin.t*Math.PI/2;
+      const lift=(PZ.hold===i)?-8:0; g.save(); g.translate(cx,cy+lift); g.rotate(a); g.drawImage(PZ.pic,(src%G.cols)*S,Math.floor(src/G.cols)*S,S,S,-T/2+2,-T/2+2,T-4,T-4); g.restore();
+      if(PZ.hold===i) puzGlow(cx-T/2+2,cy-T/2+2+lift,T-4,T-4,'#8DE08A'); }
+    if(!PZ.won){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-26,y+34+Math.sin(gt*6)*4,54); }
+    outlined(D.help+'  ·  E',640,624,19,C.cream,'#2a2233','center',5); }
+  else if(D.type==='estatuas'){ const T=G.T;
+    for(let y=0;y<G.rows;y++) for(let x=0;x<G.cols;x++){ const im=PZ.wall.includes(x+','+y)?IMG.puz_wall:IMG.puz_floor; if(ok(im)) g.drawImage(im,G.x0+x*T,G.y0+y*T,T,T); }
+    for(const p of PZ.pl){ const on=PZ.st.some(s=>s.x===p.x&&s.y===p.y), im=on?IMG.puz_plate_on:IMG.puz_plate; if(ok(im)) g.drawImage(im,G.x0+p.x*T+3,G.y0+p.y*T+5,T-6,T-10); }
+    const things=PZ.st.map(s=>({o:s,k:'s'})).concat([{o:PZ.n,k:'n'}]).sort((a,b)=>a.o.ay-b.o.ay);
+    for(const th of things){ const px=G.x0+th.o.ax*T+T/2, py=G.y0+th.o.ay*T+T-6; if(th.k==='s') spr(IMG.puz_statue,px,py,T*1.35); else spr(IMG.nilo_idle,px,py,T*1.05,th.o.face<0); }
+    outlined('Empuja cada zorro de piedra hasta una losa del sol  ·  Movimientos: '+PZ.moves,640,624,19,C.cream,'#2a2233','center',5); }
+  else { const T=G.T, n=G.cols;
+    D.clues.forEach((c,i)=>outlined(c,640,160+i*30,19,'#FFF6DE','#2a2233','center',5));
+    for(let i=0;i<n;i++){ const cx=G.x0+i*T+T/2, by=G.y0+215, lift=(PZ.hold===i)?-22+Math.sin(gt*8)*3:0; if(ok(IMG.puz_pedestal)) spr(IMG.puz_pedestal,cx,by,150);
+      const im=IMG['puz_'+PZ.ord[i]]; if(ok(im)){ if(PZ.won>0 || PZ.hold===i){ g.save(); g.shadowColor=PZ.won>0?'#8DE08A':'#FFD86B'; g.shadowBlur=24; spr(im,cx,by-112+lift,92); g.restore(); } else spr(im,cx,by-112+lift,92); }
+      text(PUZ_NAME[PZ.ord[i]],cx,by+18,17,'#FFE9A8','center',FONT_T); }
+    if(!PZ.won){ const cx=G.x0+PZ.sel*T+T/2; if(ok(IMG.puz_mano)) spr(IMG.puz_mano,cx,G.y0-8+Math.sin(gt*6)*5,58); }
+    outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
+  if(PZ.won>0){ const k=clamp(PZ.won*3,0,1); g.fillStyle=`rgba(18,15,51,${0.55*k})`; g.fillRect(0,250,W,200); outlined('¡Enigma resuelto!',640,320,52*k,'#8DE08A','#17181f','center',9); outlined(PZ.first?'+'+PUZ_GEMS+' gemas para la forja':'Ya lo tenías resuelto: esta vez era por gusto',640,380,24,C.cream,'#17181f','center',6); if(PZ.won>0.8) outlined('Pulsa E para seguir',640,424,18,'#FFE9A8','#17181f','center',5); } }
+function updatePuzDoor(){ const d=L&&L.puzDoor; if(!d) return; d.near=Math.abs(P.x+P.w/2-d.x)<56 && Math.abs((P.y+P.h)-d.gy)<30 && P.onGround; if(d.near && pressed.act && scene==='play'){ pressed.act=false; openPuzzle(L.world); } }
+function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, y=d.gy-cam.y; if(x<-200||x>W+200) return; const done=puzDone(L.world);
+  spr(done?IMG.puz_door_open:IMG.puz_door,x,y+4,168); if(d.near) hint(x,y-190,done?'Tecla E: repetir el enigma':'Tecla E: Puerta del Enigma'); }
+{ const sl=startLevel, uw=updateWorld, deb=drawExtrasBack;
+  startLevel=function(id){ sl(id); placePuzDoor(); };
+  updateWorld=function(dt){ uw(dt); updatePuzDoor(); };
+  drawExtrasBack=function(){ deb(); drawPuzDoor(); }; }

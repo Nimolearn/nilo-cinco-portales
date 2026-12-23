@@ -551,6 +551,7 @@ function update(dt){
   if(scene==='intro'){ if(pressed.act||pressed.jump||click){ Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ save.seenIntro=true; persist(); dialog=null; startLevel('hub'); } } return; }
   if(scene==='dialog'){ if(pressed.act||pressed.jump||click){ if(!TW.done && TW.line===dialog.lines[dialog.i]){ TW.t0=-1e9; return; } Sfx.play('select'); dialog.i++; if(dialog.i>=dialog.lines.length){ const cb=dialog.done; dialog=null; scene='play'; cb&&cb(); } } return; }
   if(scene==='question'){ updateQuestion(dt); return; }
+  if(scene==='puzzle' && typeof updatePuzzle==='function'){ updatePuzzle(dt); return; }
   if(scene==='shop'){ updateShop(); return; }
   if(scene==='play' && pressed.bag){ openShop('play'); return; }
   if(scene==='album'){ updateAlbum(); return; }
@@ -1763,6 +1764,7 @@ function render(){
   if(scene==='ending'){ drawEnding(); return; }
   drawWorld(); drawHUD(); drawBanner(); if(scene==='play') drawHint(); drawSoundBtns();
   if(scene==='question') drawQuestion();
+  if(scene==='puzzle' && typeof drawPuzzle==='function') drawPuzzle();
   if(scene==='dialog' && dialog) drawDialogBox(dialog.lines[Math.min(dialog.i,dialog.lines.length-1)]);
   if(scene==='album') drawAlbum();
   if(scene==='shop') drawShop();
@@ -1792,5 +1794,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="mazos.js"></script>
 <script src="pesca.js"></script>
 <script src="saltos.js"></script>
+<script src="puzles.js"></script>
 </body>
 </html>
