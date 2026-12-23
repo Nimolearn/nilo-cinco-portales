@@ -86,7 +86,7 @@ function jfDrawFront(b){ const X=b._x; if(!X) return; const gy=jfGy(b);
       g.beginPath(); [[-24,-6],[-12,-24],[8,-26],[25,-10],[22,14],[4,26],[-18,20]].forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py)); g.closePath(); const gr=g.createLinearGradient(-20,-24,20,24); gr.addColorStop(0,'#b7a999'); gr.addColorStop(0.55,'#8b7a6a'); gr.addColorStop(1,'#5b4c42'); g.fillStyle=gr; g.fill(); g.strokeStyle='#2c2019'; g.lineWidth=3.5; g.stroke();
       g.strokeStyle='#d8cdbf'; g.lineWidth=2.5; g.beginPath(); g.moveTo(-14,-10); g.lineTo(-6,-18); g.lineTo(6,-19); g.stroke(); g.strokeStyle='#4a3c33'; g.beginPath(); g.moveTo(2,4); g.lineTo(10,12); g.moveTo(-8,8); g.lineTo(-4,16); g.stroke(); g.restore(); } }
   for(const p of X.paper){ const x=p.x-cam.x; if(p.d>0){ g.fillStyle=`rgba(224,36,94,${0.10+0.08*Math.sin(gt*20)})`; g.fillRect(x-20,0,40,gy-cam.y); hintBubble(x,gy-cam.y-30); } else jfPaper(x,p.y-cam.y,p.rot); }
-  if(X.abu){ const A=X.abu, p=jfAbuPos(b); if(p.y>-260){ const im=ok(IMG.b_castillo_atk)?IMG.b_castillo_atk:IMG.b_castillo; g.save(); g.setTransform(RS,0,0,RS,0,0);
+  if(X.abu && P.x>b.arenaL-140 && P.x<b.arenaR+140){ const A=X.abu, p=jfAbuPos(b); if(p.y>-260){ const im=ok(IMG.b_castillo_atk)?IMG.b_castillo_atk:IMG.b_castillo; g.save(); g.setTransform(RS,0,0,RS,0,0);
       const gl=g.createRadialGradient(p.x,p.y-70,10,p.x,p.y-70,150); gl.addColorStop(0,'rgba(120,124,150,0.45)'); gl.addColorStop(1,'rgba(120,124,150,0)'); g.fillStyle=gl; g.beginPath(); g.arc(p.x,p.y-70,150,0,7); g.fill();
       if(!spr(im,p.x,p.y,170,p.side<0,1+(A.throwT>0?0.08:0),1-(A.throwT>0?0.06:0))) drawAburrido(p.x,p.y-150,0.6);
       if(A.say) jfBubble(A.say.t,p.x+p.side*40,p.y+34,Math.min(1,A.say.life*3)); g.restore(); } } }
