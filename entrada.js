@@ -279,3 +279,21 @@ function stvToggle(){ if(!STV.ok) return; if(STV.on){ stvStop(); return; } try{ 
     g.strokeStyle='#FFF6DE'; g.lineWidth=2.2; g.lineCap='round';
     if(STV.on){ g.beginPath(); g.arc(3,0,5,-0.8,0.8); g.stroke(); g.beginPath(); g.arc(3,0,9,-0.8,0.8); g.stroke(); } else { g.beginPath(); g.arc(3,0,5,-0.8,0.8); g.stroke(); }
     g.restore(); }; }
+
+// ---------------- móvil: pantalla completa ----------------
+// Al primer toque el juego pide pantalla completa y apaisado; un botón en la franja lateral permite entrar y salir.
+(function(){ if(!isTouch) return; const d=document.documentElement, D=document;
+  const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+  const can=()=>!!(d.requestFullscreen||d.webkitRequestFullscreen) && D.fullscreenEnabled!==false;
+  function goFs(){ if(isFs()||!can()) return; try{ const p=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen();
+      Promise.resolve(p).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}).then(()=>setTimeout(()=>{ fit(); rotCheck(); },300)); }catch(e){} }
+  function outFs(){ try{ (D.exitFullscreen||D.webkitExitFullscreen).call(D); }catch(e){} }
+  const b=D.createElement('div'); b.id='fsb'; b.setAttribute('role','button'); b.setAttribute('aria-label','Pantalla completa'); b.textContent='⛶';
+  b.style.cssText='position:fixed;z-index:60;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #FFC83D;background:#1f1b5ccc;color:#FFF6DE;font:700 22px sans-serif;align-items:center;justify-content:center;touch-action:none';
+  D.body.appendChild(b);
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); isFs()?outFs():goFs(); });
+  let asked=false; addEventListener('pointerdown',e=>{ if(asked||e.target===b) return; asked=true; goFs(); },true);
+  function place(){ const r=cv.getBoundingClientRect(), bar=innerWidth-r.right; if(!can()||bar<52){ b.style.display='none'; return; }
+    b.style.display='flex'; b.style.left=(r.right+(bar-44)/2)+'px'; b.style.top=Math.max(8,r.top+8)+'px'; b.textContent=isFs()?'✕':'⛶'; }
+  setInterval(place,400); addEventListener('resize',place); D.addEventListener('fullscreenchange',()=>setTimeout(()=>{ fit(); place(); },200));
+})();
