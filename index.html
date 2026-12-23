@@ -203,8 +203,14 @@ function touchLayout(){ if(!isTouch) return; const T=document.getElementById('to
   const inGame=(sc==='play'||sc==='mercado');
   if(side){ const xl=(bar-sz)/2, xr=r.right+(bar-sz)/2, y1=Math.max(8,r.top+8);
     put('tz',xl,y1,true); put('tg',xl,y1+(sz+gap),inGame); put('tm',xl,y1+2*(sz+gap),inGame);
-    put('tn',xr,y1+52,true); put('tv',xr,y1+52+(sz+gap),true); }
+    put('tn',xl,y1+3*(sz+gap),true); put('tv',xl,y1+4*(sz+gap),true); }
   else { ['tz','tg','tm','tn','tv'].forEach((id,i)=>put(id,x0+i*(sz+gap),y0,(id==='tz'||id==='tn'||id==='tv')||inGame)); }
+  /* acciones: con franja a la derecha van en columna DENTRO de la franja (saltar abajo), sin tapar el juego */
+  { const ids=['tj','tf','ts','tk','ta'], col=side && bar>=58, top=Math.max(8,r.top+8)+52, m=Math.max(8,innerHeight*0.026), g=6;
+    const s=col?Math.min(bar-12,(innerHeight-top-m-4*g)/5.18):0; let y=innerHeight-m;
+    ids.forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style;
+      if(!col||s<34){ st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; return; }
+      const w=i?s:s*1.18; y-=w; st.width=st.height=w+'px'; st.left=(r.right+(bar-w)/2)+'px'; st.top=y+'px'; st.right=st.bottom='auto'; st.fontSize=(s*0.3)+'px'; y-=g; }); }
   const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
 setInterval(touchLayout,150);
 document.querySelectorAll('.tb').forEach(b=>{
@@ -217,9 +223,7 @@ document.querySelectorAll('.tb').forEach(b=>{
 /* Varios dedos a la vez (caminar y saltar): en cada cambio se mira qué botón hay bajo CADA dedo. También vale deslizar el dedo de un botón a otro. */
 const TB_TOUCH=('ontouchstart' in window);
 if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')];
-  let dbg=null; if(window.NILO_PRUEBA){ dbg=document.createElement('div'); dbg.style.cssText='position:fixed;left:50%;bottom:2px;transform:translateX(-50%);z-index:99;color:#fff;background:rgba(0,0,0,.55);font:700 11px Nunito,sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(dbg); }
-  let nCan=0;
-  const sync=e=>{ if(dbg){ if(e.type==='touchcancel') nCan++; dbg.textContent='Dedos: '+e.touches.length+(nCan?' · cortes: '+nCan:''); } const act=new Set(); for(const t of e.touches){ const el=document.elementFromPoint(t.clientX,t.clientY), b=el&&el.closest?el.closest('.tb'):null; if(b) act.add(b); }
+  const sync=e=>{ const act=new Set(); for(const t of e.touches){ const el=document.elementFromPoint(t.clientX,t.clientY), b=el&&el.closest?el.closest('.tb'):null; if(b) act.add(b); }
     for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock(); } } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
     const tg=e.target; if(tg && tg.closest && tg.closest('.tb') && e.cancelable) e.preventDefault(); };
   for(const t of ['touchstart','touchmove','touchend','touchcancel']) document.addEventListener(t,sync,{passive:false,capture:true}); }
