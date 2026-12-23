@@ -1163,7 +1163,8 @@ function drawAburrido(x,y,s=1){ if(spr(IMG.aburrido,x,y+30*s+Math.sin(gt*2)*6,19
   g.restore(); }
 
 function portalCrop(p){ if(p._pc) return p._pc; if(!ok(IMG.plaza)) return null; const c=document.createElement('canvas'); c.width=220; c.height=330; const x=c.getContext('2d'); const kx=IMG.plaza.naturalWidth/W, ky=IMG.plaza.naturalHeight/H;
-  x.drawImage(IMG.plaza,(p.cx-110)*kx,140*ky,220*kx,330*ky,0,0,220,330); x.globalCompositeOperation='destination-in'; x.translate(110,165); x.scale(1,1.5); const gr=x.createRadialGradient(0,0,50,0,0,108); gr.addColorStop(0,'#000'); gr.addColorStop(1,'#0000'); x.fillStyle=gr; x.fillRect(-110,-110,220,220); return p._pc=c; }
+  const O0=PORTAL_OPEN[L.portals.indexOf(p)]; const pcx=O0?O0[0]:p.cx;
+  x.drawImage(IMG.plaza,(pcx-110)*kx,140*ky,220*kx,330*ky,0,0,220,330); x.globalCompositeOperation='destination-in'; x.translate(110,165); x.scale(1,1.5); const gr=x.createRadialGradient(0,0,50,0,0,108); gr.addColorStop(0,'#000'); gr.addColorStop(1,'#0000'); x.fillStyle=gr; x.fillRect(-110,-110,220,220); return p._pc=c; }
 // hueco real de cada arco pintado en la plaza: [centro x, arriba, abajo, medio ancho]
 const PORTAL_OPEN=[[262,262,432,43],[443,222,392,42],[639,212,382,46],[845,232,402,41],[1028,262,436,38]];
 function archPath(cx,top,bot,hw){ g.beginPath(); g.moveTo(cx-hw,bot); g.lineTo(cx-hw,top+hw); g.arc(cx,top+hw,hw,Math.PI,0); g.lineTo(cx+hw,bot); g.closePath(); }
@@ -1183,8 +1184,8 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
     else { const gl=g.createRadialGradient(cx,cyp,6,cx,cyp,120); gl.addColorStop(0,col+(p.near?'88':'44')); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.fillRect(cx-120,ay-20,240,ah+60);
       for(let i=0;i<7;i++){ const a=gt*2+i*0.9; g.fillStyle=i%2?'#ffffffdd':col; g.beginPath(); g.arc(cx+Math.cos(a)*(rx-6),cyp+Math.sin(a)*(ry-10),3,0,7); g.fill(); } }
     if(save.orbs[p.world] && ok(IMG.orb)) g.drawImage(IMG.orb,cx-18,O[1]-62+Math.sin(gt*3)*4,36,36);
-    g.font=`800 15px ${FONT_B}`; const tw=g.measureText(pnum+p.name).width+22; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,O[2]+8,tw,26,13); g.fill(); text(pnum+p.name,cx,O[2]+21,15,C.cream,'center');
-    if(p.near){ L._hint=[cx,ay-48,p.open?'↑ o tecla E para entrar':'Cerrado: falta el orbe anterior']; } return; }
+    g.font=`800 15px ${FONT_B}`; const tw=g.measureText(pnum+p.name).width+22; { const ly=O[1]-100; g.fillStyle='#1F1B5Cdd'; rr(cx-tw/2,ly,tw,26,13); g.fill(); text(pnum+p.name,cx,ly+13,15,C.cream,'center'); }
+    if(p.near){ L._hint=[cx,O[1]-124,p.open?'↑ o tecla E para entrar':'Cerrado: falta el orbe anterior']; } return; }
   g.fillStyle='#5b5e6e'; rr(x-14,y-14,p.w+28,p.h+14,40); g.fill(); g.strokeStyle=C.ink; g.lineWidth=4; rr(x-14,y-14,p.w+28,p.h+14,40); g.stroke();
   if(lit){ const sw=g.createRadialGradient(x+p.w/2,y+p.h/2,6,x+p.w/2,y+p.h/2,p.h*0.7); sw.addColorStop(0,'#ffffff'); sw.addColorStop(0.3,p.color); sw.addColorStop(1,C.ink); g.fillStyle=sw; rr(x,y,p.w,p.h,30); g.fill();
     for(let i=0;i<5;i++){ const a=gt*2+i*1.25; g.fillStyle='#ffffff88'; g.beginPath(); g.arc(x+p.w/2+Math.cos(a)*30,y+p.h/2+Math.sin(a)*50,4,0,7); g.fill(); } }
