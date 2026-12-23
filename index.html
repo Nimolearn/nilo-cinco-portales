@@ -234,7 +234,7 @@ const Sfx = (()=>{
   const MON_AS={fbat:'bat',gbat:'bat',sbat:'bat',sala:'ember',hop:'bolin',mole:'topo',slide:'pingu',flutter:'bat',hang:'bat'};
   const BOSSV={bosque:[150,'sawtooth',900,9],lago:[125,'sine',1400,7],volcan:[82,'sawtooth',520,15],cumbre:[105,'triangle',1100,6],gruta:[135,'sawtooth',600,22],castillo:[175,'square',700,5]};
   /* Sonidos grabados: assets/sfx/lista.json nombra los mp3 que hay. El que exista sustituye (o acompaña) al de código; el que falte, suena el de código. */
-  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',liana:'liana',fall:'nilo_caida'};
+  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',liana:'liana',crate:'caja',fall:'nilo_caida'};
   try{ fetch('assets/sfx/lista.json').then(r=>r.ok?r.json():[]).then(l=>{ for(const n of l){ const a=new Audio('assets/sfx/'+n+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ REC[n]=a; },{once:true}); } }).catch(()=>{}); }catch(e){}
   function rec(n,vol=1){ const a=REC[n]; if(!a) return false; if(muted) return true; try{ const c=a.cloneNode(); c.volume=Math.max(0,Math.min(1,0.75*sVol*vol)); c.play().catch(()=>{}); }catch(e){} return true; }
   const monT={};
