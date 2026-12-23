@@ -132,7 +132,7 @@ window.__extras = {get ride(){return ride;}, startRide, RIDE_COURSE, RIDE_LEN};
 //  y la oscuridad que se acerca si te quedas sin luz.
 // ============================================================
 loadImgs(['gruta_drop','gruta_ncart','gruta_ncart_low','gruta_rail','gruta_diana','gruta_diana_ok','gruta_sw_red','gruta_sw_green','gruta_cortada']);
-HINTS.dark.push('En la vagoneta, pulsa F cuando veas una diana: cambia la vía antes de la barrera.','Si te quedas a oscuras mucho rato, la oscuridad muerde. Enciende cristales.');
+HINTS.dark.push('En la vagoneta, pulsa F cuando veas una diana: cambia la vía antes de la barrera.','Si te quedas a oscuras mucho rato, la oscuridad muerde. Despierta luciérnagas.');
 function drawCartRider(){ if(!L || !L.cart || !P.cartOn || !ok(IMG.gruta_ncart)) return false;
   const low=P.crouch && ok(IMG.gruta_ncart_low), im=low?IMG.gruta_ncart_low:IMG.gruta_ncart, hh=low?112:146;
   const x=P.x+P.w/2-cam.x, y=P.y+P.h-cam.y+9+(P.onGround?Math.abs(Math.sin(gt*19))*-2.5:0), rot=P.onGround?Math.sin(gt*9)*0.015:clamp(P.vy/2600,-0.16,0.2);
@@ -175,7 +175,7 @@ function drawBarrierCode(x,gy,away){ g.save(); if(away){ g.translate(x+20,gy-62)
     // --- la oscuridad se acerca ---
     const b=L.boss, safe = P.cartOn || (b && b.state!=='sleep') || scene!=='play' || L.lights.some(l=>l.on && Math.hypot(l.x-pc.x,l.y-pc.y)<l.r*1.35);
     if(safe) lv.fear=Math.max(0,lv.fear-dt*1.4); else { lv.fear+=dt/(pw('light')?13:7.5);
-      if(lv.fear>0.5 && !lv.fearSaid){ lv.fearSaid=true; floatText(pc.x,pc.y-70,'La oscuridad se acerca... ¡enciende un cristal!',C.cream); Sfx.play('roll'); }
+      if(lv.fear>0.5 && !lv.fearSaid){ lv.fearSaid=true; floatText(pc.x,pc.y-70,'La oscuridad se acerca... ¡despierta una luciérnaga!',C.cream); Sfx.play('roll'); }
       if(lv.fear>=1){ lv.fear=0.5; lv.fearSaid=false; hurtPlayer(pc.x-P.face*30,'dark'); floatText(pc.x,pc.y-70,'¡La oscuridad muerde!',C.cream); } }
     if(lv.fear<0.2) lv.fearSaid=false; };
   const or=lv.onReset; lv.onReset=(soft)=>{ if(or) or(soft); lv.fear=0; for(const w of lv.sw){ if(w.x>L.cp.x){ w.hit=false; w.shot=false; w.broke=false; } } };

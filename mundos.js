@@ -226,7 +226,7 @@ HINTS.boss_gruta=['Don Topo solo es vulnerable cuando asoma: salta sobre él en 
 HINTS.air=['Busca las conchas que sueltan burbujas: ahí recuperas todo el aire.','Si vas justo de aire, usa el torpedo (tecla R) para llegar antes a las burbujas.'];
 HINTS.lava=['La lava te lanza hacia arriba: aprovecha el rebote para volver a una plataforma.','Espera a que el chorro de fuego se apague y pasa justo después.'];
 HINTS.ice=['En el hielo se frena tarde: suelta la dirección antes del borde.','Los carámbanos tiemblan antes de caer. Pasa cuando ya hayan caído.'];
-HINTS.dark=['Toca los cristales: se encienden y ya no se apagan.','En la vagoneta: ESPACIO para saltar y ↓ para agacharte.'];
+HINTS.dark=['Toca las luciérnagas: se encienden y ya no se apagan.','En la vagoneta: ESPACIO para saltar y ↓ para agacharte.'];
 HINTS.crush=['Las prensas bajan a ritmo fijo: cuenta y pasa cuando suben.','Las plataformas fantasma parpadean antes de desaparecer.'];
 function hazardHit(z,cause){ hurtPlayer(z.x+z.w/2,cause); }
 function updateExtras(dt,pb,pc){
@@ -359,8 +359,11 @@ function drawExtrasBack(){ if(!L.movers) return;
       if(z.warn){ g.globalAlpha=0.5+0.4*Math.sin(gt*20); outlined(z.fx>0?'» » »':'« « «',x+z.w/2,y+z.h/2,36,'#fff','#4a7fb5','center',6); g.globalAlpha=1; } } }
   for(const m of L.movers) drawPlatLike(m,'mover'); for(const c of L.crumbles) drawPlatLike(c,'crumble'); for(const b of L.blinks) drawPlatLike(b,'blink');
   for(const z of L.hazards) if(z.kind!=='lava') drawHazard(z);
-  for(const l of L.lights){ const x=l.x-cam.x, y=l.y-cam.y; if(x<-200||x>W+200) continue; const im=worldArt('crystal'); const pul=1+Math.sin(l.t*3)*0.05; if(l.on){ const gl=g.createRadialGradient(x,y,4,x,y,90); gl.addColorStop(0,'#E9DCFFcc'); gl.addColorStop(1,'#B48CFF00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,90,0,7); g.fill(); }
-    if(im){ g.save(); if(!l.on) g.filter='brightness(0.55) saturate(0.6)'; spr(im,x,y+34,70*pul); g.restore(); } else { g.fillStyle=l.on?'#E9DCFF':'#6a5acd'; g.beginPath(); g.moveTo(x,y-30*pul); g.lineTo(x+18,y); g.lineTo(x,y+30); g.lineTo(x-18,y); g.closePath(); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); } }
+  /* luciérnagas: un grupito de lucecitas (la imagen pintada de Chispa, en pequeño y verdosa) que revolotea; dormidas van apagadas y lentas */
+  for(const l of L.lights){ const x=l.x-cam.x, y=l.y-cam.y; if(x<-200||x>W+200) continue; const sp=l.on?1:0.35;
+    if(l.on){ const gl=g.createRadialGradient(x,y,4,x,y,90); gl.addColorStop(0,'#F4FFC0bb'); gl.addColorStop(1,'#C8FF6A00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,90,0,7); g.fill(); }
+    for(let k=0;k<5;k++){ const a=l.t*sp*(1.1+k*0.23)+k*1.9, rx=(k?24+k*7:8), ry=(k?16+k*4:6); const fx=x+Math.cos(a)*rx, fy=y+Math.sin(a*1.3+k)*ry, sc=(k?0.4:0.62)*(1+Math.sin(l.t*5+k)*0.08);
+      g.save(); g.filter=l.on?'hue-rotate(38deg) saturate(1.2) brightness(1.1)':'hue-rotate(38deg) saturate(0.45) brightness(0.5)'; g.globalAlpha=l.on?1:0.85; drawChispa(fx,fy,sc); g.restore(); } }
 }
 function drawPlayerExtra(){ if(!L.movers) return; if(L.cart && P.cartOn) drawCart(P.x+P.w/2-cam.x,P.y+P.h-cam.y); }
 function drawExtrasFront(){ if(!L.movers) return;
@@ -437,7 +440,7 @@ const WORLD_INTRO = {
   lago:[{who:'chispa',t:'El Lago Espejo. El Orbe de la Imaginación está en lo más hondo, con Farolón, el pez linterna.'},{who:'chispa',t:'Bajo el agua nadas con las flechas. ESPACIO te impulsa y la tecla R es tu torpedo. ¡Y vigila el aire!'}],
   volcan:[{who:'chispa',t:'El Volcán de Brasa. Magmo guarda el Orbe del Valor en el cráter.'},{who:'chispa',t:'La lava quema, pero también te lanza hacia arriba. Y ojo con las rocas que se deshacen.'}],
   cumbre:[{who:'chispa',t:'La Cumbre Helada. Arriba del todo, Ventisco el yeti duerme abrazado al Orbe de la Constancia.'},{who:'chispa',t:'El hielo resbala y el viento empuja. Agáchate con ↓ cuando sople fuerte.'}],
-  gruta:[{who:'chispa',t:'La Gruta de Cristal. Don Topo ha apagado todas las luces para esconder el Orbe del Ingenio.'},{who:'chispa',t:'Yo te alumbro un poco. Toca los cristales para encenderlos.'}],
+  gruta:[{who:'chispa',t:'La Gruta de Cristal. Don Topo ha apagado todas las luces para esconder el Orbe del Ingenio.'},{who:'chispa',t:'Yo te alumbro un poco. Toca las luciérnagas dormidas para despertarlas.'}],
   castillo:[{who:'chispa',t:'El Castillo Gris. Aquí vive el Sr. Aburrido. Lleva tantos años sin jugar que ya no recuerda cómo se hace.'},{who:'chispa',t:'Llevas contigo los cinco orbes. Vamos a devolverle la risa.'}],
 };
 function worldIntro(id){ const key='intro_'+id; if(save[key]||id==='bosque'&&save.orbs.bosque) return; const lines=WORLD_INTRO[id]; if(!lines) return; save[key]=true; persist(); dialog={i:0,lines,done:()=>{}}; scene='dialog'; }
@@ -873,7 +876,7 @@ function makeGruta(){
   b.block(-460,-600,80,1300); b.block(-400,-700,8700,720); // techo de la gruta (y=20)
   b.gnd(-400,1500); b.gnd(1280,1000); b.gnd(2460,1140); b.gnd(3760,640); b.gnd(4580,500); b.gnd(5240,400); b.gnd(5800,2500);
   stash(b,lv,G,false);
-  b.sign(170,'Toca los cristales: se encienden y ya no se apagan');
+  b.sign(170,'Toca las luciérnagas: se encienden y ya no se apagan');
   b.light(330,470); b.light(720,440); b.light(1010,470); b.gemRow(380,G-60,6,46); b.enemy('babosa',620,G-32);
   b.block(480,20,320,150); b.haz('drop',540,170,40,76); b.haz('drop',700,170,40,76);
   b.gemRow(1120,440,3,50,30); b.light(1400,460); b.enemy('topo',1500,G-44);
