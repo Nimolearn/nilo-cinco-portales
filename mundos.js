@@ -157,7 +157,7 @@ ENEMY_AI.hang=(e,dt,dx,dy,adx)=>{ e.warn=false;
 ENEMY_AI.mole=(e,dt,dx,dy,adx)=>{ e.warn=false; e.vx=dx>0?1:-1;
   if(e.mode==='calm'){ e.hidden=true; if(adx<560 && Math.abs(dy)<240 && e.cd<=0){ e.mode='warn'; e.mt=0.55; } }
   else if(e.mode==='warn'){ e.hidden=true; e.warn=true; if(e.mt<=0){ e.mode='up'; e.mt=0.45; e.hidden=false; } }
-  else if(e.mode==='up'){ if(e.mt<=0){ const tt=0.8; L.shots.push({x:e.x+e.w/2,y:e.y,vx:clamp(dx/tt,-480,480),vy:-520,t:0}); Sfx.play('jump'); e.mode='out'; e.mt=1.1; } }
+  else if(e.mode==='up'){ if(e.mt<=0){ const tt=0.8; L.shots.push({x:e.x+e.w/2,y:e.y,vx:clamp(dx/tt,-480,480),vy:-520,t:0}); Sfx.play('toss'); e.mode='out'; e.mt=1.1; } }
   else if(e.mode==='out'){ if(e.mt<=0){ e.mode='calm'; e.cd=1.6+Math.random(); e.hidden=true; } } };
 // ficha gris: hoja de examen que planea en zigzag hacia ti
 ENEMY_AI.flutter=(e,dt,dx,dy,adx)=>{ if(adx<520 && Math.abs(dy)<420){ e.x+=Math.sign(dx)*(e.sp||70)*dt; e.y+=clamp(dy,-1,1)*38*dt; } e.x+=Math.cos(e.t*2.4)*70*dt; e.y+=Math.sin(e.t*4.2)*46*dt; e.vx=Math.sign(dx)||-1; };
@@ -629,7 +629,7 @@ BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el
   think(b,dt,speed){ const aL=b.arenaL+170, aR=b.arenaR-170, top=140, bot=L.ground-130, py=clamp(P.y+P.h/2,top,bot);
     if(b.state==='idle'){ b.y=lerp(b.y,py,dt*1.4); b.face=P.x+P.w/2<b.x?-1:1;
       if(b.t<=0){ if(b.lastAtk!=='ink' && Math.random()<0.42){ b.state='ink'; b.t=0.6/speed; b.lastAtk='ink'; } else { b.state='aim'; b.t=0.95/speed; b.n=b.phase; b.lastAtk='charge'; b.dir=b.x>(b.arenaL+b.arenaR)/2?-1:1; b.face=b.dir; } } }
-    else if(b.state==='ink'){ if(b.t<=0){ const n=2+b.phase; for(let i=0;i<n;i++){ const a=Math.atan2(P.y+P.h/2-b.y,P.x+P.w/2-(b.x+b.face*120))+(i-(n-1)/2)*0.3; b.shots.push({x:b.x+b.face*120,y:b.y,vx:Math.cos(a)*220*speed,vy:Math.sin(a)*220*speed,t:0,r:17,life:5,col:'#3a2a5c'}); } Sfx.play('jump'); b.state='idle'; b.t=1.6/speed; } }
+    else if(b.state==='ink'){ if(b.t<=0){ const n=2+b.phase; for(let i=0;i<n;i++){ const a=Math.atan2(P.y+P.h/2-b.y,P.x+P.w/2-(b.x+b.face*120))+(i-(n-1)/2)*0.3; b.shots.push({x:b.x+b.face*120,y:b.y,vx:Math.cos(a)*220*speed,vy:Math.sin(a)*220*speed,t:0,r:17,life:5,col:'#3a2a5c'}); } Sfx.play('toss'); b.state='idle'; b.t=1.6/speed; } }
     else if(b.state==='aim'){ if(b.t>0.3) b.y=lerp(b.y,py,dt*3.5); if(b.t<=0){ b.state='charge'; Sfx.play('slam'); } }
     else if(b.state==='charge'){ b.x+=b.dir*800*speed*dt; if(Math.random()<0.8) bubbles(b.x-b.dir*150,b.y+rnd(-60,60),1);
       if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; if(b.n>0){ b.state='aim'; b.t=0.7/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=4.2; b.face=b.dir; } } }
@@ -724,7 +724,7 @@ BOSS.volcan={ barCol:'#FF7A3C', tip:'Salta sus ondas. Cuando se enfríe y se que
   outro:[{who:'volcan',t:'Brrr... ¿ya no quemo? Tenía tanto miedo de apagarme que no dejaba acercarse a nadie.'},{who:'volcan',t:'El valor no es no tener miedo, zorrito. Es saltar aunque tiemblen las patas. Toma el Orbe del Valor.'}],
   think(b,dt,speed){ const gy=b.gy, px=P.x+P.w/2;
     if(b.state==='idle'){ b.face=px<b.x?-1:1; if(b.t<=0){ if(b.lastAtk!=='throw'){ b.state='throw'; b.t=0.6/speed; b.lastAtk='throw'; } else { b.state='crouch'; b.t=0.55/speed; b.n=b.phase>=2?2:1; b.lastAtk='leap'; } } }
-    else if(b.state==='throw'){ if(b.t<=0){ const n=1+b.phase; for(let i=0;i<n;i++){ const tt=0.95+i*0.28, tx=px+(i-(n-1)/2)*150; b.shots.push({x:b.x+b.face*50,y:b.y-170,vx:(tx-b.x)/tt,vy:-760,g:1600,t:0,r:18,land:gy-10,col:'#FF7A3C',onLand:s=>{ burst(s.x,gy,10,'#FFD166',220,0.4,4,500); }}); } Sfx.play('jump'); b.state='idle'; b.t=1.5/speed; } }
+    else if(b.state==='throw'){ if(b.t<=0){ const n=1+b.phase; for(let i=0;i<n;i++){ const tt=0.95+i*0.28, tx=px+(i-(n-1)/2)*150; b.shots.push({x:b.x+b.face*50,y:b.y-170,vx:(tx-b.x)/tt,vy:-760,g:1600,t:0,r:18,land:gy-10,col:'#FF7A3C',onLand:s=>{ burst(s.x,gy,10,'#FFD166',220,0.4,4,500); }}); } Sfx.play('toss'); b.state='idle'; b.t=1.5/speed; } }
     else if(b.state==='crouch'){ if(b.t<=0){ b.state='leap'; b.jt=0; b.jx=b.x; b.tx=clamp(px,b.arenaL+110,b.arenaR-110); b.jd=0.95/speed; Sfx.play('spring'); } }
     else if(b.state==='leap'){ b.jt+=dt; const k=Math.min(1,b.jt/b.jd); b.x=lerp(b.jx,b.tx,k); b.y=gy-Math.sin(k*Math.PI)*400;
       if(k>=1){ b.y=gy; addShake(18); Sfx.play('slam'); burst(b.x,gy,26,'#FF9F43',360,0.5,6,600); for(const d of [-1,1]) b.shots.push({x:b.x+d*70,y:gy-18,vx:d*390*speed,vy:0,t:0,r:20,life:1.5,col:'#FFD166',wave:true}); b.n--; if(b.n>0){ b.state='crouch'; b.t=0.5/speed; } else { b.state='tired'; b.t=3.0; } } }
@@ -819,7 +819,7 @@ BOSS.cumbre={ barCol:'#7FC8FF', tip:'Salta por encima cuando ruede. Cuando choqu
   outro:[{who:'cumbre',t:'¡Achís! Perdona el frío, pequeño. Empezaba mil muñecos de nieve y no terminaba ninguno.'},{who:'cumbre',t:'La constancia es dar un paso más aunque resbales. Llévate el Orbe: te lo has ganado paso a paso.'}],
   think(b,dt,speed){ const gy=b.gy, px=P.x+P.w/2, aL=b.arenaL+90, aR=b.arenaR-90;
     if(b.state==='idle'){ b.face=px<b.x?-1:1; if(b.t<=0){ if(b.lastAtk!=='snow'){ b.state='snow'; b.t=0.6/speed; b.n=b.phase+1; b.lastAtk='snow'; } else { b.state='curl'; b.t=0.75/speed; b.n=b.phase>=2?2:1; b.dir=b.x>(b.arenaL+b.arenaR)/2?-1:1; b.face=b.dir; b.lastAtk='roll'; } } }
-    else if(b.state==='snow'){ if(b.t<=0){ const tt=0.9; b.shots.push({x:b.x+b.face*50,y:b.y-150,vx:(px-b.x)/tt,vy:-700,g:1600,t:0,r:17,land:gy-8,col:'#EAF6FF',onLand:s=>burst(s.x,gy,10,'#fff',200,0.4,4,500)}); Sfx.play('jump'); b.n--; if(b.n>0) b.t=0.5/speed; else { b.state='idle'; b.t=1.2/speed; } } }
+    else if(b.state==='snow'){ if(b.t<=0){ const tt=0.9; b.shots.push({x:b.x+b.face*50,y:b.y-150,vx:(px-b.x)/tt,vy:-700,g:1600,t:0,r:17,land:gy-8,col:'#EAF6FF',onLand:s=>burst(s.x,gy,10,'#fff',200,0.4,4,500)}); Sfx.play('toss'); b.n--; if(b.n>0) b.t=0.5/speed; else { b.state='idle'; b.t=1.2/speed; } } }
     else if(b.state==='curl'){ if(b.t<=0){ b.state='roll'; Sfx.play('roll'); } }
     else if(b.state==='roll'){ b.x+=b.dir*(470+b.phase*40)*speed*dt; b.rot=(b.rot||0)+b.dir*dt*12; if(Math.random()<0.6) parts.push({x:b.x-b.dir*40,y:gy-6,vx:-b.dir*80,vy:-80,life:0.35,max:0.35,color:'#fff',size:5,grav:300});
       if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*60,gy-60,24,'#fff',320,0.5,6,500); b.n--; if(b.n>0){ b.dir=-b.dir; b.state='curl'; b.t=0.55/speed; } else { b.state='dizzy'; b.t=3.0; b.face=-b.dir; } } }
@@ -907,7 +907,7 @@ BOSS.gruta={ barCol:'#B48CFF', tip:'Mira dónde tiembla la tierra y písale la c
     if(b.state==='idle'){ b.state='hide'; b.t=0.8; }
     if(b.state==='hide'){ if(b.t<=0){ let h; do{ h=Math.floor(Math.random()*5); }while(h===b.hole); b.hole=h; b.x=H2[h]; b.decoy=b.phase>=2?((h+2+Math.floor(Math.random()*2))%5):-1; b.state='peek'; b.t=0.75/speed; Sfx.play('roll'); } }
     else if(b.state==='peek'){ for(const hx of [H2[b.hole]].concat(b.decoy>=0?[H2[b.decoy]]:[])) if(Math.random()<0.6) parts.push({x:hx+rnd(-40,40),y:gy-2,vx:rnd(-60,60),vy:rnd(-220,-80),life:0.4,max:0.4,color:'#8b6a4a',size:rnd(3,6),grav:700}); if(b.t<=0){ b.state='up'; b.t=(2.0-b.phase*0.2); b.thrown=false; b.face=px<b.x?-1:1; Sfx.play('spring'); } }
-    else if(b.state==='up'){ b.face=px<b.x?-1:1; if(!b.thrown && b.t<(1.2-b.phase*0.2)){ b.thrown=true; const n=b.phase>=3?2:1; for(let i=0;i<n;i++){ const tt=0.85+i*0.3; b.shots.push({x:b.x,y:gy-120,vx:(px-b.x)/tt,vy:-720,g:1700,t:0,r:15,land:gy-8,col:'#8b7a6a',onLand:s=>burst(s.x,gy,8,'#8b7a6a',200,0.4,4,500)}); } Sfx.play('jump'); } if(b.t<=0){ b.state='hide'; b.t=0.7/speed; } } },
+    else if(b.state==='up'){ b.face=px<b.x?-1:1; if(!b.thrown && b.t<(1.2-b.phase*0.2)){ b.thrown=true; const n=b.phase>=3?2:1; for(let i=0;i<n;i++){ const tt=0.85+i*0.3; b.shots.push({x:b.x,y:gy-120,vx:(px-b.x)/tt,vy:-720,g:1700,t:0,r:15,land:gy-8,col:'#8b7a6a',onLand:s=>burst(s.x,gy,8,'#8b7a6a',200,0.4,4,500)}); } Sfx.play('toss'); } if(b.t<=0){ b.state='hide'; b.t=0.7/speed; } } },
   weak(b){ return b.state==='up' ? {x:b.x-70,y:b.y-138,w:140,h:86} : null; },
   body(){ return null; },
   head(b){ return {x:b.x,y:b.y-170}; },

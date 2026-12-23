@@ -53,7 +53,7 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
   { const c=minaCage(); if(c && !c.open){ const d=MINA_CAGE.z-m.z; if(d<1.8 && d>-1.8 && Math.abs(MINA_CAGE.l-m.lean)<0.6){ freeCage(c); m.gotCh=c.i; m.msg={t:'¡Chispita libre! Se viene contigo',life:1.8}; for(let i=0;i<18;i++) m.parts.push({x:MINA_CAGE.l*130+rnd(-50,50),y:rnd(-160,-40),vx:rnd(-260,260),vy:rnd(-380,-80),life:0.7,c:'#FFF3A6',s:rnd(3,7)}); } else if(d<60 && d>20 && !m.msg) m.msg={t:'¡Una chispita enjaulada! Inclínate hacia ella con '+(MINA_CAGE.l<0?'←':'→'),life:1.2}; } }
   if(m.arrow){ m.arrow.t+=dt*3.4; if(m.arrow.t>=1){ const f=m.arrow.f; f.choice=m.arrow.s; m.arrow=null; Sfx.play('check'); m.flashC=f.choice===f.safe?'#8DE08A':'#FF8A7A'; m.msg={t:f.choice===f.safe?'¡Vía libre!':'Esa vía está cortada... ¡cambia!',life:1.2}; } }
   if(m.end<=0) for(const o of MINA_COURSE.obs){ const d=o.z-m.z;
-    if(o.kind==='fork'){ if(o.done) continue; if(d<95 && d>7 && !m.arrow){ const s=pressed.left?-1:(pressed.right?1:0); if(s && s!==o.choice){ m.arrow={f:o,s,t:0}; Sfx.play('jump'); } }
+    if(o.kind==='fork'){ if(o.done) continue; if(d<95 && d>7 && !m.arrow){ const s=pressed.left?-1:(pressed.right?1:0); if(s && s!==o.choice){ m.arrow={f:o,s,t:0}; Sfx.play('toss'); } }
       if(d<=0){ o.done=true; const ch=o.choice===null?-o.safe:o.choice; m.swerve=ch*1.6; if(ch!==o.safe){ minaHurt(o.choice===null?'¡Vía cortada! En la bifurcación pulsa ← o → hacia el túnel azul':'¡Vía cortada!'); for(let i=0;i<24;i++) m.parts.push({x:rnd(-160,160),y:rnd(-200,0),vx:rnd(-300,300),vy:rnd(-400,-60),life:0.7,c:'#8d7bd6',s:rnd(4,9)}); if(mina&&m.dead>0) return; } else { Sfx.play('ok'); } }
       continue; }
     if(d>1.6||d<-1.6||o.hit===m) continue;

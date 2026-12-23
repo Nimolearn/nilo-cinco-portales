@@ -9,7 +9,7 @@ function pesNear(){ return pesOn() && Math.abs(P.x+P.w/2-(PES.x-72))<46 && !merc
 function pesSay(t,c){ PES.msg={t,c:c||'#FFF6DE',life:2.6}; }
 function pescaUpdate(dt){ if(!pesOn()) return false; if(PES.msg){ PES.msg.life-=dt; if(PES.msg.life<=0) PES.msg=null; } const F=PES.f;
   if(!F){ if(pesNear() && pressed.act){ const D=pesDay(); if(D.n>=PES.max){ pesSay('Los peces descansan hasta mañana.'); Sfx.play('ko'); return true; } if((save.wallet||0)<PES.cost){ pesSay('Hacen falta '+PES.cost+' gemas para el cebo.'); Sfx.play('ko'); return true; }
-      save.wallet-=PES.cost; D.n++; persist(); PES.f={st:'wait',t:0,bite:rnd(1.3,3.6),k:0}; P.face=1; P.vx=0; Sfx.play('jump'); return true; } return false; }
+      save.wallet-=PES.cost; D.n++; persist(); PES.f={st:'wait',t:0,bite:rnd(1.3,3.6),k:0}; P.face=1; P.vx=0; Sfx.play('toss'); return true; } return false; }
   F.t+=dt; P.vx=0; P.face=1; P.onGround=true;
   if(F.st==='wait'){ if(pressed.act && F.t>0.35){ F.st='miss'; F.t=0; pesSay('¡Demasiado pronto! El pez se ha asustado.'); Sfx.play('ko'); } else if(F.t>=F.bite){ F.st='bite'; F.t=0; Sfx.play('gem'); } }
   else if(F.st==='bite'){ if(pressed.act){ let r=Math.random(), pz=PES_PRIZE[0]; for(const q of PES_PRIZE){ if(r<q.p){ pz=q; break; } r-=q.p; } F.st='catch'; F.t=0; F.pz=pz; if(pz.n){ save.wallet=(save.wallet||0)+pz.n; persist(); Sfx.play('win'); } else Sfx.play('crate'); pesSay(pz.t,pz.n?'#BFF5C9':'#FFF6DE'); }

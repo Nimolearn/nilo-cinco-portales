@@ -167,7 +167,7 @@ function drawBarrierCode(x,gy,away){ g.save(); if(away){ g.translate(x+20,gy-62)
   const pt=lv.tick; lv.tick=(dt,pb,pc)=>{ if(pt) pt(dt,pb,pc);
     // --- dianas ---
     if(P.cartOn){ const tg=lv.sw.find(w=>!w.hit && !w.shot && w.tx>P.x-30 && w.tx-P.x<620);
-      if((pressed.fire||pressed.act||pressed.spin)){ if(tg){ tg.shot=true; lv.arrows.push({x:pc.x+20,y:pc.y-30,w:tg,t:0}); Sfx.play('jump'); } }
+      if((pressed.fire||pressed.act||pressed.spin)){ if(tg){ tg.shot=true; lv.arrows.push({x:pc.x+20,y:pc.y-30,w:tg,t:0}); Sfx.play('toss'); } }
       for(const w of lv.sw){ if(!w.hit && !w.broke && P.x+P.w>w.x-6 && P.x<w.x+60){ w.broke=true; hurtPlayer(w.x+80,'dark'); addShake(14); Sfx.play('crate'); burst(w.x+30,G-40,26,'#8d7bd6',340,0.6,7,800); floatText(w.x,G-150,'¡Vía cortada! Dispara antes a la diana (F)',C.cream); } } }
     for(const a of lv.arrows){ a.t+=dt*4.2; const k=Math.min(1,a.t); a.cx=lerp(a.x,a.w.tx,k); a.cy=lerp(a.y,a.w.ty,k)-Math.sin(k*Math.PI)*46;
       if(k>=1 && !a.done){ a.done=true; a.w.hit=true; a.w.t=0; Sfx.play('check'); Sfx.play('ok'); burst(a.w.tx,a.w.ty,22,'#8DE08A',300,0.5,5,300); floatText(a.w.tx,a.w.ty-60,'¡Cambio de vía!',C.mint); } }

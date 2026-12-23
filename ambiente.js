@@ -34,3 +34,6 @@ function volSet(k,v){ save[k]=Math.max(0,Math.min(10,v)); persist(); volApply();
       for(const [x,ch] of [[72,'−'],[396,'+']]){ g.fillStyle=C.cream; rr(x,B.y+26,40,40,12); g.fill(); text(ch,x+20,B.y+46,26,C.ink,'center',FONT_T); }
       for(let i=0;i<10;i++){ g.fillStyle=i<v?C.sun:'#ffffff2e'; rr(120+i*27.2,B.y+32,21,28,6); g.fill(); } }
     text('Pulsa − o +, o toca la barra',254,640,14,'#cfc8ee','center',FONT_B,700); }; }
+
+// Voz de Nilo al empezar a planear ("¡Wii!"), como mucho una vez cada 2 s.
+{ const upW=update; let was=false, last=-9; update=function(dt){ upW(dt); const gl=scene==='play' && !!P.gliding; if(gl && !was && gt-last>2){ last=gt; Sfx.play('wii'); } was=gl; }; }
