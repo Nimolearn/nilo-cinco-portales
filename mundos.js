@@ -189,15 +189,15 @@ function updateSwim(dt){
   if(!P.wasSwim){ P.wasSwim=true; if(P.rolling>0){ P.dvx=P.face*640; P.dvy=120; } /* si entra rodando, el torpedo sigue hacia donde mira */ burst(P.x+P.w/2,L.waterY,18,'#DDF6FF',300,0.5,5,500); Sfx.play('land'); P.vy*=0.45; }
   P.swim=true; P.pound=false; P.crouch=false; P.onGround=false; P.anim+=dt; P.runPh=(P.runPh||0)+dt*(6+Math.hypot(P.vx,P.vy)*0.02);
   if(P.inv>0) P.inv-=dt; if(P.rollCd>0) P.rollCd-=dt; if(P.spinCd>0) P.spinCd-=dt; P.spinUsed=0; P.djUsed=false;
-  const SPR = save.up.spin?120:86;
+  const SPR = [86,98,110,120][upLv('spin')];
   if(P.spin>0){ P.spin-=dt; if(P.spin<=0) P.spinCd=0.25; for(const e of L.enemies) if(e.alive && !e.hidden && Math.hypot(e.x+e.w/2-(P.x+P.w/2),e.y+e.h/2-(P.y+P.h/2))<SPR) killEnemy(e); for(const c of L.crates) if(c.alive && Math.hypot(c.x+c.w/2-(P.x+P.w/2),c.y+c.h/2-(P.y+P.h/2))<SPR-6) breakCrate(c); }
-  if(pressed.spin && !(P.spin>0) && (P.spinCd||0)<=0 && P.rolling<=0){ P.spin=save.up.spin?0.62:0.42; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,8); }
+  if(pressed.spin && !(P.spin>0) && (P.spinCd||0)<=0 && P.rolling<=0){ P.spin=[0.42,0.5,0.56,0.62][upLv('spin')]; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,8); }
   P.fireCd=(P.fireCd||0)-dt;
   if(pressed.fire && !save.up.fire) floatText(P.x+P.w/2,P.y-30,'Bajo el agua el fuego se apaga',C.cream);
   else if(pressed.fire && P.fireCd<=0){ P.fireCd=1; floatText(P.x+P.w/2,P.y-30,'¡Pssss! Bajo el agua se apaga',C.cream); bubbles(P.x+P.w/2+P.face*30,P.y+P.h/2,10); }
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0){ P.rolling=0.42; const l=Math.hypot(dx,dy); P.dvx=(l?dx/l:P.face)*640; P.dvy=(l?dy/l:0)*640; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,10); }
   if(P.rolling>0){ if(!isFinite(P.dvx)||!isFinite(P.dvy)){ P.dvx=P.face*640; P.dvy=0; } P.rolling=Math.min(P.rolling,0.42)-dt; const k=0.45+0.55*Math.max(0,P.rolling/0.42); P.vx=P.dvx*k; P.vy=P.dvy*k; if(P.rolling<=0) P.rollCd=0.35; if(Math.random()<0.6) bubbles(P.x+P.w/2-P.face*20,P.y+P.h/2,1); }
-  else { if(save.up.run){ for(const d of ['left','right','up','down']) if(pressed[d]){ if(P._tapD===d && gt-(P._tapT||0)<0.3){ if(!P.sprint){ P.sprint=true; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,8); } } P._tapD=d; P._tapT=gt; } if(keys.sprint && (dx||dy) && !P.sprint){ P.sprint=true; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,8); } if(!dx && !dy) P.sprint=false; } const sk=P.sprint?1.5:1; P.vx=lerp(P.vx,dx*255*sk,dt*7); P.vy=lerp(P.vy,dy*235*sk+(dy||dx?0:38),dt*7); if(P.sprint && Math.random()<0.25) bubbles(P.x+P.w/2-P.face*24,P.y+P.h/2,1); if(dx && dx!==P.face){ P.face=dx; P.sx=0.55; }
+  else { if(save.up.run){ for(const d of ['left','right','up','down']) if(pressed[d]){ if(P._tapD===d && gt-(P._tapT||0)<0.3){ if(!P.sprint){ P.sprint=true; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,8); } } P._tapD=d; P._tapT=gt; } if(keys.sprint && (dx||dy) && !P.sprint){ P.sprint=true; Sfx.play('roll'); bubbles(P.x+P.w/2,P.y+P.h/2,8); } if(!dx && !dy) P.sprint=false; } const sk=P.sprint?[1,1.2,1.35,1.5][upLv('run')]:1; P.vx=lerp(P.vx,dx*255*sk,dt*7); P.vy=lerp(P.vy,dy*235*sk+(dy||dx?0:38),dt*7); if(P.sprint && Math.random()<0.25) bubbles(P.x+P.w/2-P.face*24,P.y+P.h/2,1); if(dx && dx!==P.face){ P.face=dx; P.sx=0.55; }
     if(pressed.jump){ P.vy=Math.min(P.vy,-340); P.sx=0.8; P.sy=1.25; Sfx.play('jump'); bubbles(P.x+P.w/2,P.y+P.h,4); } else if(keys.jump) P.vy=Math.min(P.vy,-150); }
   // corrientes
   let cx=0, cy=0; const pb={x:P.x,y:P.y,w:P.w,h:P.h};
@@ -232,7 +232,7 @@ function hazardHit(z,cause){ hurtPlayer(z.x+z.w/2,cause); }
 function updateExtras(dt,pb,pc){
   P.gliding=false;
   if(P.onGround||P.swim) P.glideT=0;
-  { const sup=!!save.up.cape, cap=sup?130:170, maxT=sup?1.7:0.8;   /* planeo con aguante: no sirve para saltarse tramos enteros */ if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && L.id!=='hub' && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.vx=clamp(P.vx,-270,270); P.gliding=true; P.capeSup=sup; P.glideMax=maxT; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
+  { const cl=upLv('cape'), sup=cl>0, cap=[170,155,142,130][cl], maxT=[0.8,1.1,1.4,1.7][cl];   /* planeo con aguante: no sirve para saltarse tramos enteros */ if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && L.id!=='hub' && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.vx=clamp(P.vx,-270,270); P.gliding=true; P.capeSup=sup; P.glideMax=maxT; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
   if(P.gliding && Math.random()<0.3) parts.push({x:P.x+P.w/2-P.face*18,y:P.y+14,vx:-P.face*40,vy:-30,life:0.35,max:0.35,color:'#8FD3FFcc',size:4,grav:0});
   if(!L.movers) return false;
   const pbx = P.crouch ? {x:P.x,y:P.y+26,w:P.w,h:P.h-26} : pb;

@@ -28,9 +28,9 @@ function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.crouc
   P.vy=Math.min(1500,P.vy+2300*dt); const flip=Math.max(0,(P.flipT||0)-dt); let glide=false;
   if(P.onGround){ P.djUsed=false; P.glideT=0; }
   if((pressed.jump) && P.onGround){ P.vy=-(jumpV||780); P.onGround=false; Sfx.play('jump'); }
-  else if(pressed.jump && !P.onGround && save.up.dj && !P.djUsed){ P.djUsed=true; { const dv=-(jumpV||780)*0.86; P.vy=P.vy<dv+200? P.vy-420 : dv; } Sfx.play('jump'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180); salaZero(); P.flipT=0.42; P.anim=(P.anim||0)+dt; return; }
+  else if(pressed.jump && !P.onGround && save.up.dj && !P.djUsed){ P.djUsed=true; { const dv=-(jumpV||780)*[0.86,0.62,0.75,0.86][upLv('dj')]; P.vy=P.vy<dv+200? P.vy-420 : dv; } Sfx.play('jump'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180); salaZero(); P.flipT=0.42; P.anim=(P.anim||0)+dt; return; }
   if(P.vy>=0||P.onGround) P.spring=false; if(!keys.jump && P.vy<-260 && !P.spring) P.vy=-260;
-  { const sup=!!save.up.cape, cap=sup?120:170, maxT=sup?4:0.9; if(pw('glide') && !P.onGround && keys.jump && P.vy>=cap && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; glide=true; P.capeSup=sup; } }
+  { const cl=upLv('cape'), sup=cl>0, cap=[170,150,135,120][cl], maxT=[0.9,1.9,2.9,4][cl]; if(pw('glide') && !P.onGround && keys.jump && P.vy>=cap && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; glide=true; P.capeSup=sup; } }
   P.anim=(P.anim||0)+dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032); salaZero(); P.flipT=flip; P.gliding=glide; }
 
 function updateSala(dt){ const s=sala; s.t+=dt; if(s.flash>0) s.flash-=dt; if(s.shake>0) s.shake=Math.max(0,s.shake-dt*24); if(s.msg){ s.msg.life-=dt; if(s.msg.life<=0) s.msg=null; }

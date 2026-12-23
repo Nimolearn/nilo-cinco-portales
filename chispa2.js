@@ -3,16 +3,16 @@
 // ch_aviso: Chispa avisa con un "!" y una flecha cuando hay algo escondido cerca (jaulas, losas agrietadas, zonas secretas).
 { const at=SHOP.findIndex(it=>it.id==='heart')+1;
   SHOP.splice(at,0,
-    {id:'ch_escudo', name:'Chispa escudo', desc:'Una vez por mundo, Chispa para un golpe por ti.', price:350, kind:'up', icon:'ch_escudo'},
+    {id:'ch_escudo', name:'Chispa escudo', desc:'Una vez por mundo, Chispa para un golpe por ti.', price:400, kind:'up', icon:'ch_escudo'},
     {id:'ch_cura', name:'Chispa sanadora', desc:'Una vez por mundo, si te queda un corazón, Chispa te da otro.', price:300, kind:'up', icon:'ch_cura'},
     {id:'ch_aviso', name:'Chispa rastreadora', desc:'Chispa te avisa cuando hay algo escondido cerca.', price:200, kind:'up', icon:'ch_aviso'},
-    {id:'luck', name:'Cofre sorpresa', desc:'Dentro hay gemas o una skin. Ábrelo cuantas veces quieras.', price:60, kind:'up', icon:'luck', again:true}); }
+    {id:'luck', name:'Cofre sorpresa', desc:'Dentro hay gemas o una skin. Ábrelo cuantas veces quieras.', price:50, kind:'up', icon:'luck', again:true}); }
 const LUCK={t:0};
 function luckOpen(it){ if((save.wallet||0)<it.price){ Sfx.play('ko'); shopMsg={t:`Te faltan ${it.price-(save.wallet||0)} gemas. ¡Cruza un portal a por más!`,c:'#A0213F',life:2}; return; }
   save.wallet-=it.price; LUCK.t=1.6; const r=Math.random(); let msg;
   const pool=SHOP.filter(s=>(s.kind==='skin'||s.kind==='cskin') && !s.secret && !shopOwned(s));
   if(r<0.09 && pool.length){ const s=pool[Math.floor(Math.random()*pool.length)]; if(s.kind==='skin'){ save.skins[s.id]=true; save.skin=s.id; } else { (save.cskins||(save.cskins={}))[s.id]=true; save.cskin=s.id; } msg='¡PREMIO GORDO! '+s.name.replace('Skin: ','Skin de ').replace('Chispa: ','Chispa color ')+'. Ya la llevas puesta.'; Sfx.play('win'); flash=0.3; }
-  else { const n=r<0.32?10:(r<0.62?30:(r<0.88?60:140)); save.wallet+=n; msg=n>=140?'¡Menudo tesoro! +'+n+' gemas':(n>=60?'¡Buen premio! +'+n+' gemas':(n>=30?'+'+n+' gemas. No está mal.':'Solo '+n+' gemas... ¡otra vez será!')); Sfx.play(n>=60?'win':'gem'); if(n>=60) flash=0.2; }   /* cuesta 60 y da 44 de media: gasta gemas, con la gracia del premio gordo */
+  else { const n=r<0.32?10:(r<0.62?30:(r<0.88?60:140)); save.wallet+=n; msg=n>=140?'¡Menudo tesoro! +'+n+' gemas':(n>=60?'¡Buen premio! +'+n+' gemas':(n>=30?'+'+n+' gemas. No está mal.':'Solo '+n+' gemas... ¡otra vez será!')); Sfx.play(n>=60?'win':'gem'); if(n>=60) flash=0.2; }   /* cuesta 50 y da 44 de media: gasta gemas, con la gracia del premio gordo */
   Sfx.play('open'); shopMsg={t:msg,c:'#1E6B4A',life:2.6}; persist(); }
 function chHidden(){ if(!L||L.id==='hub') return null; const px=P.x+P.w/2, py=P.y+P.h/2; let best=null, bd=1e9; const see=(x,y)=>{ const dx=x-px, dy=y-py; if(Math.abs(dx)<520 && Math.abs(dy)<420){ const d=Math.hypot(dx,dy); if(d<bd){ bd=d; best={x,y,d}; } } };
   if(L.cages) for(const c of L.cages) if(!c.open) see(c.x+c.w/2,c.y+c.h/2);
