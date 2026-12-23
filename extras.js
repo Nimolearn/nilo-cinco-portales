@@ -44,7 +44,9 @@ function rideAfter(){ if(L.rideWall) return; const G=L.ground; L.rideWall={x:709
   const pt=L.tick; L.tick=(dt,a,b)=>{ if(pt) pt(dt,a,b); L.rideRest=(L.rideRest||0)+dt; if(P.x<7400 && !L.rideSaid && L.rideRest>1){ L.rideSaid=true; floatText(7420,L.ground-200,'El alud ha tapado el camino',C.cream); } }; }
 function updateRide(dt){ const r=ride; if(pressed.pause && r.end<=0 && r.dead<=0){ r.paused=!r.paused; Sfx.play('check'); } if(r.paused){ if(pressed.album){ r.paused=false; ride=null; scene='play'; Sfx.music(L.music||'forest'); startLevel('hub'); } return; } r.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts;
   if(r.dead>0){ r.dead-=dt; r.speed=lerp(r.speed,0,dt*4); r.z+=r.speed*dt; if(r.dead<=0) endRide(false); return; }
-  const vmax = 36 + 10*clamp(r.z/RIDE_LEN,0,1); r.speed = Math.min(vmax, r.speed + dt*(r.speed<vmax*0.7?16:5)); r.z += r.speed*dt;
+  const vmax = 36 + 10*clamp(r.z/RIDE_LEN,0,1); /* frenar: con ↓ (o S) Témpano clava las pezuñas y baja a algo más de la mitad, para dar tiempo a esquivar */
+  const brake=keys.down && r.end<=0, vtop=brake?vmax*0.58:vmax; r.braking=brake; if(r.speed>vtop) r.speed=Math.max(vtop, r.speed-dt*46); else r.speed = Math.min(vtop, r.speed + dt*(r.speed<vmax*0.7?16:5)); r.z += r.speed*dt;
+  if(brake && r.y<=0 && Math.random()<0.7) r.parts.push({x:rnd(-60,60),y:0,vx:rnd(-220,220),vy:rnd(-220,-90),life:0.45,s:rnd(5,10)});
   // dirección
   const dir=(keys.right?1:0)-(keys.left?1:0); r.vx = lerp(r.vx, dir*2.7, dt*(dir?9:12)); r.x = clamp(r.x + r.vx*dt, -1.3, 1.3); if(dir) r.face=dir; if(Math.abs(r.x)>=1.3) r.vx=0;
   // salto
@@ -108,7 +110,7 @@ function drawRide(){ const r=ride, hy=RIDE_HY, sh=r.shake?rnd(-r.shake,r.shake):
   g.strokeStyle='#ffffffbb'; g.lineWidth=2.5; g.lineCap='round'; for(let i=0;i<22;i++){ const t=((gt*1.6+i/22+(i*0.37)%1)%1), a=(i*2.399)%6.283, rr0=60+t*t*760, x=W/2+Math.cos(a)*rr0*1.25, y=hy+40+Math.sin(a)*rr0*0.75; g.globalAlpha=t*0.8; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*24*t,y+Math.sin(a)*14*t); g.stroke(); } g.globalAlpha=1; g.lineCap='butt';
   g.restore();
   drawHUD(); drawBanner();
-  if(r.t<5 && r.t>2.2){ g.globalAlpha=clamp((5-r.t)*2,0,1)*clamp((r.t-2.2)*3,0,1); g.fillStyle='#1F1B5Cdd'; rr(W/2-300,104,600,46,23); g.fill(); text(isTouch?'◀ ▶ para esquivar  ·  botón de salto para troncos y grietas':'← → para esquivar  ·  ESPACIO para saltar troncos y grietas',W/2,127,18,C.cream,'center'); g.globalAlpha=1; }
+  if(r.t<7 && r.t>2.2){ g.globalAlpha=clamp((7-r.t)*2,0,1)*clamp((r.t-2.2)*3,0,1); g.fillStyle='#1F1B5Cdd'; rr(W/2-370,104,740,46,23); g.fill(); text(isTouch?'◀ ▶ para esquivar  ·  salto para troncos y grietas  ·  ▼ para frenar':'← → para esquivar  ·  ESPACIO para saltar  ·  ↓ para frenar un poco',W/2,127,18,C.cream,'center'); g.globalAlpha=1; }
   if(r.end>0){ g.fillStyle='rgba(255,255,255,'+clamp((r.end-0.5)/0.9,0,1)+')'; g.fillRect(0,0,W,H); }
   if(r.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  Q para salir a la plaza',W/2,H/2+30,22,C.cream,'center'); }
   drawSoundBtns(); }
