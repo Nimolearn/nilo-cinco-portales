@@ -45,3 +45,7 @@ function volSet(k,v){ save[k]=Math.max(0,Math.min(10,v)); persist(); volApply();
 
 // Tragón, el pez que persigue en el Lago: gruñe mientras dura la persecución.
 { const upT=update; let nx=0; update=function(dt){ upT(dt); if(scene==='play' && L && L.id==='lago' && L.chase && L.chase.active && !L.chase.done && gt>nx){ nx=gt+2.4; Sfx.play('tragon'); } }; }
+// Mina: traqueteo de vagoneta todo el viaje. Jabalí: un gruñido de vez en cuando mientras lo cabalgas.
+{ const upM=update; let mv=0, jt=2;
+  update=function(dt){ upM(dt); mv=lerp(mv,scene==='mina'?0.7:0,Math.min(1,dt*4)); Sfx.amb('mine',mv);
+    if(scene==='ride'){ jt-=dt; if(jt<=0){ jt=3+Math.random()*3; Sfx.rec(Math.random()<0.5?'jabali':'jabali2') || Sfx.rec('jabali'); } } else jt=1.2; }; }
