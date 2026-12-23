@@ -12,10 +12,10 @@ function castilloExtra(lv,b,G){ const X=C2.x0;
   sl.forEach((s,i)=>{ b.crumble(X+s[0],s[1],s[2]); b.gem(X+s[0]+s[2]/2,s[1]-70); });
   b.blink(X+1230,470,100,2.4,0,0.62);
   // 2) la barra del techo
-  b.gnd(X+1370,270); b.check(X+1440); b.block(X+1540,G-70,100,70); b.sign(X+1530,'Salta y agárrate a la barra. ← → avanzas, ↓ te sueltas. Cuidado con lo que baja del techo');
+  b.gnd(X+1340,300); b.check(X+1400); b.block(X+1540,G-70,100,70); b.sign(X+1450,'Agárrate a la barra: ← → avanzas, ↓ te sueltas. Espera a que suba cada serpiente');
   lv.bar={x0:X+1550,x1:X+2520,y:G-196,on:false,cd:0,sw:0};
   lv.solids.push({x:X+1550-170,y:G-196-168-900,w:2520-1550+340,h:900,nodraw:true});   /* el techo es sólido */
-  lv.snakes=[X+1900,X+2110,X+2330].map((x,i)=>({x,per:2.5-i*0.2,ph:i*0.9,t:0,k:0}));
+  lv.snakes=[X+1810,X+1990,X+2170,X+2350].map((x,i)=>({x,per:2.6,ph:i*0.75,t:0,k:0}));   /* cuatro, desfasadas: no se pasa de corrido, hay que esperar el hueco */
   b.gemRow(X+1700,G-150,3,60); b.gemRow(X+1990,G-150,2,50); b.gemRow(X+2200,G-150,2,50); b.gemRow(X+2420,G-150,2,50);
   // 3) cerrojos de pitidos
   b.gnd(X+2540,2800); b.check(X+2610); b.sign(X+2700,'Cerrojos de pitidos: pi, pi, pi en rojo... y pulsa W justo en el pi VERDE');
@@ -63,9 +63,9 @@ function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2; if(lv.falls) c2Falls(lv,dt)
   if(br.on){ if(keys.down || pressed.jump || px<br.x0-6 || px>br.x1+6 || P.onGround){ br.on=false; br.cd=0.45; if(pressed.jump) P.vy=-380; }
     else { P.y=br.y+2; P.vy=0; P.vx=clamp(P.vx,-150,150); P.gliding=true; P.rolling=0; br.sw+=Math.abs(P.vx)*dt*0.03; P.safe=null; } }
   for(const s of lv.snakes){ s.t+=dt; const c=(s.t+s.ph)%s.per; // 0-0.6 aviso, 0.6-0.85 baja, 0.85-1.35 abajo, luego sube
-    let k=0; if(c>0.6 && c<0.85) k=(c-0.6)/0.25; else if(c>=0.85 && c<1.35) k=1; else if(c>=1.35 && c<1.75) k=1-(c-1.35)/0.4; s.warn=c>0.1&&c<=0.6;
+    let k=0; if(c>0.6 && c<0.85) k=(c-0.6)/0.25; else if(c>=0.85 && c<1.75) k=1; else if(c>=1.75 && c<2.15) k=1-(c-1.75)/0.4; s.warn=c>0.1&&c<=0.6;
     if(k===1 && s.k<1 && Math.abs(s.x-px)<620) Sfx.play('ko'); s.k=k;
-    if(k>0.55 && Math.abs(px-s.x)<34 && P.y<br.y+150*k && P.y+P.h>br.y-20 && P.inv<=0){ br.on=false; br.cd=0.6; hurtPlayer(s.x,'enemy'); } }
+    if(k>0.55 && Math.abs(px-s.x)<34 && P.y<br.y+150*k && P.y+P.h>br.y-20){ const was=br.on; br.on=false; br.cd=0.6; if(P.inv<=0) hurtPlayer(s.x,'enemy'); else if(was){ P.vx=(px<s.x?-1:1)*240; P.vy=120; } }   /* aunque parpadees tras un golpe, la serpiente te suelta de la barra */ }
   // ---- cerrojos de pitidos ----
   for(const k of lv.locks){ if(k.done){ if(k.open<1){ k.open=Math.min(1,k.open+dt*2.2); k.solid.y=G-330+k.open*340; if(k.open>=1) k.solid.h=0; } continue; }
     const near=px>k.x-230 && px<k.x+10 && Math.abs((P.y+P.h)-G)<120; k.near=near; if(k.boom>0){ k.boom-=dt; continue; }

@@ -1443,7 +1443,7 @@ function drawHUDArt(){
   // el relleno va por DETRÁS de la rama, un poco más grande que su hueco: la madera tapa los bordes
   { const tx=bx+24, tw=bw-26, ty=by+bh*0.33, th=bh*0.38; g.fillStyle='#2A1A12cc'; g.fillRect(tx,ty,tw,th); const gr=g.createLinearGradient(px,0,px+pw,0); gr.addColorStop(0,'#7BD88F'); gr.addColorStop(1,'#FFD166'); g.fillStyle=gr; g.fillRect(tx,ty,(px+pw*prog)-tx,th); g.fillStyle='#ffffff33'; g.fillRect(tx,ty+4,(px+pw*prog)-tx,5); }
   g.drawImage(IMG.hud_branch,bx,by,bw,bh);
-  for(const cp of L.checkpoints){ const cx=px+pw*clamp(cp.x/end,0,1); g.globalAlpha=cp.on?1:0.55; g.drawImage(IMG.hud_acorn,cx-9,py-12,18,22); g.globalAlpha=1; }
+  /* las bellotas (puntos de guardado) ya no se pintan en la rama: llenaban y no se entendían */
   for(const ch of L.chests){ if(ch.hidden && ch.state==='closed') continue; const cx=px+pw*clamp(ch.x/end,0,1); g.save(); if(ch.state==='gray') g.filter='grayscale(1)'; g.globalAlpha=ch.state==='open'?0.45:1; g.drawImage(IMG.hud_chest,cx-12,py-11,24,22); g.restore(); if(ch.state==='open'){ g.fillStyle='#5BD66A'; g.beginPath(); g.arc(cx+8,py+8,6,0,7); g.fill(); text('✓',cx+8,py+8,10,'#fff','center'); } }
   if(L.cross){ const cx=px+pw*clamp(L.cross.x/end,0,1); g.save(); if(L.cross.state==='gray') g.filter='grayscale(1)'; g.drawImage(IMG.hud_flower,cx-12,py-12,24,24); g.restore(); }
   { const bi=(L.boss&&L.boss.kind)? bossIcon() : IMG.boss_roar; if(ok(bi)) g.drawImage(bi,px+pw-6,py-20,40,40*bi.naturalHeight/bi.naturalWidth); }
@@ -1822,6 +1822,7 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="extras.js"></script>
 <script src="sala.js"></script>
 <script src="mina.js"></script>
+<script src="torre.js"></script>
 <script src="momias.js"></script>
 <script src="castillo2.js"></script>
 <script src="mercado.js"></script>

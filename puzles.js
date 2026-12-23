@@ -182,7 +182,10 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     outlined('Gira cada tubo con E hasta unir la entrada con la salida: la luz azul te dice hasta dónde llega',640,624,18,C.cream,'#2a2233','center',5); }
   else if(D.type==='eco'){ const T=G.T, cr=IMG.gruta_crystal, showing=PZ.showT!=null, k=showing?Math.floor(PZ.showT/0.7):-1, litI=(showing && k>=0 && k<PZ.seq.length && (PZ.showT-k*0.7)<0.5)?PZ.seq[k]:-1;
     for(let i=0;i<G.cols*G.rows;i++){ const px=G.x0+(i%G.cols)*T, py=G.y0+Math.floor(i/G.cols)*T, fl=PZ.flash&&PZ.flash.i===i, on=litI===i || (fl&&PZ.flash.ok) || PZ.won>0; if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T); g.fillStyle=(fl&&!PZ.flash.ok)?'rgba(190,40,40,0.55)':(on?'rgba(120,80,190,0.25)':'rgba(20,14,50,0.62)'); g.fillRect(px,py,T,T);
-      if(ok(cr)){ g.save(); const hue=i*58; if(on){ g.filter='hue-rotate('+hue+'deg)'; g.shadowColor='#F3E0FF'; g.shadowBlur=30; } else g.filter='hue-rotate('+hue+'deg) brightness(0.4) saturate(0.7)'; spr(cr,px+T/2,py+T-10,T*0.78*(on?1.1:1)); g.restore(); } }
+      if(ok(cr)){ g.save(); const hue=i*58; if(on){ g.filter='hue-rotate('+hue+'deg)'; g.shadowColor='#F3E0FF'; g.shadowBlur=30; } else g.filter='hue-rotate('+hue+'deg) brightness(0.62) saturate(0.8)'; spr(cr,px+T/2,py+T-10,T*0.78*(on?1.1:1)); g.restore(); }
+      /* cada cristal lleva su nota escrita, y suelta una ♪ cuando suena */
+      { const nm=ECO_NOTAS[i%ECO_NOTAS.length]; drawPlank(px+T/2-34,py+6,68,30); outlined('♪ '+nm,px+T/2,py+22,16,on?'#FFE066':'#FFF6DE','#3B2416','center',4);
+        if(on){ const u=(gt*1.6)%1; g.globalAlpha=1-u; outlined('♪',px+T-26+Math.sin(u*6)*8,py+44-u*46,30,'#FFE066','#3B2416','center',5); g.globalAlpha=1; } } }
     if(!PZ.won && !showing){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-24,y+36+Math.sin(gt*6)*4,52); }
     outlined(showing?(PZ.msg||'Mira bien en qué orden se encienden los cristales...'):'Ahora tócalos tú en el mismo orden (E)  ·  llevas '+PZ.inp+' de '+PZ.seq.length,640,624,20,showing?'#FFE9A8':C.cream,'#2a2233','center',5); }
   else if(D.type==='luces'){ const T=G.T, cr=IMG.gruta_crystal;
@@ -226,4 +229,5 @@ function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, 
   drawExtrasBack=function(){ deb(); drawPuzDoor(); }; }
 
 /* cada cristal del eco tiene su nota (escala pentatónica) */
+const ECO_NOTAS=['Do','Re','Mi','Sol','La','Do+','Re+','Mi+','Sol+'];
 function ecoNote(i){ const N=[262,294,330,392,440,523,587,659,784]; if(Sfx.tone) Sfx.tone(N[i%N.length],0.32,'triangle',0.22); else Sfx.play('check'); }

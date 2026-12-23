@@ -3,7 +3,7 @@
 SHOP.splice(SHOP.findIndex(it=>it.id==='heart'),0,{id:'claw', name:'Garras de pared', desc:'Pégate a una pared y salta desde ella. Alterna dos paredes para trepar.', price:100, kind:'up', icon:'claw'});
 { const mb=moveBody, up=updatePlayer, si=shopIcon;
   moveBody=function(b,dt,opts){ if(b===P && opts){ const ow=opts.onWall; opts.onWall=(s)=>{ if(s.alive===undefined && s.h>=70) P._wall={dir:Math.sign(P.vx)||P.face,t:gt}; if(ow) ow(s); }; } mb(b,dt,opts); };
-  updatePlayer=function(dt){ const claw=save.up.claw && L && L.id!=='hub' && !P.swim && !P.cartOn; let lock=null;
+  updatePlayer=function(dt){ const claw=(save.up.claw || (L && L.freeClaw!==undefined && P.x>L.freeClaw)) && L && L.id!=='hub' && !P.swim && !P.cartOn; let lock=null;
     if(P.onGround) P._wallLast=0;
     if(claw && P._wall && gt-P._wall.t<0.13 && !P.onGround && (P.coyote||0)<=0 && pressed.jump && P._wallLast!==P._wall.dir && !P.pound && !(P.rolling>0)){ const d=P._wall.dir;
       P._wallLast=d; P._wjT=0.2; P._wjDir=-d; P.vy=-PHYS.jump*0.96; P.vx=-d*440; P.face=-d; P.sx=0.72; P.sy=1.32; P.flipT=0; P.jumpBuf=0; delete pressed.jump; P._wall=null;

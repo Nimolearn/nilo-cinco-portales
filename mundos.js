@@ -967,7 +967,7 @@ function makeCastillo(){
   // antesala y salón del trono
   b.check(5980+CAST_D); b.chest(6100+CAST_D,G,'k6'); b.sign(6220+CAST_D,'El salón del trono. Esquiva sus deberes y espera a que le entre el sueño'); b.gemRow(6000+CAST_D,G-60,5,46);
   b.block(7660+CAST_D,-500,240,1100);
-  lv.boss=mkBoss("castillo",7300+CAST_D,G-300,6460+CAST_D,7660+CAST_D,{name:'Sr. Aburrido',sub:'El que olvidó cómo se juega',q:['k7','k8'],gy:G,reset:(bb)=>{ bb.x=bb.x0; bb.y=bb.y0; bb.shots=[]; bb.marks=[]; },marks:[],orbAt:()=>({x:7060+CAST_D,y:G-150}),onDead:()=>{}});
+  lv.boss=mkBoss("castillo",7300+CAST_D,G-300,6460+CAST_D,7660+CAST_D,{name:'Sr. Aburrido',sub:'El que olvidó cómo se juega',q:['k7','k8'],gy:G,reset:(bb)=>{ bb.x=bb.x0; bb.y=bb.y0; bb.shots=[]; bb.marks=[]; },marks:[],orbAt:(bb)=>({x:(bb.arenaL+bb.arenaR)/2,y:bb.gy-150}),onDead:()=>{}}); if(typeof torreBuild==='function') torreBuild(lv,b,G);
   return b.finish(60,G-60);
 }
 BOSS.castillo={ barCol:'#9aa0b5', tip:'Esquiva los deberes y salta sus bostezos. Cuando se duerma, ¡písale la chistera!',
