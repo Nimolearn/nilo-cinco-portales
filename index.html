@@ -192,8 +192,10 @@ function hit(x,y,w,h){return click && click.x>=x && click.x<=x+w && click.y>=y &
 const Sfx = (()=>{
   let ac=null, master=null, musicGain=null, muted=false, musicOff=false, musicTimer=null, track=null, step=0, nextT=0;
   function unlock(){ if(ac) { if(ac.state==='suspended') ac.resume(); return; }
-    try{ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=0.5; master.connect(ac.destination);
-      musicGain=ac.createGain(); musicGain.gain.value=0.22; musicGain.connect(master); if(track) startMusic(track,true);}catch(e){} }
+    try{ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=0.9*sVol; master.connect(ac.destination);
+      musicGain=ac.createGain(); musicGain.gain.value=0.11*mVol; musicGain.connect(ac.destination); if(track) startMusic(track,true);}catch(e){} }
+  let mVol=1, sVol=1;   /* niveles de música y de efectos, cada uno con su barra en la pausa */
+  function setVol(m,sv){ mVol=m; sVol=sv; if(master) master.gain.value=0.9*sVol; if(musicGain) musicGain.gain.value=0.11*mVol; if(curAud && !curAud.paused) curAud.volume=Math.min(1,0.55*mVol); }
   function tone(f,d,type='square',vol=0.2,slide=0,when=0,dest,force){ if(!ac||(muted&&!force)) return; const t=ac.currentTime+when; const o=ac.createOscillator(); const gn=ac.createGain();
     o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
     gn.gain.setValueAtTime(vol,t); gn.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(gn); gn.connect(dest||master); o.start(t); o.stop(t+d+0.02); }
@@ -209,6 +211,38 @@ const Sfx = (()=>{
   const bell=(f,d=0.5,vol=0.16,w=0)=>{ v(f,d,vol,w); v(f*2.76,d*0.55,vol*0.32,w); v(f*5.4,d*0.25,vol*0.14,w); };
   const mar=(f,d=0.3,vol=0.2,w=0)=>{ v(f,d,vol,w,'sine',0,0.003); v(f*4,d*0.22,vol*0.3,w,'sine',0,0.002); v(f*2,d*0.5,vol*0.12,w,'triangle'); };
   const thud=(f=130,d=0.2,vol=0.3,w=0)=>{ v(f,d,vol,w,'sine',-f*0.6,0.004); nz(d*0.7,vol*0.6,w,'lowpass',420); };
+  /* vox(): una "voz" de bicho. Onda con el tono que sube o baja, pasada por un filtro y con temblor opcional (gruñido, zumbido). */
+  function vox(f0,f1,d,vol=0.15,type='sawtooth',lp=900,trem=0,when=0){ if(!ac||muted) return; const t=ac.currentTime+when, o=ac.createOscillator(), f=ac.createBiquadFilter(), gn=ac.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);
+    f.type='lowpass'; f.frequency.value=lp; gn.gain.setValueAtTime(0.0001,t); gn.gain.linearRampToValueAtTime(vol,t+0.02); gn.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(f); f.connect(gn); gn.connect(master); o.start(t); o.stop(t+d+0.03);
+    if(trem){ const l=ac.createOscillator(), lg=ac.createGain(); l.frequency.value=trem; lg.gain.value=vol*0.55; l.connect(lg); lg.connect(gn.gain); l.start(t); l.stop(t+d+0.03); } }
+  const MON={
+    bat:d=>{ vox(2100,d?1100:2900,d?0.22:0.08,0.09,'triangle',6000); if(!d) vox(2300,3000,0.08,0.08,'triangle',6000,0,0.1); },
+    crab:d=>{ nz(0.04,0.2,0,'bandpass',3200,3); nz(0.04,0.2,0.09,'bandpass',2800,3); if(d) vox(500,200,0.2,0.1,'square',1200); },
+    jelly:d=>vox(d?1100:500,d?150:1300,0.22,0.1,'sawtooth',3500,45),
+    puffer:d=>{ vox(180,d?90:520,0.25,0.16,'sine',2000); if(d) nz(0.12,0.2,0.05,'bandpass',900,1); },
+    bud:d=>{ nz(0.16,0.14,0,'bandpass',2600,1.2); vox(d?700:420,d?300:640,0.16,0.09,'triangle',3000); },
+    topo:d=>vox(d?260:150,d?90:110,0.3,0.2,'sawtooth',650,20),
+    ficha:d=>{ nz(0.05,0.2,0,'bandpass',1800,2); v(d?220:330,0.2,0.14,0.02); },
+    ember:d=>{ nz(0.26,0.16,0,'bandpass',d?600:1100,0.7); vox(d?320:210,d?110:150,0.22,0.11,'sawtooth',900,24); },
+    reloj:d=>{ v(1250,0.06,0.13); v(940,0.06,0.13,0.13); if(d) vox(900,200,0.3,0.1,'triangle',3000); },
+    spit:d=>{ vox(520,d?200:1250,0.1,0.12,'sine',4000); nz(0.08,0.1,0.02,'highpass',2500); },
+    pingu:d=>{ vox(430,d?210:390,0.16,0.14,'square',1500); if(!d) vox(430,380,0.16,0.14,'square',1500,0,0.2); },
+    bolin:d=>vox(240,d?120:520,0.18,0.14,'sine',2500),
+    babosa:d=>{ vox(320,110,0.24,0.14,'sine',1200,12); nz(0.2,0.12,0,'lowpass',520); },
+    wasp:d=>vox(d?300:215,d?120:240,d?0.3:0.35,0.1,'sawtooth',2200,58),
+    def:d=>vox(d?300:190,d?120:150,0.22,0.14,'sawtooth',800,16) };
+  const MON_AS={fbat:'bat',gbat:'bat',sbat:'bat',sala:'ember',hop:'bolin',mole:'topo',slide:'pingu',flutter:'bat',hang:'bat'};
+  const BOSSV={bosque:[150,'sawtooth',900,9],lago:[125,'sine',1400,7],volcan:[82,'sawtooth',520,15],cumbre:[105,'triangle',1100,6],gruta:[135,'sawtooth',600,22],castillo:[175,'square',700,5]};
+  const monT={};
+  function mon(kind,ev){ if(!ac||muted) return; const now=ac.currentTime; if(monT[kind+ev] && now-monT[kind+ev]<0.14) return; monT[kind+ev]=now;
+    if(kind.startsWith('boss:')){ const id=kind.slice(5), B=BOSSV[id]||BOSSV.gruta, f=B[0];
+      if(ev==='roar'){ vox(f*1.25,f*0.7,0.8,0.3,B[1],B[2],B[3]); nz(0.6,0.14,0,'lowpass',300); }
+      else if(ev==='move'){ vox(f,f*1.7,0.26,0.2,B[1],B[2],B[3]); if(id==='volcan'){ nz(0.4,0.22,0,'bandpass',900,0.6); nz(0.3,0.12,0.05,'bandpass',1700,0.6); } if(id==='cumbre') nz(0.4,0.16,0,'bandpass',700,1.2); if(id==='lago') v(300,0.2,0.1,0.05,'sine',500); }
+      else if(ev==='throw'){ vox(f*1.6,f*1.1,0.2,0.18,B[1],B[2]*1.3,B[3]); nz(0.16,0.12,0.03,'bandpass',id==='volcan'?1100:2000,0.8); }
+      else if(ev==='hit'){ vox(f*2.5,f*0.9,0.34,0.26,B[1],B[2]*1.7,B[3]); vox(f*3.6,f*1.4,0.2,0.07,'triangle',4000); }
+      else if(ev==='dizzy'){ vox(f*1.7,f*1.25,0.5,0.13,'sine',1600,6); }
+      return; }
+    (MON[MON_AS[kind]||kind]||MON.def)(ev==='die'); }
   const S = {
     jump:()=>{ v(300,0.17,0.13,0,'sine',330,0.008); v(600,0.1,0.04,0,'triangle',500); },
     land:()=>nz(0.07,0.12,0,'lowpass',380),
@@ -226,6 +260,8 @@ const Sfx = (()=>{
     slam:()=>{ thud(78,0.34,0.4); nz(0.26,0.2,0,'lowpass',900); },
     win:()=>{ [523,659,784,659,784,1047].forEach((f,i)=>{ mar(f,0.36,0.18,i*0.12); }); bell(1047,1.2,0.12,0.72); bell(1568,1.2,0.08,0.72); },
     portal:()=>{ v(180,0.7,0.16,0,'sine',900,0.05); bell(880,0.9,0.07,0.25); },
+    crack:()=>{ nz(0.012+Math.random()*0.02,0.16+Math.random()*0.2,0,'highpass',1800+Math.random()*2500,0.7); },
+    fwoomp:()=>{ v(120,0.45,0.34,0,'sine',-70,0.02); nz(0.4,0.3,0,'lowpass',500); nz(0.25,0.12,0.03,'bandpass',1400,0.6); },
     dj:()=>{ v(520,0.2,0.13,0,'sine',620,0.006); bell(1760,0.3,0.06,0.03); nz(0.14,0.07,0,'bandpass',2600,0.8); },
     spin:()=>{ v(260,0.3,0.1,0,'triangle',520,0.02); nz(0.3,0.13,0,'bandpass',1300,1.6); nz(0.2,0.08,0.1,'bandpass',2200,1.6); },
     rollS:()=>{ v(150,0.24,0.14,0,'sine',-60,0.01); nz(0.24,0.14,0,'lowpass',700); },
@@ -248,7 +284,7 @@ const Sfx = (()=>{
   function fadeOut(a){ const id=setInterval(()=>{ a.volume=Math.max(0,a.volume-0.06); if(a.volume<=0){ a.pause(); clearInterval(id);} },60); }
   function playFile(name){ let a=AUD[name]; if(!a){ a=new Audio(FILES[name]); a.loop=true; a.preload='auto'; AUD[name]=a; a.addEventListener('error',()=>{ a.failed=true; if(track===name){ curAud=null; startMusic(name,true); } }); }
     if(a.failed) return false; if(curAud===a && !a.paused) return true; if(curAud && curAud!==a) fadeOut(curAud); curAud=a; a.volume=0; if(!/chase|boss/.test(name)) {} else a.currentTime=0;
-    a.play().catch(()=>{}); const target=0.55; const id=setInterval(()=>{ a.volume=Math.min(target,a.volume+0.05); if(a.volume>=target) clearInterval(id); },60); a.muted=muted||musicOff; return true; }
+    a.play().catch(()=>{}); const target=Math.min(1,0.55*mVol); const id=setInterval(()=>{ a.volume=Math.min(target,a.volume+0.05); if(a.volume>=target) clearInterval(id); },60); a.muted=muted||musicOff; return true; }
   function startMusic(name,force){ track=name; if(!ac) return; if(FILES[name] && !(AUD[name]&&AUD[name].failed)){ stopMusic(); if(playFile(name)) return; }
     if(curAud){ fadeOut(curAud); curAud=null; }
     if(musicTimer && !force && musicTimer.name===name) return; stopMusic(); step=0; nextT=ac.currentTime+0.05;
@@ -266,10 +302,10 @@ const Sfx = (()=>{
   const AMB={};
   function amb(kind,level){ if(!ac) return; let A=AMB[kind];
     if(!A){ if(level<=0) return; const n=ac.sampleRate*4, b=ac.createBuffer(1,n,ac.sampleRate), ch=b.getChannelData(0); let v=0; for(let i=0;i<n;i++){ v=v*0.985+(Math.random()*2-1)*0.12; ch[i]=v; } for(let i=0;i<2000;i++){ const k=i/2000; ch[n-2000+i]=ch[n-2000+i]*(1-k)+ch[i]*k; }
-      const src=ac.createBufferSource(); src.buffer=b; src.loop=true; const f=ac.createBiquadFilter(); const K={wind:['bandpass',620,0.9],sea:['lowpass',520,0.4],fire:['bandpass',900,0.5],lava:['lowpass',170,1.2]}[kind]||['lowpass',500,0.5]; f.type=K[0]; f.frequency.value=K[1]; f.Q.value=K[2];
+      const src=ac.createBufferSource(); src.buffer=b; src.loop=true; const f=ac.createBiquadFilter(); const K={wind:['bandpass',620,0.9],sea:['lowpass',520,0.4],fire:['lowpass',340,0.9],lava:['lowpass',170,1.2]}[kind]||['lowpass',500,0.5]; f.type=K[0]; f.frequency.value=K[1]; f.Q.value=K[2];
       const gn=ac.createGain(); gn.gain.value=0; src.connect(f); f.connect(gn); gn.connect(master); src.start(); A=AMB[kind]={f,gn}; }
-    const t=ac.currentTime; A.gn.gain.setTargetAtTime(muted?0:Math.max(0,level),t,kind==='fire'?0.06:0.25); if(kind==='wind') A.f.frequency.setTargetAtTime(480+level*2600,t,0.4); if(kind==='fire') A.f.frequency.setTargetAtTime(500+level*1700,t,0.08); }
-  return {unlock, amb, addFile:(n,f)=>{FILES[n]=f;}, tone, noise, play:(n)=>{ if(S[n]) S[n](); }, music:startMusic, stop:stopMusic, quiet:()=>{ stopMusic(); if(curAud){ fadeOut(curAud); curAud=null; } track=null; }, toggle:()=>{muted=!muted; for(const k in AUD) AUD[k].muted=muted||musicOff; return muted;}, toggleMusic:(v)=>{musicOff = v===undefined? !musicOff : v; for(const k in AUD) AUD[k].muted=muted||musicOff; return musicOff;}, get muted(){return muted;}, get musicOff(){return musicOff;}};
+    const t=ac.currentTime; A.gn.gain.setTargetAtTime(muted?0:Math.max(0,level),t,kind==='fire'?0.06:0.25); if(kind==='wind') A.f.frequency.setTargetAtTime(480+level*2600,t,0.4); if(kind==='fire') A.f.frequency.setTargetAtTime(260+level*420,t,0.05); }
+  return {unlock, amb, setVol, mon, addFile:(n,f)=>{FILES[n]=f;}, tone, noise, play:(n)=>{ if(S[n]) S[n](); }, music:startMusic, stop:stopMusic, quiet:()=>{ stopMusic(); if(curAud){ fadeOut(curAud); curAud=null; } track=null; }, toggle:()=>{muted=!muted; for(const k in AUD) AUD[k].muted=muted||musicOff; return muted;}, toggleMusic:(v)=>{musicOff = v===undefined? !musicOff : v; for(const k in AUD) AUD[k].muted=muted||musicOff; return musicOff;}, get muted(){return muted;}, get musicOff(){return musicOff;}};
 })();
 
 // ---------------- partículas y efectos ----------------
