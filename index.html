@@ -463,13 +463,23 @@ function answer(i){
   const o = modal.opts[i]; modal.answered = {i, ok:o.ok}; modal.t=0;
   if(o.ok){ Sfx.play('ok'); flash=0.15; } else Sfx.play('ko');
   const q=modal.q; run.answered[q.id]=o.ok;
-  if(o.ok){ run.cardsGot[q.id]=true; run.cards++; save.cards[q.id]=true; persist(); }
+  if(o.ok){ run.cardsGot[q.id]=true; run.cards++; save.cards[q.id]=true; }
+  // racha de aciertos: seguidos multiplican las gemas (x2 con 2, x3 con 3 o más); un fallo la apaga
+  if(o.ok){ save.streak=(save.streak||0)+1; save.bestStreak=Math.max(save.bestStreak||0,save.streak); streakPop=1.6; if(save.streak>=2) Sfx.play('check'); } else { if((save.streak||0)>=2) streakLost=2.2; save.streak=0; }
+  persist();
 }
+let streakPop=0, streakLost=0;
+function streakMult(){ const n=save.streak||0; return n>=3?3:(n>=2?2:1); }
+function drawStreakHUD(x,y){ const n=save.streak||0, dt=1/60; if(streakPop>0) streakPop-=dt; if(streakLost>0) streakLost-=dt;
+  if(streakLost>0){ g.save(); g.globalAlpha=clamp(streakLost,0,1); g.fillStyle='#1F1B5Cdd'; rr(x,y,168,34,17); g.fill(); text('Racha apagada',x+84,y+17,15,'#c9c4e8','center',FONT_T); g.restore(); return; }
+  if(n<2) return; const m=streakMult(), k=1+Math.max(0,streakPop)*0.18, w=168, h=34; g.save(); g.translate(x+w/2,y+h/2); g.scale(k,k); g.translate(-w/2,-h/2);
+  const gr=g.createLinearGradient(0,0,w,0); gr.addColorStop(0,m>=3?'#C2410C':'#B45309'); gr.addColorStop(1,m>=3?'#F59E0B':'#FBBF24'); g.fillStyle='#3B2416'; rr(-3,-3,w+6,h+6,20); g.fill(); g.fillStyle=gr; rr(0,0,w,h,17); g.fill();
+  if(typeof flame==='function') flame(6,-12,26,40,gt); outlined(`Racha ${n}  ·  gemas x${m}`,w/2+14,h/2+1,15,'#FFF6DE','#3B2416','center',4); g.restore(); }
 function closeQuestion(){
   const {ctx, answered, q} = modal; modal=null; scene='play';
   if(ctx.type==='chest'){
     const ch=ctx.chest; ch.state = answered.ok?'open':'gray';
-    if(answered.ok){ const n= ch.hidden?8:5; for(let i=0;i<n;i++) spawnGemPop(ch.x+30,ch.y); if(P.hearts<P.maxHearts){P.hearts++; floatText(ch.x+30,ch.y-50,'+1 corazón',C.coral);} floatText(ch.x+30,ch.y-20,'¡Carta nueva!',C.sun); }
+    if(answered.ok){ const n=(ch.hidden?8:5)*streakMult(); for(let i=0;i<n;i++) spawnGemPop(ch.x+30,ch.y); if(streakMult()>1) floatText(ch.x+30,ch.y-84,`Racha: gemas x${streakMult()}`,'#FBBF24'); if(P.hearts<P.maxHearts){P.hearts++; floatText(ch.x+30,ch.y-50,'+1 corazón',C.coral);} floatText(ch.x+30,ch.y-20,'¡Carta nueva!',C.sun); }
     else floatText(ch.x+30,ch.y-20,'Cofre cerrado',C.cream);
   } else if(ctx.type==='cross'){
     L.cross.state = answered.ok?'open':'gray';
@@ -1305,7 +1315,7 @@ function drawHUDArt(){
   for(let i=0;i<P.maxHearts;i++){ const full=i<P.hearts; const im=full?IMG.hud_heart:IMG.hud_heart_empty; const pul= full&&i===P.hearts-1 ? 1+Math.max(0,Math.sin(gt*5))*0.06 : 1; const sz=50*pul; g.drawImage(im,40+i*54-sz/2,46-sz/2,sz,sz*im.naturalHeight/im.naturalWidth); }
   // gemas
   const ox=(P.maxHearts-3)*54;
-  hudFrame(190+ox,10,200,74); { const gs=1+(run.gemPulse||0)*0.25; g.drawImage(IMG.hud_gem,214+ox-13*gs,47-20*gs,26*gs,40*gs); } hudNum(`${run.gems}/${L.totalGems}`,244+ox,49);
+  hudFrame(190+ox,10,200,74); { const gs=1+(run.gemPulse||0)*0.25; g.drawImage(IMG.hud_gem,214+ox-13*gs,47-20*gs,26*gs,40*gs); } hudNum(`${run.gems}/${L.totalGems}`,244+ox,49); drawStreakHUD(206+ox,88);
   // cartas
   hudFrame(400+ox,10,170,74); g.drawImage(IMG.hud_card,424+ox,22,38,50); hudNum(`${Object.keys(run.cardsGot).length}/8`,472+ox,49);
   if(save.up.fire){ const n=P.ammo===undefined?AMMO_MAX:P.ammo; for(let i=0;i<AMMO_MAX;i++){ const x=432+ox+i*22, y=100; g.fillStyle=i<n?'#9FE8FF':'#0b2a4599'; g.beginPath(); g.arc(x,y,7.5,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2; g.stroke(); if(i<n){ g.fillStyle='#fff'; g.beginPath(); g.arc(x-2,y-2,2.4,0,7); g.fill(); } } }
