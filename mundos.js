@@ -324,7 +324,17 @@ function drawHazard(z){ const x=z.x-cam.x, y=z.y-cam.y; if(x>W+60||x+z.w<-60) re
   if(z.kind==='lava' && ok(IMG.volcan_lava)){ const im=IMG.volcan_lava, pw=im.width, ph=im.height, bob=Math.sin(gt*2.2+z.x*0.01)*3, dr=Math.sin(gt*0.6)*14;
     g.save(); g.beginPath(); g.rect(x,y-40,z.w,z.h+40); g.clip(); g.fillStyle='#4A1410'; g.fillRect(x,y+ph-60,z.w,Math.max(0,z.h-ph+60));
     const s0=Math.floor((cam.x-z.x-dr)/pw)*pw+z.x+dr-cam.x; for(let tx=s0; tx<x+z.w && tx<W; tx+=pw){ if(tx+pw<x) continue; g.drawImage(im,Math.round(tx),Math.round(y-22+bob),pw+1,ph); }
-    const gl=g.createLinearGradient(0,y-30,0,y+40); gl.addColorStop(0,'#FFD16600'); gl.addColorStop(0.6,'#FFB84D'+(Math.round(40+Math.sin(gt*3)*18)).toString(16).padStart(2,'0')); gl.addColorStop(1,'#FFB84D00'); g.fillStyle=gl; g.fillRect(x,y-30,z.w,70); g.restore(); return; }
+    const gl=g.createLinearGradient(0,y-30,0,y+40); gl.addColorStop(0,'#FFD16600'); gl.addColorStop(0.6,'#FFB84D'+(Math.round(40+Math.sin(gt*3)*18)).toString(16).padStart(2,'0')); gl.addColorStop(1,'#FFB84D00'); g.fillStyle=gl; g.fillRect(x,y-30,z.w,70); g.restore();
+    /* Brasa: resplandor, lenguas de fuego y ascuas que suben desde la superficie */
+    { const x0=Math.max(x,-60), x1=Math.min(x+z.w,W+60); if(x1>x0 && y<H+80 && y>-200){ g.save(); g.globalCompositeOperation='lighter';
+        const hg=g.createLinearGradient(0,y-150,0,y+10); hg.addColorStop(0,'#FF5A1E00'); hg.addColorStop(0.7,'#FF6A1E3a'); hg.addColorStop(1,'#FFC24D88'); g.fillStyle=hg; g.fillRect(x0,y-150,x1-x0,160);
+        const k0=Math.floor((x0+cam.x)/38), k1=Math.ceil((x1+cam.x)/38);
+        for(let k=k0;k<=k1;k++){ const fx=k*38-cam.x+Math.sin(k*12.9)*9, r1=Math.abs(Math.sin(k*78.233)), fh=(20+r1*38)*(0.7+0.3*Math.sin(gt*(5+r1*4)+k*1.7))+bob, sw=Math.sin(gt*3.1+k)*9, fw=24+r1*14;
+          const fg=g.createLinearGradient(0,y-fh,0,y+6); fg.addColorStop(0,'#FF3D0000'); fg.addColorStop(0.5,'#FF6A1E55'); fg.addColorStop(1,'#FFC85A88'); g.fillStyle=fg;
+          g.beginPath(); g.moveTo(fx-fw,y+6); g.quadraticCurveTo(fx-fw*0.9+sw*0.3,y-fh*0.45,fx+sw,y-fh); g.quadraticCurveTo(fx+fw*0.9+sw*0.3,y-fh*0.45,fx+fw,y+6); g.closePath(); g.fill(); }
+        for(let k=k0*2;k<=k1*2;k++){ const r1=Math.abs(Math.sin(k*91.7)), r2=Math.abs(Math.sin(k*37.3)), ph=(gt*(0.35+r1*0.4)+r2)%1, ex=k*19-cam.x+Math.sin(gt*2+k)*10*ph, ey=y-8-ph*(90+r2*90); g.globalAlpha=(1-ph)*0.9; g.fillStyle=r1>0.5?'#FFD24D':'#FF8A2E'; g.beginPath(); g.arc(ex,ey,1.6+r1*2.2*(1-ph),0,7); g.fill(); }
+        g.restore(); } }
+    return; }
   if(z.kind==='lava'){ const gr=g.createLinearGradient(0,y,0,y+Math.min(z.h,400)); gr.addColorStop(0,'#FFD166'); gr.addColorStop(0.12,'#FF9F43'); gr.addColorStop(0.5,'#E8452C'); gr.addColorStop(1,'#7a1420'); g.fillStyle=gr; g.beginPath(); g.moveTo(x,y+z.h); g.lineTo(x,y+8); for(let i=0;i<=z.w;i+=16) g.lineTo(x+i,y+8+Math.sin((z.x+i)*0.05+gt*3)*5+Math.sin((z.x+i)*0.021-gt*2)*4); g.lineTo(x+z.w,y+z.h); g.fill();
     g.fillStyle='#FFF6C9aa'; for(let i=0;i<z.w;i+=90){ const bx=x+i+((i*37)%50), by=y+26+((i*53)%60)+Math.sin(gt*2+i)*4; g.beginPath(); g.ellipse(bx,by,10+((i*7)%8),4,0,0,7); g.fill(); }
     const gl=g.createLinearGradient(0,y-90,0,y+10); gl.addColorStop(0,'#FF9F4300'); gl.addColorStop(1,'#FF9F4355'); g.fillStyle=gl; g.fillRect(x,y-90,z.w,100); }
