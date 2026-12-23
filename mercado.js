@@ -21,6 +21,7 @@ function merSay(n,t){ t=String(t).replace(/^"|"$/g,''); merc.say={n,t,ch:0,life:
 function updateMercado(dt){ const m=merc; m.t+=dt;
   if(pressed.pause){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; }
   if(m.fade>0){ m.fade+=dt*1.6; if(m.fade>=1){ merc=null; if(typeof startSala==='function') startSala(); else startLevel('castillo'); } return; }
+  if(typeof pescaUpdate==='function' && pescaUpdate(dt)) return;
   salaMove(dt); P.y+=P.vy*dt; if(P.y+P.h>=MER_FY){ P.y=MER_FY-P.h; P.vy=0; P.onGround=true; } else P.onGround=false;
   if(P.x<-34){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; } P.x=Math.min(P.x,W-P.w-18);
   const px=P.x+P.w/2; let near=null;
@@ -48,7 +49,9 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
     const hop=n.hop>0?Math.sin((0.3-n.hop)/0.3*Math.PI)*16:0, bob=Math.sin(gt*2.2+n.x)*2, flip=(n.fs<0)!==(pose==='ardilla_happy');
     g.save(); g.fillStyle='rgba(30,18,10,0.28)'; g.beginPath(); g.ellipse(n.x,n.y+2,n.h*0.3,9,0,0,7); g.fill(); g.restore();
     sprPose(n,im,n.x,n.y-hop+bob,n.h*im.naturalHeight/(ok(IMG[n.id])?IMG[n.id].naturalHeight:im.naturalHeight),flip); }
+  if(typeof pescaDrawBack==='function') pescaDrawBack();
   drawPlayer(); drawChispaFollow();
+  if(typeof pescaDrawFront==='function') pescaDrawFront();
   for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':'E  ·  Hablar con '+n.name); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
   if(m.archNear && !m.npc.some(n=>n.near)) hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris');
