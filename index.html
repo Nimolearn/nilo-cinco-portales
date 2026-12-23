@@ -1660,7 +1660,7 @@ function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se jueg
 /* Aviso de licencia en la portada: Creative Commons Reconocimiento-NoComercial 4.0 (CC BY-NC 4.0) */
 const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn'; let licOpen=0;   /* 0 cerrado, 1 licencia, 2 hecho con */
 const HEC={x:W-124-10-148-10-132,y:18,w:132,h:40};
-const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['ElevenLabs','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Copilot','Herramienta de apoyo'],['Genially','Herramienta de apoyo']];
+const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','Herramienta de apoyo']];
 function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
   g.fillStyle='#1F1B5Cdd'; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.stroke(); text('Hecho con',HEC.x+HEC.w/2,HEC.y+HEC.h/2+1,17,'#FFF6DE','center',FONT_T);
   if(!licOpen) return; if(licOpen===2){ drawHecho(); return; } g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=452, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
@@ -1673,7 +1673,7 @@ function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.f
 function drawHecho(){ g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=500, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
   outlined('Hecho con',W/2,py+48,32,C.sun,C.ink,'center',6); text('Las herramientas con las que se ha creado este juego',W/2,py+88,17,'#d9d3f5','center',FONT_B,800);
   HECHO.forEach(([a,b],i)=>{ const y=py+118+i*52; g.fillStyle='#ffffff12'; rr(px+36,y,pw-72,44,14); g.fill(); text(a,px+60,y+23,20,C.sun,'left',FONT_T); text(b,px+330,y+23,17,C.cream,'left',FONT_B,700); });
-  text('Idea, diseño y dirección: '+LIC_AUTOR,W/2,py+ph-58,16,'#d9d3f5','center',FONT_B,800);
+  text('Idea, diseño y dirección: '+LIC_AUTOR+'  ·  Música, sonidos y voces, con la licencia de su plataforma.',W/2,py+ph-58,15,'#d9d3f5','center',FONT_B,800);
   text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-28,15,'#ffffffaa','center'); }
 function drawSoundTop(){ for(const [x,ic,off] of [[W-124,'♪',Sfx.musicOff],[W-68,'🔊',Sfx.muted]]){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,14,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,38,24,0,7); g.fill(); } text(ic,x+24,39,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,26); g.lineTo(x+36,50); g.stroke(); g.lineCap='butt'; } } }   /* música y sonido también en la portada, arriba a la derecha */
 function drawBanner(){ if(!banner) return; const a=clamp(Math.min(banner.t, 3.2-banner.t)*2.5,0,1); const off=(1-a)*40;
