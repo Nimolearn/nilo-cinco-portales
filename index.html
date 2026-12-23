@@ -238,7 +238,7 @@ const Sfx = (()=>{
   try{ fetch('assets/sfx/lista.json').then(r=>r.ok?r.json():[]).then(l=>{ for(const n of l){ const a=new Audio('assets/sfx/'+n+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ REC[n]=a; },{once:true}); } }).catch(()=>{}); }catch(e){}
   function rec(n,vol=1){ const a=REC[n]; if(!a) return false; if(muted) return true; try{ const c=a.cloneNode(); c.volume=Math.max(0,Math.min(1,0.75*sVol*vol)); c.play().catch(()=>{}); }catch(e){} return true; }
   const monT={};
-  function mon(kind,ev){ if(!ac||muted) return; const now=ac.currentTime; if(monT[kind+ev] && now-monT[kind+ev]<(ev==='roar'?1:0.14)) return; monT[kind+ev]=now;
+  function mon(kind,ev){ if(!ac||muted) return; const now=ac.currentTime; if(monT[kind+ev] && now-monT[kind+ev]<(ev==='roar'?2.6:0.14)) return; monT[kind+ev]=now;
     if(kind.startsWith('boss:')){ const id=kind.slice(5), B=BOSSV[id]||BOSSV.gruta, f=B[0];
       if((ev==='roar'||ev==='hit') && rec('boss_'+id+'_'+ev)) return;
       if(REC['boss_'+id+'_roar']){   /* con grabaciones no se mezcla ninguna voz hecha por código */
