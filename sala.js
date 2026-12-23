@@ -24,8 +24,8 @@ function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.vx=le
   P.vy=Math.min(1500,P.vy+2300*dt); const flip=Math.max(0,(P.flipT||0)-dt); let glide=false;
   if(P.onGround){ P.djUsed=false; P.glideT=0; }
   if((pressed.jump) && P.onGround){ P.vy=-(jumpV||780); P.onGround=false; Sfx.play('jump'); }
-  else if(pressed.jump && !P.onGround && save.up.dj && !P.djUsed){ P.djUsed=true; P.vy=-(jumpV||780)*0.86; Sfx.play('jump'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180); salaZero(); P.flipT=0.42; P.anim=(P.anim||0)+dt; return; }
-  if(!keys.jump && P.vy<-260) P.vy=-260;
+  else if(pressed.jump && !P.onGround && save.up.dj && !P.djUsed){ P.djUsed=true; { const dv=-(jumpV||780)*0.86; P.vy=P.vy<dv+200? P.vy-420 : dv; } Sfx.play('jump'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180); salaZero(); P.flipT=0.42; P.anim=(P.anim||0)+dt; return; }
+  if(P.vy>=0||P.onGround) P.spring=false; if(!keys.jump && P.vy<-260 && !P.spring) P.vy=-260;
   { const sup=!!save.up.cape, cap=sup?120:170, maxT=sup?4:0.9; if(pw('glide') && !P.onGround && keys.jump && P.vy>=cap && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; glide=true; P.capeSup=sup; } }
   P.anim=(P.anim||0)+dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032); salaZero(); P.flipT=flip; P.gliding=glide; }
 
@@ -63,7 +63,7 @@ function updateNubes(dt){ const s=sala; const prevFeet=P.y+P.h; const std=s.stan
   for(const c of s.clouds){ c.t+=dt; c.dx=0; if(c.kind==='mv'){ const nx=c.x0+Math.sin(s.t*1.1+c.ph)*120; c.dx=nx-c.x; c.x=nx; } if(c.kind==='pf'){ if(c.gone>0){ c.gone-=dt; if(c.gone<=0){ c.stood=0; } } } }
   let on=null; const feet=P.y+P.h, cx=P.x+P.w/2; if(P.vy>=0) for(const c of s.clouds){ if(c.kind==='pf' && c.gone>0) continue; if(Math.abs(cx-c.x)<c.w/2+8 && prevFeet<=c.y+12 && feet>=c.y){ on=c; break; } }
   if(on){ P.y=on.y-P.h; P.vy=0; P.onGround=true; s.standOn=on;
-    if(on.kind==='sp'){ P.vy=-1120; P.onGround=false; P.djUsed=false; P.glideT=0; s.standOn=null; on.sq=1; Sfx.play('spring'); salaBurst(on.x,on.y,10,'#ffffff',200); }
+    if(on.kind==='sp'){ P.vy=-1120; P.spring=true; P.onGround=false; P.djUsed=false; P.glideT=0; s.standOn=null; on.sq=1; Sfx.play('spring'); salaBurst(on.x,on.y,10,'#ffffff',200); }
     if(on.kind==='pf'){ on.stood=(on.stood||0)+dt; if(on.stood>0.75){ on.gone=2.6; salaBurst(on.x,on.y,16,'#ffffff',220); Sfx.play('crate'); } }
   } else { P.onGround=false; s.standOn=null; }
   for(const c of s.clouds) if(c.sq>0) c.sq=Math.max(0,c.sq-dt*4);
