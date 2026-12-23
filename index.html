@@ -833,8 +833,8 @@ function shopBuy(i){ const it=SHOP[i]; if(!it) return;
   if((save.wallet||0) < it.price){ Sfx.play('ko'); shopMsg={t:`Te faltan ${it.price-save.wallet} gemas. ¡Cruza un portal a por más!`,c:'#A0213F',life:2}; return; }
   save.wallet-=it.price; if(it.kind==='skin'){ save.skins[it.id]=true; save.skin=it.id; } else save.up[it.id]=true; persist(); Sfx.play('win'); flash=0.2; shopMsg={t:`¡${it.name} conseguido!`,c:'#1E6B4A',life:2}; }
 function updateShop(){ if(shopMsg){ shopMsg.life-=1/60; if(shopMsg.life<=0) shopMsg=null; }
-  if(pressed.pause||pressed.album||pressed.bag){ scene=shopFrom; return; }
-  const V=shopView(), n=V.length; if(pressed.n1||pressed.n2||pressed.spin){ shopTab=pressed.n1?0:(pressed.n2?1:1-shopTab); shopSel=0; Sfx.play('select'); return; }
+  if(pressed.pause||pressed.album||pressed.bag||pressed.spin){ scene=shopFrom; Sfx.play('select'); return; }   /* la X cierra, como dice el botón */
+  const V=shopView(), n=V.length; if(pressed.n1||pressed.n2){ shopTab=pressed.n1?0:1; shopSel=0; Sfx.play('select'); return; }
   if(pressed.right) shopSel=(shopSel+1)%n; if(pressed.left) shopSel=(shopSel+n-1)%n;
   if(pressed.down) shopSel=Math.min(n-1,shopSel+shopCols()); if(pressed.up) shopSel=Math.max(0,shopSel-shopCols());
   if(pressed.act||pressed.jump) shopBuy(V[shopSel]);
@@ -871,7 +871,7 @@ function drawShop(){
     const lab = own ? (it.kind!=='up' ? (eq?'Equipada ✓':'Equipar') : 'Conseguido ✓') : (it.secret?'Secreto':`${it.price} gemas`);
     g.fillStyle= own? (it.kind!=='up' && !eq ? '#7CC8FF' : '#7BD88F') : (afford? C.sun : '#8a7fae'); rr(r.x+(r.w<200?26:40),r.y+r.h-34,r.w-(r.w<200?52:80),26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
   if(shopMsg){ g.globalAlpha=clamp(shopMsg.life*2,0,1); g.fillStyle=C.cream; rr(W/2-330,650,660,46,23); g.fill(); text(shopMsg.t,W/2,673,19,shopMsg.c,'center',FONT_T); g.globalAlpha=1; }
-  else text(isTouch?'Toca una mejora para comprarla':'← → ↑ ↓ elegir · ENTER comprar o equipar · 1 y 2 cambian de pestaña · ESC salir',W/2,673,17,'#ffffffaa','center');
+  else text(isTouch?'Toca una mejora para comprarla':'← → ↑ ↓ elegir · ENTER comprar o equipar · 1 y 2 cambian de pestaña · X o ESC cerrar',W/2,673,17,'#ffffffaa','center');
 }
 function updateHub(dt){
   if(hubExtra(dt)) return;
@@ -1595,7 +1595,7 @@ const ABL={x:BK.x+0.162*BK.w, w:0.288*BK.w, y:BK.y+0.165*BK.h, h:0.60*BK.h}, ABR
 let albumSel=0;
 function albumTile(i){ const tw=(ABL.w-12)/2, th=(ABL.h-3*10)/4; return {x:ABL.x+(i%2)*(tw+12), y:ABL.y+Math.floor(i/2)*(th+10), w:tw, h:th}; }
 function updateAlbum(){
-  if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene='play'; Sfx.play('select'); return; }
+  if(pressed.album||pressed.pause||pressed.spin||(click&&hit(1100,10,160,50))){ scene='play'; Sfx.play('select'); return; }
   const n=QUESTIONS.length; let s0=albumSel;
   if(pressed.right) albumSel=(albumSel%2===0&&albumSel+1<n)?albumSel+1:albumSel; if(pressed.left) albumSel=albumSel%2?albumSel-1:albumSel;
   if(pressed.down) albumSel=Math.min(n-1,albumSel+2); if(pressed.up) albumSel=Math.max(0,albumSel-2);
@@ -1611,20 +1611,20 @@ const CTRL_ROWS=[
  ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','⤒']],
  ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['⤒','~en el aire']],
  ['Carrera (forja)',    ['~Dos veces','←','~o','→'],       ['~Dos veces','←','~o','→'],           ['»','~con','◀','▶']],
- ['Salto de pared (forja)',['ESPACIO','~pegado a la pared'], ['@x','~pegado a la pared'],           ['⤒','~en la pared']],
+ ['Salto de pared',['ESPACIO','~al tocar la pared'], ['@x','~pegado a la pared'],           ['⤒','~en la pared']],
  ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
  ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['🌀']],
- ['Agacharse',          ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
+ ['Agacharse y gatear', ['↓','~y camina'],                 ['~Cruceta','↓','~y camina'],          ['▼','~y camina']],
  ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
  ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['⤒','⤒','~y','▼']],
  ['Hablar y entrar',    ['E','~o','ENTER'],                ['@t'],                                ['OK']],
  ['Bola de fuego (forja)',['F','~mantén: carga'],            ['R1','~mantén: carga'],               ['🔥','~mantén']],
  ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
- ['Pausa y menú',       ['ESC'],                           ['OPTIONS'],                           ['☰']],
+ ['Pausa · Cerrar ventana',['ESC','~·','X'],                           ['OPTIONS'],                           ['☰']],
 ];
 const PAD_BTN=[['t',0.76,0.226],['s',0.69,0.33],['o',0.828,0.33],['x',0.76,0.434]];
 function openControls(from){ ctrlFrom=from; ctrlTab = padSeen?1:(isTouch?2:0); scene='controls'; Sfx.play('select'); }
-function updateControls(){ if(pressed.left){ ctrlTab=(ctrlTab+2)%3; Sfx.play('select'); } if(pressed.right){ ctrlTab=(ctrlTab+1)%3; Sfx.play('select'); }
+function updateControls(){ if(pressed.spin){ scene=ctrlFrom; Sfx.play('select'); return; } if(pressed.left){ ctrlTab=(ctrlTab+2)%3; Sfx.play('select'); } if(pressed.right){ ctrlTab=(ctrlTab+1)%3; Sfx.play('select'); }
   if(click){ for(let i=0;i<3;i++) if(hit(60+i*176,96,164,50)){ ctrlTab=i; Sfx.play('select'); return; } if(hit(1100,10,160,50)){ scene=ctrlFrom; Sfx.play('select'); } return; }
   if(pressed.pause||pressed.act||pressed.jump||pressed.album){ scene=ctrlFrom; Sfx.play('select'); } }
 function padSym(x,y,k){ const col={x:'#3F7BE0',o:'#E5484D',s:'#C652B5',t:'#1E9E6A'}[k]; g.fillStyle='#b9a98a'; g.beginPath(); g.arc(x,y+1.5,14,0,7); g.fill(); g.fillStyle='#FFF6DE'; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=col; g.lineWidth=3.2; g.lineJoin='round'; g.beginPath();
@@ -1661,7 +1661,7 @@ function updateStory(){ if(pressed.video||(click&&hit(20,H-62,226,50))){ storyVi
   if(typeof albumFlip!=='undefined' && albumFlip) return;
   if(prev){ storyPage=(storyPage+N)%(N+1); storyFlip(-1); return; } if(next){ storyPage=(storyPage+1)%(N+1); storyFlip(1); return; }
   if(pressed.act||pressed.jump){ if(storyPage<N){ storyPage++; storyFlip(1); } else { scene=storyFrom; Sfx.play('select'); } return; }
-  if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene=storyFrom; Sfx.play('select'); } }
+  if(pressed.album||pressed.pause||pressed.spin||(click&&hit(1100,10,160,50))){ scene=storyFrom; Sfx.play('select'); } }
 function storyFlip(d){ if(typeof albumFlip!=='undefined') albumFlip={t:0,dir:d}; Sfx.play('open'); }
 function storyTick(x,y){ g.save(); g.translate(x,y); g.fillStyle='#1b3a2a'; g.beginPath(); g.arc(0,1.5,13,0,7); g.fill(); const gr=g.createRadialGradient(-4,-5,2,0,0,12); gr.addColorStop(0,'#8BE8B8'); gr.addColorStop(1,'#2E9A62'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,11.5,0,7); g.fill();
   g.strokeStyle='#FFF6DE'; g.lineWidth=3.4; g.lineCap='round'; g.lineJoin='round'; g.beginPath(); g.moveTo(-5.5,0.5); g.lineTo(-1.5,4.5); g.lineTo(6,-4.5); g.stroke(); g.restore(); }

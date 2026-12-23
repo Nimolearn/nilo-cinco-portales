@@ -499,7 +499,7 @@ function drawAlbumFlip(){ if(!albumFlip) return; albumFlip.t+=1/60/0.38; const k
   g.strokeStyle='#c9a46a88'; g.lineWidth=2; for(let i=1;i<5;i++){ const yy=y0+(y1-y0)*i/5-lift*0.4; g.beginPath(); g.moveTo(sp+(ex-sp)*0.18,yy); g.lineTo(sp+(ex-sp)*0.82,yy); g.stroke(); } g.restore(); }
 function albumList(){ const k=WORLD_ORDER[albumPage]; return QUESTIONS.filter(q=>q.mundo===k); }
 updateAlbum = function(){
-  if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene='play'; Sfx.play('select'); return; }
+  if(pressed.album||pressed.pause||pressed.spin||(click&&hit(1100,10,160,50))){ scene='play'; Sfx.play('select'); return; }
   const list=albumList(), n=list.length; let s0=albumSel, p0=albumPage;
   if(albumFlip) return; if(pressed.n1||(click&&hit(BK.x-16,BK.y+BK.h/2-45,90,90))) albumTurn(-1); if(pressed.n2||pressed.n3||(click&&hit(BK.x+BK.w-74,BK.y+BK.h/2-45,90,90))) albumTurn(1);
   if(pressed.right){ if(albumSel%2===0&&albumSel+1<n) albumSel++; else { albumTurn(1); albumSel=Math.max(0,albumSel-1); } }
