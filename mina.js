@@ -32,7 +32,7 @@ function minaCurve(z){ return Math.sin(z*0.013)*0.8+Math.sin(z*0.031+2)*0.4; }
 function minaCX(d){ const m=mina; return W/2+(minaCurve(m.z+d)-minaCurve(m.z))*d*22*minaP(d)+m.swerve*d*4*minaP(d)-m.lean*60*minaP(d); }
 function minaY(d){ return MINA_HY+(MINA_GY-MINA_HY)*minaP(d); }
 function minaHurt(txt){ const m=mina; if(m.inv>0) return; if(!window.NILO_PRUEBA) P.hearts--; m.inv=1.3; m.speed*=0.5; m.shake=14; Sfx.play('hurt'); flash=0.2; noteDeath('dark'); if(txt) m.msg={t:txt,life:1.6}; if(P.hearts<=0){ m.dead=0.9; Sfx.play('slam'); } }
-function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0){ m.paused=!m.paused; Sfx.play('check'); } if(m.paused){ if(pressed.act){ mina=null; scene='play'; Sfx.music(L.music||'gruta'); startLevel('hub'); } return; }
+function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0){ m.paused=!m.paused; Sfx.play('check'); } if(m.paused){ if(pressed.album){ mina=null; scene='play'; Sfx.music(L.music||'gruta'); startLevel('hub'); } return; }
   m.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts; if(m.msg){ m.msg.life-=dt; if(m.msg.life<=0) m.msg=null; }
   if(m.dead>0){ m.dead-=dt; m.speed=lerp(m.speed,0,dt*4); m.z+=m.speed*dt; if(m.dead<=0) endMina(false); return; }
   const vmax=30+9*clamp(m.z/MINA_LEN,0,1); m.speed=Math.min(vmax,m.speed+dt*(m.speed<vmax*0.7?14:4)); m.z+=m.speed*dt; m.bob+=dt*m.speed*0.5;
@@ -102,7 +102,7 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   if(fork && !fork.done){ const dd=fork.z-m.z; if(dd<95 && dd>7 && fork.choice!==fork.safe){ g.globalAlpha=0.75+0.25*Math.sin(gt*10); outlined(isTouch?'¡BIFURCACIÓN! Toca ◀ o ▶ para elegir túnel':'¡BIFURCACIÓN! Pulsa ← o → para elegir túnel',W/2,150,30,'#FFE9A6','#2a1450','center',7); g.globalAlpha=1; outlined('El túnel de luz azul está libre. El de luz roja está cortado',W/2,186,19,'#FFF6DE','#2a1450','center',5); } }
   if(m.msg){ g.globalAlpha=clamp(m.msg.life*3,0,1); outlined(m.msg.t,W/2,208,26,'#fff','#2a1450','center',6); g.globalAlpha=1; }
   if(m.end>0){ g.fillStyle='rgba(255,250,235,'+clamp((m.end-0.5)/0.9,0,1)+')'; g.fillRect(0,0,W,H); }
-  if(m.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  E para volver a la plaza',W/2,H/2+30,22,C.cream,'center'); }
+  if(m.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  Q para salir a la plaza',W/2,H/2+30,22,C.cream,'center'); }
   drawSoundBtns(); }
 function drawMinaFork(o,dd,p,cx,y,w,h){ // pared con dos bocas; la vía libre brilla, la cortada tiene barrera y farol rojo
   const gr=g.createLinearGradient(0,y-h,0,y); gr.addColorStop(0,'#2a2050'); gr.addColorStop(1,'#3d2f6e'); g.fillStyle=gr; g.strokeStyle='#120c26'; g.lineWidth=Math.max(1,6*p); g.fillRect(cx-w,y-h,w*2,h); g.strokeRect(cx-w,y-h,w*2,h);

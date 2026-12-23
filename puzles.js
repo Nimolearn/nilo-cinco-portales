@@ -28,9 +28,9 @@ const PUZ = {
             {map:['##########','#...#....#','#.#..#.#.#','#.....#.X#','#.......##','##......N#','#........#','##########']},
             {map:['###########','#....X.#..#','#......#..#','##.#..#...#','#........##','#..#......#','#.N.#...#.#','###########']}]},
   gruta:   {type:'luces', x:2885, gy:600, title:'Los cristales dormidos', rounds:[
+            {map:['..o','.o.','o..']},
             {map:['.oo','o.o','o..']},
-            {map:['.o.o','.o.o','o...','o.oo']},
-            {map:['.o.o','o..o','..oo','o...']}],
+            {map:['.o.o','.o.o','o...','o.oo']}],
             why:'Cada cristal despierta o duerme a sus vecinos: el orden no importa, solo cuáles tocas.'},
   castillo:{type:'minas', x:4885, gy:240, title:'Las losas de las serpientes', rounds:[
             {map:['11?0','*?1?','1?2*','??*2']},
@@ -151,8 +151,10 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
   else if(D.type==='luces'){ const T=G.T, cr=IMG.gruta_crystal;
     for(let i=0;i<G.cols*G.rows;i++){ const px=G.x0+(i%G.cols)*T, py=G.y0+Math.floor(i/G.cols)*T, on=PZ.lit[i]; if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T); g.fillStyle=on?'rgba(120,80,190,0.30)':'rgba(20,14,50,0.62)'; g.fillRect(px,py,T,T);
       if(ok(cr)){ g.save(); if(on){ g.shadowColor='#E7C6FF'; g.shadowBlur=22+Math.sin(gt*5+i)*6; } else { g.filter='grayscale(0.85) brightness(0.42)'; } const k=(PZ.spin&&PZ.spin.i===i)?1+PZ.spin.t*0.15:1; spr(cr,px+T/2,py+T-8,T*0.78*k); g.restore(); } }
-    if(!PZ.won){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-22,y+34+Math.sin(gt*6)*4,50); }
-    outlined('Toca un cristal con E: cambia él y los que tiene pegados. Enciéndelos todos',640,624,19,C.cream,'#2a2233','center',5); }
+    if(!PZ.won){ const i=PZ.sel, m=puzLitMask(i), pu=0.55+0.45*Math.abs(Math.sin(gt*4)); for(let k=0;k<G.cols*G.rows;k++) if((m>>k&1) && k!==i){ const x=G.x0+(k%G.cols)*T, y=G.y0+Math.floor(k/G.cols)*T; g.save(); g.globalAlpha=pu; g.setLineDash([10,7]); g.strokeStyle='#9AD8FF'; g.lineWidth=4; rr(x+5,y+5,T-10,T-10,10); g.stroke(); g.restore(); }
+      const x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-22,y+34+Math.sin(gt*6)*4,50); }
+    outlined('Al tocar un cristal (E) cambian él y sus vecinos de arriba, abajo y los lados: los del borde azul',640,612,18,C.cream,'#2a2233','center',5);
+    outlined('El encendido se apaga y el apagado se enciende. Déjalos todos encendidos',640,638,18,'#FFE9A8','#2a2233','center',5); }
   else if(D.type==='minas'){ const T=G.T, left=PZ.nm-PZ.flag.filter(v=>v).length;
     for(let i=0;i<G.cols*G.rows;i++){ const px=G.x0+(i%G.cols)*T, py=G.y0+Math.floor(i/G.cols)*T, c=PZ.cell[i], num=/[0-9]/.test(c);
       if(num){ if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T); outlined(c,px+T/2,py+T/2+2,T*0.46,['#BFF5C0','#9AD8FF','#FFE08A','#FFB37A','#FF8A8A'][Math.min(4,+c)],'#2a2233','center',6); }
