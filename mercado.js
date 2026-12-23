@@ -22,6 +22,7 @@ function startMercado(from){ merc={t:0, npc:MER_NPC.map(n=>({...n,fs:-1,hop:0,ta
   scene='mercado'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(from==='arch'?MER_ARCH-150:40, MER_FY-P.h); P.face=from==='arch'?-1:1; cam.x=0; cam.y=0; salaZero(); P.rolling=0; }
 function merSay(n,t){ t=String(t).replace(/^"|"$/g,''); merc.say={n,t,ch:0,life:Math.max(3.6,t.length*0.07+1.6)}; n.talk=merc.say.life; n.hop=0.3; Sfx.play('select'); }
 function updateMercado(dt){ const m=merc; m.t+=dt;
+  if(m.reto){ merRetoUpdate(dt); return; }
   if(m.deal){ merDealUpdate(dt); return; }
   if(click && hit(W-230,H-62,48,48)){ click=null; m.paused=true; pauseSel=0; scene='pause'; Sfx.play('select'); return; }   /* menú y mochila, igual que en la plaza */
   if(click && hit(W-174,H-62,48,48)){ click=null; openShop('mercado'); return; }
@@ -35,7 +36,7 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   m.archNear=Math.abs(px-MER_ARCH)<70;
   if(m.say){ m.say.ch+=dt*46; m.say.life-=dt; if(m.say.life<=0) m.say=null; }
   { const n=m.npc.find(q=>q.id==='ardilla'); if(n && click && hit(n.x-90,n.y-n.h-60,180,50)){ click=null; m.say=null; m.deal={n,t:0,msg:null,sel:0}; Sfx.play('select'); return; } }
-  if(near && near.id==='raton' && pressed.fire && typeof dailyNow==='function'){ delete pressed.fire; const D=dailyNow(); near.spoke=true; Sfx.npc('raton','habla'); merSay(near, D.done?'"El reto de hoy ya lo has conseguido. ¡Bien hecho! Mañana te tendré otro."':'"Reto de hoy: '+D.text+'. Si lo logras, te llevas '+DAILY_GEMS+' gemas."'); return; }   /* C junto a Don Queso: el reto del día */
+  if(near && near.id==='raton' && pressed.fire && typeof dailyNow==='function'){ delete pressed.fire; near.spoke=true; Sfx.npc('raton','habla'); m.say=null; m.reto={t:0}; return; }   /* C junto a Don Queso: pergamino del reto del día */
   if(near && near.id==='ardilla' && pressed.fire){ delete pressed.fire; m.say=null; m.deal={n:near,t:0,msg:null,sel:0}; Sfx.play('select'); return; }
   if(pressed.act && near){ if(m.say && m.say.n===near && !m.say.greet && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
     near.spoke=true; Sfx.npc(near.id,'habla');
@@ -85,6 +86,21 @@ const MER_DEAL={x:300,y:70,w:680,h:580};
 const MAPA_ART={bosque:'del ',lago:'del ',volcan:'del ',cumbre:'de la ',gruta:'de la ',castillo:'del '};
 function mapaNombre(w){ return 'Mapa '+(MAPA_ART[w]||'de ')+WORLDS[w].name; }
 function merDealRows(){ const D=MER_DEAL; return Object.keys(SEC).map((w,i)=>({w,x:D.x+70,y:D.y+148+i*45,w2:D.w-140,h:40})); }
+/* Reto de hoy de Don Queso: pergamino propio (C junto a Don Queso) */
+function merRetoUpdate(dt){ const m=merc, d=m.reto, D=MER_DEAL; d.t+=dt; const tap=click && hit(D.x+D.w/2-110,D.y+D.h-134,220,50); click=null;
+  const out=tap||(d.t>0.25 && (pressed.pause||pressed.spin||pressed.fire||pressed.act)); for(const k of ['act','pause','spin','fire','up','down']) delete pressed[k];
+  if(out){ m.reto=null; Sfx.play('select'); } }
+function merRetoDraw(){ const D=MER_DEAL, R=dailyNow(), cx=D.x+D.w/2; g.save(); g.fillStyle='rgba(20,12,8,0.55)'; g.fillRect(0,0,W,H);
+  const sc=IMG.ui_scroll; if(ok(sc)) g.drawImage(sc,D.x-80,D.y-84,D.w+160,D.h+146); else { g.fillStyle='#FFF6DE'; rr(D.x,D.y,D.w,D.h,24); g.fill(); }
+  text('El reto de hoy de Don Queso',cx,D.y+96,26,'#8A3B2A','center',FONT_T,800);
+  text('Cada día te propongo uno distinto. Mañana habrá otro.',cx,D.y+126,15,'#3B2414','center',FONT_B,800);
+  const bx=D.x+70, bw=D.w-140, by=D.y+156, bh=170; g.fillStyle=R.done?'rgba(46,125,79,0.14)':'rgba(138,59,42,0.10)'; rr(bx,by,bw,bh,16); g.fill(); g.strokeStyle=R.done?'#2E7D4F':'#8A3B2A'; g.lineWidth=3; rr(bx,by,bw,bh,16); g.stroke();
+  text(WORLDS[R.w].name,cx,by+34,17,'#8A3B2A','center',FONT_T,800);
+  const ls=wrapText(R.text+'.',bw-60,`800 21px ${FONT_B}`).slice(0,2); ls.forEach((l,k)=>text(l,cx,by+78+(k-(ls.length-1)/2)*28,21,'#3B2414','center',FONT_B,800));
+  text(R.done?'Conseguido  ✓':'Premio: '+DAILY_GEMS+' gemas',cx,by+bh-30,18,R.done?'#2E7D4F':'#B26A00','center',FONT_T,800);
+  [['1','Entra en ese mundo por su portal de la plaza.'],['2','Cumple el reto y llega hasta el final del mundo.'],['3','Las gemas se suman solas al terminar.']].forEach((r,k)=>{ const y=by+bh+34+k*30; g.fillStyle='#8A3B2A'; g.beginPath(); g.arc(bx+16,y,12,0,7); g.fill(); text(r[0],bx+16,y+1,14,'#FFF6DE','center',FONT_T,800); text(r[1],bx+40,y+1,16,'#3B2414','left',FONT_B,800); });
+  const b={x:cx-110,y:D.y+D.h-134,w:220,h:50}; drawPlank(b.x,b.y,b.w,b.h); outlined(isTouch?'Cerrar':'Cerrar · X',cx,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4);
+  g.restore(); }
 function merDealUpdate(dt){ const m=merc, d=m.deal; d.t+=dt; const R=merDealRows(); let buy=-1;
   if(click){ R.forEach((r,i)=>{ if(hit(r.x,r.y,r.w2,r.h)){ d.sel=i; buy=i; } }); const D=MER_DEAL; if(hit(D.x+D.w/2-110,D.y+D.h-134,220,50)){ m.deal=null; Sfx.play('select'); click=null; return; } click=null; }
   if(pressed.up){ d.sel=(d.sel+R.length-1)%R.length; Sfx.play('select'); } if(pressed.down){ d.sel=(d.sel+1)%R.length; Sfx.play('select'); }
@@ -109,5 +125,6 @@ function merDealDraw(){ const m=merc, d=m.deal, D=MER_DEAL, have=save.wallet||0;
   const b={x:cx-110,y:D.y+D.h-134,w:220,h:50}; drawPlank(b.x,b.y,b.w,b.h); outlined(isTouch?'Cerrar':'Cerrar · X',cx,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4);
   g.restore(); }
 { const dm=drawMercado; drawMercado=function(){ dm(); const m=merc; if(!m) return;
+    if(m.reto){ merRetoDraw(); return; }
     if(m.deal){ merDealDraw(); return; }
     /* Piskis ya no lleva cartel de madera: la etiqueta azul de siempre dice las dos teclas */ }; }
