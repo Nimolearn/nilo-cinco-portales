@@ -14,6 +14,7 @@ function castilloExtra(lv,b,G){ const X=C2.x0;
   // 2) la barra del techo
   b.gnd(X+1370,270); b.check(X+1440); b.block(X+1540,G-70,100,70); b.sign(X+1530,'Salta y agárrate a la barra. ← → avanzas, ↓ te sueltas. Cuidado con lo que baja del techo');
   lv.bar={x0:X+1550,x1:X+2520,y:G-196,on:false,cd:0,sw:0};
+  lv.solids.push({x:X+1550-170,y:G-196-168-900,w:2520-1550+340,h:900,nodraw:true});   /* el techo es sólido */
   lv.snakes=[X+1900,X+2110,X+2330].map((x,i)=>({x,per:2.5-i*0.2,ph:i*0.9,t:0,k:0}));
   b.gemRow(X+1700,G-150,3,60); b.gemRow(X+1990,G-150,2,50); b.gemRow(X+2200,G-150,2,50); b.gemRow(X+2420,G-150,2,50);
   // 3) cerrojos de pitidos
@@ -92,8 +93,15 @@ function c2Snake(x,y,len,warn){ // serpiente pintada que baja del techo (cabeza 
 function castillo2Draw(lv,G){ const gy=G-cam.y; if(lv.falls) c2DrawFalls(lv);
   // barra del techo: cadenas, barra y argollas
   { const br=lv.bar, x0=br.x0-cam.x, x1=br.x1-cam.x, y=br.y-cam.y; if(x1>-60 && x0<W+60){ const CH=IMG.c3_chain, BR=IMG.c3_bar, RG=IMG.c3_ring, GA=IMG.c3_gargola;
+      /* techo de piedra del que cuelga todo: sillares, cornisa y sombra bajo ella */
+      const cy0=y-168, cl=br.x0-170-cam.x, cr=br.x1+170-cam.x, BL=IMG.castillo_block;
+      if(cy0>0){ g.save(); g.beginPath(); g.rect(cl,-4,cr-cl,cy0+4); g.clip();
+        if(ok(BL)){ g.filter='brightness(0.62) saturate(0.8)'; const o=((br.x0-170)%120+120)%120; for(let ty=cy0-120; ty>-124; ty-=120) for(let tx=cl-o+((Math.round((cy0-ty)/120)%2)?60:0)-120; tx<cr+120; tx+=120) g.drawImage(BL,tx,ty,121,121); g.filter='none'; } else { g.fillStyle='#3a3d4c'; g.fillRect(cl,0,cr-cl,cy0); }
+        const sh=g.createLinearGradient(0,cy0-70,0,cy0); sh.addColorStop(0,'rgba(10,10,22,0)'); sh.addColorStop(1,'rgba(10,10,22,0.55)'); g.fillStyle=sh; g.fillRect(cl,cy0-70,cr-cl,70); g.restore();
+        g.fillStyle='#23252e'; g.fillRect(cl-6,cy0-10,cr-cl+12,14); g.fillStyle='#6b6f82'; g.fillRect(cl-6,cy0-10,cr-cl+12,4);
+        const dn=g.createLinearGradient(0,cy0+4,0,cy0+46); dn.addColorStop(0,'rgba(10,10,22,0.4)'); dn.addColorStop(1,'rgba(10,10,22,0)'); g.fillStyle=dn; g.fillRect(cl,cy0+4,cr-cl,42); }
       /* cadenas pintadas que bajan del techo */
-      if(ok(CH)) for(let x=br.x0+60; x<br.x1; x+=220){ const sx=x-cam.x; if(sx<-30||sx>W+30) continue; for(let cy=y-10-78; cy>-90; cy-=74) g.drawImage(CH,sx-8,cy,16,82); }
+      if(ok(CH)) for(let x=br.x0+60; x<br.x1; x+=220){ const sx=x-cam.x; if(sx<-30||sx>W+30) continue; for(let cy=y-10-78; cy>cy0-80; cy-=74){ g.save(); g.beginPath(); g.rect(sx-12,Math.max(cy,cy0),24,82); g.clip(); g.drawImage(CH,sx-8,cy,16,82); g.restore(); } }
       /* barra de hierro por tramos: cada abrazadera cae sobre una argolla */
       if(ok(BR)){ g.save(); g.beginPath(); g.rect(x0-8,y-30,x1-x0+16,60); g.clip(); for(let x=br.x0-50; x<br.x1; x+=110){ const sx=x-cam.x; if(sx<-140||sx>W+20) continue; g.drawImage(BR,sx-6,y-16,122,31); } g.restore(); } else c2Iron(x0,y,x1,y,13);
       if(ok(RG)) for(let x=br.x0+60; x<br.x1; x+=110){ const sx=x-cam.x; if(sx<-40||sx>W+40) continue; g.drawImage(RG,sx-17,y-8,34,44); }
