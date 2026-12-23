@@ -129,7 +129,7 @@ function drawEnemySkin(e,x,y){ const D=EDEF[e.skin]; const hh=D.dh;
 // pez globo: patrulla; si te acercas se hincha (no se le puede tocar) y luego se cansa
 ENEMY_AI.puffer=(e,dt,dx,dy,adx)=>{ e.warn=false;
   if(e.mode==='calm'){ e.x=e.x0+Math.sin(e.t*0.9)*(e.range||110); e.y=e.y0+Math.sin(e.t*2.1)*14; e.vx=Math.cos(e.t*0.9); if(Math.hypot(dx,dy)<190 && e.cd<=0){ e.mode='warn'; e.mt=0.45; } }
-  else if(e.mode==='warn'){ e.warn=true; if(e.mt<=0){ e.mode='puff'; e.mt=1.7; Sfx.play('spring'); } }
+  else if(e.mode==='warn'){ e.warn=true; if(e.mt<=0){ e.mode='puff'; e.mt=1.7; Sfx.play('toss'); } }
   else if(e.mode==='puff'){ if(e.mt<=0){ e.mode='tired'; e.mt=1.5; } }
   else if(e.mode==='tired'){ e.y+=18*dt; if(e.mt<=0){ e.mode='calm'; e.cd=1.2; e.y0=e.y; e.t=Math.asin(clamp((e.x-e.x0)/(e.range||110),-1,1))/0.9; } } };
 // medusa: sube a impulsos y se deja caer; de vez en cuando da calambre
@@ -725,7 +725,7 @@ BOSS.volcan={ barCol:'#FF7A3C', tip:'Salta sus ondas. Cuando se enfríe y se que
   think(b,dt,speed){ const gy=b.gy, px=P.x+P.w/2;
     if(b.state==='idle'){ b.face=px<b.x?-1:1; if(b.t<=0){ if(b.lastAtk!=='throw'){ b.state='throw'; b.t=0.6/speed; b.lastAtk='throw'; } else { b.state='crouch'; b.t=0.55/speed; b.n=b.phase>=2?2:1; b.lastAtk='leap'; } } }
     else if(b.state==='throw'){ if(b.t<=0){ const n=1+b.phase; for(let i=0;i<n;i++){ const tt=0.95+i*0.28, tx=px+(i-(n-1)/2)*150; b.shots.push({x:b.x+b.face*50,y:b.y-170,vx:(tx-b.x)/tt,vy:-760,g:1600,t:0,r:18,land:gy-10,col:'#FF7A3C',onLand:s=>{ burst(s.x,gy,10,'#FFD166',220,0.4,4,500); }}); } Sfx.play('toss'); b.state='idle'; b.t=1.5/speed; } }
-    else if(b.state==='crouch'){ if(b.t<=0){ b.state='leap'; b.jt=0; b.jx=b.x; b.tx=clamp(px,b.arenaL+110,b.arenaR-110); b.jd=0.95/speed; Sfx.play('spring'); } }
+    else if(b.state==='crouch'){ if(b.t<=0){ b.state='leap'; b.jt=0; b.jx=b.x; b.tx=clamp(px,b.arenaL+110,b.arenaR-110); b.jd=0.95/speed; Sfx.play('fwoomp'); } }
     else if(b.state==='leap'){ b.jt+=dt; const k=Math.min(1,b.jt/b.jd); b.x=lerp(b.jx,b.tx,k); b.y=gy-Math.sin(k*Math.PI)*400;
       if(k>=1){ b.y=gy; addShake(18); Sfx.play('slam'); burst(b.x,gy,26,'#FF9F43',360,0.5,6,600); for(const d of [-1,1]) b.shots.push({x:b.x+d*70,y:gy-18,vx:d*390*speed,vy:0,t:0,r:20,life:1.5,col:'#FFD166',wave:true}); b.n--; if(b.n>0){ b.state='crouch'; b.t=0.5/speed; } else { b.state='tired'; b.t=3.0; } } }
     else if(b.state==='tired'){ if(b.t<=0){ b.state='idle'; b.t=0.6/speed; } } },
@@ -906,7 +906,7 @@ BOSS.gruta={ barCol:'#B48CFF', tip:'Mira dónde tiembla la tierra y písale la c
   think(b,dt,speed){ const gy=b.gy, H2=L.holes, px=P.x+P.w/2;
     if(b.state==='idle'){ b.state='hide'; b.t=0.8; }
     if(b.state==='hide'){ if(b.t<=0){ let h; do{ h=Math.floor(Math.random()*5); }while(h===b.hole); b.hole=h; b.x=H2[h]; b.decoy=b.phase>=2?((h+2+Math.floor(Math.random()*2))%5):-1; b.state='peek'; b.t=0.75/speed; Sfx.play('roll'); } }
-    else if(b.state==='peek'){ for(const hx of [H2[b.hole]].concat(b.decoy>=0?[H2[b.decoy]]:[])) if(Math.random()<0.6) parts.push({x:hx+rnd(-40,40),y:gy-2,vx:rnd(-60,60),vy:rnd(-220,-80),life:0.4,max:0.4,color:'#8b6a4a',size:rnd(3,6),grav:700}); if(b.t<=0){ b.state='up'; b.t=(2.0-b.phase*0.2); b.thrown=false; b.face=px<b.x?-1:1; Sfx.play('spring'); } }
+    else if(b.state==='peek'){ for(const hx of [H2[b.hole]].concat(b.decoy>=0?[H2[b.decoy]]:[])) if(Math.random()<0.6) parts.push({x:hx+rnd(-40,40),y:gy-2,vx:rnd(-60,60),vy:rnd(-220,-80),life:0.4,max:0.4,color:'#8b6a4a',size:rnd(3,6),grav:700}); if(b.t<=0){ b.state='up'; b.t=(2.0-b.phase*0.2); b.thrown=false; b.face=px<b.x?-1:1; Sfx.play('slam'); } }
     else if(b.state==='up'){ b.face=px<b.x?-1:1; if(!b.thrown && b.t<(1.2-b.phase*0.2)){ b.thrown=true; const n=b.phase>=3?2:1; for(let i=0;i<n;i++){ const tt=0.85+i*0.3; b.shots.push({x:b.x,y:gy-120,vx:(px-b.x)/tt,vy:-720,g:1700,t:0,r:15,land:gy-8,col:'#8b7a6a',onLand:s=>burst(s.x,gy,8,'#8b7a6a',200,0.4,4,500)}); } Sfx.play('toss'); } if(b.t<=0){ b.state='hide'; b.t=0.7/speed; } } },
   weak(b){ return b.state==='up' ? {x:b.x-70,y:b.y-138,w:140,h:86} : null; },
   body(){ return null; },

@@ -17,9 +17,9 @@
     if(P._wjT>0){ P._wjT-=dt; lock=[keys.left,keys.right]; keys.left=keys.right=false; }
     const kj=keys.jump; if(P._wjC && !P.onGround && P.vy<0) keys.jump=true;   /* un toque basta: el salto de pared no se acorta al soltar */
     up(dt); keys.jump=kj;
-    if(P._wjC && !P.onGround && !P.swim) P.vy-=PHYS.grav*0.5*dt;   /* vuelo más flotante: cada salto gana altura de sobra */
+    if(P._wjC && !P.onGround && !P.swim && P.vy<0) P.vy-=PHYS.grav*0.22*dt;   /* vuelo más flotante: cada salto gana altura de sobra */
     if(lock){ keys.left=lock[0]; keys.right=lock[1]; if(P._wjT>0 && !P.onGround) P.vx=P._wjDir*440; }
-    if(P._wjC && !(P._wjT>0)){ const hit=P._wall && P._wall.dir===P._wjDir && gt-P._wall.t<0.06; if(P.onGround || P.swim || (!hit && gt-P._wjS>1.1) || (P._wjDir>0?keys.left:keys.right)) P._wjC=false; else { P.vx=P._wjDir*440; P.face=P._wjDir; if(hit){ if(!P._wjH) P._wjH=gt; if(P.vy>0 && gt-P._wjH<0.45){ P.vy=0; P.wallSlide=0.1; }   /* se agarra un instante; si no saltas, cae con su peso normal (Jero, 23/12) */ } } }
+    if(P._wjC && !(P._wjT>0)){ const hit=P._wall && P._wall.dir===P._wjDir && gt-P._wall.t<0.06; if(P.onGround || P.swim || (!hit && gt-P._wjS>1.1) || (P._wjDir>0?keys.left:keys.right)) P._wjC=false; else { P.vx=P._wjDir*440; P.face=P._wjDir; if(hit){ if(!P._wjH) P._wjH=gt; if(P.vy>0 && gt-P._wjH<1.1){ P.vy=0; P.wallSlide=0.1; }   /* se agarra un instante; si no saltas, cae con su peso normal (Jero, 23/12) */ } } }
     if(claw && P._wall && gt-P._wall.t<0.05 && !P.onGround && P.vy>170 && !P.pound && ((P._wall.dir>0&&keys.right)||(P._wall.dir<0&&keys.left))){ P.vy=170; P.face=P._wall.dir; P.wallSlide=0.1;
       if(Math.random()<0.5) parts.push({x:P.x+P.w/2+P._wall.dir*P.w/2,y:P.y+P.h*0.3+rnd(-8,8),vx:-P._wall.dir*rnd(10,50),vy:rnd(-60,-10),life:0.3,max:0.3,color:'#e9dfd0',size:rnd(2,4),grav:300}); }
     if(P.wallSlide>0) P.wallSlide-=dt; };

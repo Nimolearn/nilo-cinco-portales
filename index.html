@@ -867,7 +867,7 @@ function updateBoss(dt){
     s.rot=(s.rot||0)+dt*(s.ret?14:5);
     const dP=Math.hypot(s.x-(P.x+P.w/2),s.y-(P.y+P.h/2));
     if(s.ret){ const hx=b.x-50, hy=L.ground-230; if(Math.hypot(s.x-hx,s.y-hy)<90 || s.x>b.x-70){ rm(); burst(s.x,s.y,26,'#FFD166',340); if(b.hitT<=0 && b.state!=='stun'){ b.hitT=0.6; b.hp--; Sfx.play('stomp'); addShake(14); floatText(hx,hy-60,b.armor?'¡Pedrada!':'¡Pedrada de idea!',C.sun); if(b.hp<=0){ bossPhaseEnd(); return; } } } continue; }
-    if(P.spin>0 && dP<78){ const hx=b.x-50, hy=L.ground-230, T=0.5; s.ret=true; s.b=9; s.vx=(hx-s.x)/T; s.vy=(hy-s.y-0.5*1300*T*T)/T; Sfx.play('spring'); addShake(6); burst(s.x,s.y,14,'#FFF6C9',260); floatText(s.x,s.y-30,'¡Devuelta!',C.sun); continue; }
+    if(P.spin>0 && dP<78){ const hx=b.x-50, hy=L.ground-230, T=0.5; s.ret=true; s.b=9; s.vx=(hx-s.x)/T; s.vy=(hy-s.y-0.5*1300*T*T)/T; Sfx.play('toss'); addShake(6); burst(s.x,s.y,14,'#FFF6C9',260); floatText(s.x,s.y-30,'¡Devuelta!',C.sun); continue; }
     if(dP<34){ if(P.rolling>0){ rm(); burst(s.x,s.y,8,C.cream,200); } else { rm(); hurtPlayer(s.x,'boss'); } } }
   // rodar contra sus pies de un lado y del otro la marea
   b.rollCd=(b.rollCd||0)-dt; if((b.rollT=(b.rollT||0)-dt)<=0) b.rolls=0;

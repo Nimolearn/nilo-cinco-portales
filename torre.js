@@ -28,7 +28,7 @@ function torBalls(b,dt){ const T=b.tor, gy=b.gy, pcx=P.x+P.w/2, pcy=P.y+P.h/2;
   K.stun=function(b,dt){ const T=b.tor; if(!T||b.phase>=3||T.arrived===b.phase) return;
     if(!T.climb){ const to=b.phase+1, lid=L.tor.lids[to-2], k=L.solids.indexOf(lid); if(k>=0) L.solids.splice(k,1); lid.gone=gt; L.camTop=Math.min(L.camTop,-950);
       if(!T.plug && P.x>T.aL0+24){ T.plug=true; L.solids.push({x:T.aL0-40,y:T.g[0]-110,w:60,h:110,kind:'block'}); }   /* cierra el paso bajo la pared izquierda */
-      T.climb={to,t:0}; T.balls=[]; b.shots=[]; b.marks=[]; T.spider={y:T.g[to-2]+120,x:T.aL0+135,t:-2.6,hitT:0};
+      b.arenaL=T.aL0;   /* el muro del combate se aparta: hay que poder volver al hueco */ T.climb={to,t:0}; T.balls=[]; b.shots=[]; b.marks=[]; T.spider={y:T.g[to-2]+120,x:T.aL0+135,t:-2.6,hitT:0};
       banner={title:'¡Se escapa hacia arriba!',sub:'Sube por el hueco de la izquierda saltando de pared en pared',t:3.4}; Sfx.play('boss'); burst(T.aL0+135,lid.y,24,'#e9ebf5',260,0.6,5,300); }
     const c=T.climb, gy=T.g[c.to-1], s=T.spider; c.t+=dt; b.t=Math.max(b.t,0.4); b.y=lerp(b.y,gy-300,dt*1.6); b.x=lerp(b.x,(T.aL0+300+b.arenaR)/2+150,dt);
     s.t+=dt; if(s.t>0) s.y=Math.max(gy+40,s.y-(save.diff===0?55:(save.diff===2?105:80))*dt); s.x=T.aL0+135+Math.sin(gt*1.7)*62;
