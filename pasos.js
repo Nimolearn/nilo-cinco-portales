@@ -1,6 +1,6 @@
 // Pasos de gatear: una palanca levanta una reja baja y deja entrar agachado a una cámara escondida con gemas.
 // Tabla por mundo: [x de la entrada, y del suelo]. La cámara queda a la derecha de la entrada.
-const PASOS={ volcan:[[2760,600,-92]] };   /* tercer valor: dónde va la palanca respecto a la reja (por defecto -190). En el Volcán a -190 la tapaba una repisa */
+const PASOS={ volcan:[[2760,600]] };   /* tercer valor: dónde va la palanca respecto a la reja (por defecto -190). En el Volcán a -190 la tapaba una repisa */
 const PASO={gap:46, top:132, lowW:200, chW:200};
 function placePasos(){ const T=L&&PASOS[L.world]; L.pasos=[]; if(!T||!L.solids) return; let extra=0;
   T.forEach((d,i)=>{ const x=d[0], G=d[1], mk=(bx,by,bw,bh,e)=>{ const o=Object.assign({x:bx,y:by,w:bw,h:bh,kind:'block'},e); L.solids.push(o); return o; };
@@ -23,14 +23,17 @@ function drawPasos(){ if(!L||!L.pasos) return;
     const gl=g.createRadialGradient(x+PASO.lowW+PASO.chW/2,gy-40,4,x+PASO.lowW+PASO.chW/2,gy-40,120); gl.addColorStop(0,'rgba(255,214,120,0.30)'); gl.addColorStop(1,'rgba(255,214,120,0)'); g.fillStyle=gl; g.fillRect(x+PASO.lowW,gy-100,PASO.chW,100);
     /* reja: sube al tirar de la palanca */
     { const up=p.open*PASO.gap, im=IMG.c2_gate; g.save(); g.beginPath(); g.rect(x-2,gy-PASO.gap,34,PASO.gap); g.clip(); if(ok(im)) g.drawImage(im,x+1,gy-PASO.gap-up-40,28,PASO.gap+40); else { g.strokeStyle='#23252e'; g.lineWidth=4; for(let k=0;k<4;k++){ g.beginPath(); g.moveTo(x+4+k*7,gy-PASO.gap-up); g.lineTo(x+4+k*7,gy-up); g.stroke(); } } g.restore(); }
+} }
+function drawPasosLever(){ if(!L||!L.pasos) return;
+  for(const p of L.pasos){ const x=p.x-cam.x, gy=p.G-cam.y; if(x<-400||x>W+700) continue;
     /* palanca */
     { const lv=p.lever, lx=lv.x-cam.x, a=lv.on?0.8:-0.8; if(ok(IMG.c3_lever)){ const im=IMG.c3_lever, h=92, w=h*im.naturalWidth/im.naturalHeight; g.save(); g.translate(lx,gy+6); if(lv.on) g.scale(-1,1); g.drawImage(im,-w/2,-h,w,h); g.restore(); } else { if(ok(IMG.c2_lever)){ g.save(); g.translate(lx,gy-22); g.rotate(a); g.drawImage(IMG.c2_lever,-11.5,-86,23,92); g.restore(); } if(ok(IMG.c2_base)) g.drawImage(IMG.c2_base,lx-36,gy-60,72,64); }
-      if(lv.near && !lv.on) PASO_H.push([lx,gy-128,'Tecla E: tirar de la palanca']); else if(!lv.on && Math.abs((P.x+P.w/2)-p.x)<70 && Math.abs(P.y+P.h-p.G)<40) PASO_H.push([x+10,gy-150,'Reja cerrada: tira de la palanca de al lado']); else if(lv.on && p.open>=1 && Math.abs((P.x+P.w/2)-(p.x-30))<90 && !P.tun) PASO_H.push([x+20,gy-190,'Mantén ↓ y camina para gatear por el hueco']); } } }
+      if(lv.near && !lv.on) PASO_H.push([lx,gy-128,'Tecla E: tirar de la palanca']); else if(!lv.on && Math.abs((P.x+P.w/2)-p.x)<70 && Math.abs(P.y+P.h-p.G)<40) PASO_H.push([x+10,gy-150,'Reja cerrada: busca una palanca cerca']); else if(lv.on && p.open>=1 && Math.abs((P.x+P.w/2)-(p.x-30))<90 && !P.tun) PASO_H.push([x+20,gy-190,'Mantén ↓ y camina para gatear por el hueco']); }  } }
 const PASO_H=[];
 { const sl=startLevel, uw=updateWorld, deb=drawExtrasBack, df=drawExtrasFront;
   startLevel=function(id){ sl(id); placePasos(); };
   updateWorld=function(dt){ uw(dt); updatePasos(dt); };
   drawExtrasBack=function(){ deb(); drawPasos(); };
-  drawExtrasFront=function(){ df(); for(const h of PASO_H) hint(h[0],h[1],h[2]); PASO_H.length=0;
+  drawExtrasFront=function(){ df(); drawPasosLever(); for(const h of PASO_H) hint(h[0],h[1],h[2]); PASO_H.length=0;
     /* aguante de la capa: barrita sobre Nilo mientras planea */
     if(P.gliding && P.glideMax && !(L.bar&&L.bar.on)){ const k=clamp(1-(P.glideT||0)/P.glideMax,0,1), x=P.x+P.w/2-cam.x, y=P.y-cam.y-64; g.fillStyle='#23252ecc'; rr(x-32,y,64,10,5); g.fill(); g.fillStyle=k>0.35?'#7BD88F':'#FF7A5A'; rr(x-30,y+2,60*k,6,3); g.fill(); } }; }

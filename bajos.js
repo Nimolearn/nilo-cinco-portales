@@ -1,7 +1,7 @@
 // Bajos: una palanca en la superficie abre una trampilla. Debajo hay una sala, un túnel bajo que solo se pasa gateando
 // y una cámara con gemas (zona secreta). Se dibuja con la roca y el suelo pintados de la Gruta, como las cuevas secretas.
 // Tabla por mundo: x de la sala (borde izquierdo) y, si hace falta, dónde va la palanca respecto a ella (por defecto -110).
-const BAJOS={ bosque:{x:1800,lever:0,sign:[1740,-34]} };   /* ojo: nunca dentro de una persecución (el tronco del Bosque va de 6320 a 7640) */
+const BAJOS={ bosque:{x:1800,lever:0,sign:[1740,-34]}, gruta:{x:230,lever:260}, castillo:{x:1180,lever:190} };   /* ojo: nunca dentro de una persecución (el tronco del Bosque va de 6320 a 7640) */
 const BJ={CR:46, RW:260, RH:150, TW:220, TH:46, CW:200, CH:112, SH:96};
 function bajoPlace(){ const D=L&&BAJOS[L.world]; L.bajo=null; if(!D||!L.solids) return; const BW=BJ.RW+BJ.TW+BJ.CW, x0=D.x, x1=x0+BW;
   const S=L.solids.find(s=>!s.kind && s.h>=300 && s.x<=x0-40 && s.x+s.w>=x1+40); if(!S) return; const G=S.y, sx=x0+43, fy=G+BJ.CR+BJ.RH;
