@@ -11,13 +11,22 @@
   html,body{margin:0;height:100%;background:#120f33;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;image-rendering:auto;border-radius:6px;box-shadow:0 10px 40px #0008}
-  #touch{position:fixed;inset:0;pointer-events:none;display:none}
-  .tb{position:absolute;pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#fff3;border:3px solid #fff8;
-      color:#fff;font:800 22px Nunito,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+  #touch{position:fixed;inset:0;pointer-events:none;display:none;--b:clamp(46px,15.5vh,84px);--m:clamp(8px,2.6vh,22px);--g:clamp(5px,1.4vh,12px)}
+  .tb{position:absolute;pointer-events:auto;width:var(--b);height:var(--b);border-radius:50%;background:#ffffff26;border:3px solid #ffffff77;box-sizing:border-box;
+      color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);touch-action:none}
   .tb.on{background:#fff6}
-  #tl{left:18px;bottom:22px}#tr{left:108px;bottom:22px}
-  #tj{right:18px;bottom:22px;width:92px;height:92px}#tk{right:122px;bottom:30px}#ts{right:122px;bottom:112px}#td{left:63px;bottom:112px}#ta{right:40px;bottom:130px;width:60px;height:60px;font-size:16px}
-  #tp{left:198px;bottom:22px}#tf{right:206px;bottom:30px}#tm{right:16px;top:14px;width:52px;height:52px;font-size:15px}
+  /* cruceta a la izquierda: ◀ ▶ abajo, ▲ ▼ encima */
+  #tl{left:var(--m);bottom:var(--m)}#tr{left:calc(var(--m) + var(--b) + var(--g));bottom:var(--m)}
+  #tu{left:var(--m);bottom:calc(var(--m) + var(--b) + var(--g))}#td{left:calc(var(--m) + var(--b) + var(--g));bottom:calc(var(--m) + var(--b) + var(--g))}
+  #tp{left:calc(var(--m) + 2*var(--b) + 2*var(--g));bottom:var(--m)}
+  /* acciones a la derecha: saltar grande en la esquina, rodar y fuego a su lado, giro y OK encima */
+  #tj{right:var(--m);bottom:var(--m);width:calc(var(--b)*1.18);height:calc(var(--b)*1.18)}
+  #tk{right:calc(var(--m) + var(--b)*1.18 + var(--g));bottom:var(--m)}#tf{right:calc(var(--m) + var(--b)*2.18 + 2*var(--g));bottom:var(--m)}
+  #ts{right:calc(var(--m) + var(--b)*1.18 + var(--g));bottom:calc(var(--m) + var(--b) + var(--g))}
+  #ta{right:calc(var(--m) + var(--b)*0.09);bottom:calc(var(--m) + var(--b)*1.18 + var(--g));font-size:calc(var(--b)*0.26)}
+  /* fila pequeña de arriba: pausa, mochila y álbum (la coloca el juego en el hueco libre del marcador) */
+  .tb.sm{width:var(--s,44px);height:var(--s,44px);font-size:calc(var(--s,44px)*0.42);border-width:2px;background:#1f1b5caa}
+  #touch.nav .tb:not(.nv){display:none !important} #touch.off .tb{display:none !important}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
   #rot .ph:after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#FFF6DE}
@@ -29,9 +38,9 @@
 <body>
 <div id="wrap"><canvas id="c" width="1280" height="720" aria-label="Juego Nilo y los Cinco Portales"></canvas></div>
 <div id="touch">
-  <div class="tb" id="tl" data-k="left">◀</div><div class="tb" id="tr" data-k="right">▶</div>
-  <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb" id="td" data-k="down">▼</div>
-  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb" id="ta" data-k="act">OK</div><div class="tb" id="tm" data-k="album">▤</div>
+  <div class="tb nv" id="tl" data-k="left">◀</div><div class="tb nv" id="tr" data-k="right">▶</div><div class="tb nv" id="tu" data-k="up">▲</div>
+  <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb nv" id="td" data-k="down">▼</div>
+  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div>
 </div>
 <div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
@@ -176,6 +185,13 @@ function pollPad(){ let gp=null; try{ for(const p of (navigator.getGamepads?navi
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints>0;
 if(isTouch) document.getElementById('touch').style.display='block';
 setInterval(()=>{ const e=document.getElementById('tp'); if(e) e.style.display=(isTouch&&save.up&&save.up.run)?'':'none'; },800);
+/* Táctil: los botones solo salen mientras se juega; en menús y ventanas se toca la pantalla. La fila pequeña va en el hueco libre del marcador. */
+let TOUCH_UI=false;
+function touchLayout(){ if(!isTouch) return; const T=document.getElementById('touch'); if(!T) return; const sc=(typeof scene!=='undefined')?scene:'';
+  const mode=['play','ride','mina','mercado','sala'].includes(sc)?'':(sc==='puzzle'?'nav':'off'); T.className=mode; TOUCH_UI=(mode==='');
+  const r=cv.getBoundingClientRect(), k=r.width/W, sz=Math.max(36,Math.min(56,48*k)), gap=Math.max(6,8*k), x0=r.left+Math.max(8,18*k), y0=r.top+92*k;   /* bajo los corazones, a la izquierda: ahí no tapan ni el marcador ni la rama de progreso */
+  ['tz','tg','tm'].forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=(x0+i*(sz+gap))+'px'; e.style.top=y0+'px'; e.style.display=(id!=='tz' && sc!=='play' && sc!=='mercado')?'none':''; }); }
+setInterval(touchLayout,150);
 document.querySelectorAll('.tb').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock();};
@@ -368,7 +384,7 @@ function makeForest(){
   const sign=(x,txt,y=G)=>lv.signs.push({x,y,txt});
 
   // --- Tramo 1: aprender a saltar (0 - 1500)
-  gnd(-400,1300); sign(260,'← → para moverte · ESPACIO para saltar');
+  gnd(-400,1300); sign(260,isTouch?'◀ ▶ para moverte · ⤒ para saltar':'← → para moverte · ESPACIO para saltar');
   gemRow(420,G-40,5); plat(700,G-130,180); gemRow(720,G-170,4);
   gnd(1000,600); enemy('bud',1150,G-40); gemRow(1060,G-120,4,46,40);
   chest(1420,G,'q1'); sign(1300,'Los cofres guardan cartas para tu álbum');
@@ -1363,7 +1379,9 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
   if(p.near){ hint(x+p.w/2,y-60,p.open?'↑ o tecla E para entrar':'Cerrado: falta el orbe anterior'); } }
 function atajosOn(){ return !!(save.ended || window.NILO_PRUEBA); }
 function hintBubble(x,y){ g.fillStyle=C.cream; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); text('!',x,y+1,20,C.danger,'center',FONT_T); }
-function hint(x,y,t){ g.font=`800 16px ${FONT_B}`; const tw=g.measureText(t).width+26; x=clamp(x,tw/2+10,W-tw/2-10); y=clamp(y,26,H-26); g.fillStyle=C.ink; rr(x-tw/2,y-16,tw,32,16); g.fill(); text(t,x,y,16,C.cream,'center'); }
+const TOUCH_KEYS={E:'OK',C:'🔥',F:'🔥',G:'Toca',X:'🌀',R:'⟳',ESC:'☰',ESPACIO:'⤒','↑':'▲','↓':'▼','←':'◀','→':'▶'};
+function hint(x,y,t){ if(isTouch) t=String(t).replace(/(^|\s{2,})(ESPACIO|ESC|[ECFGXR↑↓←→])(?=\s+·)/g,(m,a,k)=>a+TOUCH_KEYS[k]);   /* en táctil, el nombre del botón de pantalla en vez de la tecla */
+  g.font=`800 16px ${FONT_B}`; const tw=g.measureText(t).width+26; x=clamp(x,tw/2+10,W-tw/2-10); y=clamp(y,26,H-26); g.fillStyle=C.ink; rr(x-tw/2,y-16,tw,32,16); g.fill(); text(t,x,y,16,C.cream,'center'); }
 
 function drawBoss(){
   const b=L.boss; const x=b.x-cam.x, y=b.y-cam.y; if(x<-500||x>W+500) return;
@@ -1629,7 +1647,8 @@ function drawWorld(){
   if(flash>0){ g.fillStyle=`rgba(255,250,230,${flash})`; g.fillRect(0,0,W,H); }
 }
 
-function drawSoundBtns(){ const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]]; if(scene!=='play' && scene!=='mercado') items.splice(0,2);   /* fuera del juego solo música y sonido: el menú y la mochila ahí no hacen nada */
+function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se juega, pausa y mochila están arriba y el volumen en la pausa */
+  const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]]; if(scene!=='play' && scene!=='mercado') items.splice(0,2);   /* fuera del juego solo música y sonido: el menú y la mochila ahí no hacen nada */
   for(const [x,ic,off] of items){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,H-62,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,H-38,24,0,7); g.fill(); }
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
 function drawSoundTop(){ for(const [x,ic,off] of [[W-124,'♪',Sfx.musicOff],[W-68,'🔊',Sfx.muted]]){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,14,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,38,24,0,7); g.fill(); } text(ic,x+24,39,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,26); g.lineTo(x+36,50); g.stroke(); g.lineCap='butt'; } } }   /* música y sonido también en la portada, arriba a la derecha */
@@ -1726,11 +1745,12 @@ const CTRL_ROWS=[
  ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
  ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['⤒','⤒','~y','▼']],
  ['Jabalí y vagoneta: acelerar', ['↑','~o','W'],             ['~Cruceta','↑'],                      ['▲']],
+ ['Puertas y arcos',    ['↑','~o','E'],                    ['~Cruceta','↑','~o','@t'],            ['▲','~o','OK']],
  ['Jabalí: frenar',     ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
  ['Hablar y entrar',    ['E','~o','ENTER'],                ['@t'],                                ['OK']],
- ['Bola de fuego (forja)',['F','~mantén: carga'],            ['R1','~mantén: carga'],               ['🔥','~mantén']],
+ ['Fuego · Reto y mapas',['F','~o','C','~mantén: carga'],     ['R1','~mantén: carga'],               ['🔥','~mantén: carga']],
  ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
- ['Pausa · Cerrar ventana',['ESC','~·','X'],                           ['OPTIONS'],                           ['☰']],
+ ['Pausa · Cerrar ventana',['ESC','~·','X'],                           ['OPTIONS'],                           ['☰','~·','~toca Cerrar ✕']],
 ];
 const PAD_BTN=[['t',0.76,0.226],['s',0.69,0.33],['o',0.828,0.33],['x',0.76,0.434]];
 function openControls(from){ ctrlFrom=from; ctrlTab = padSeen?1:(isTouch?2:0); scene='controls'; Sfx.play('select'); }
@@ -1750,12 +1770,12 @@ function drawControls(){
   // dibujo del aparato
   const im=IMG[['ctrl_keys','ctrl_pad','ctrl_phone'][ctrlTab]]; g.fillStyle='#1F1B5Ccc'; rr(60,166,500,474,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(60,166,500,474,24); g.stroke();
   if(ok(im)){ const mw=440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); if(ctrlTab===1){ for(const [k,fx,fy] of PAD_BTN) padSym(ix+fx*w,iy+fy*h,k); } }
-  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta aparecen los botones en pantalla. Juega con el aparato en horizontal.'][ctrlTab];
+  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta los botones salen en pantalla mientras juegas. En los menús, toca directamente lo que quieras. Juega en horizontal.'][ctrlTab];
   wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
   // tabla de acciones
-  const px=590, py=96, pw=630, rh=33; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
+  const px=590, py=92, pw=630, rh=30; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
   CTRL_ROWS.forEach((r,i)=>{ const y=py+12+i*rh+rh/2; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(px+10,y-rh/2+2,pw-20,rh-4,10); g.fill(); } text(r[0],px+26,y,17,C.cream,'left',FONT_T); ctrlTokens(r[1+ctrlTab],px+268,y); });
-  text('← → o toca una pestaña para cambiar · ENTER para cerrar',W/2,H-22,15,'#ffffffaa','center');
+  text(isTouch?'Toca una pestaña para cambiar · Toca "Cerrar ✕" para volver':'← → o toca una pestaña para cambiar · ENTER para cerrar',isTouch?310:W/2,H-18,15,'#ffffffaa','center');
 }
 let storyFrom='play';
 let storyPage=0;
