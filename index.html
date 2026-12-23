@@ -1640,14 +1640,14 @@ function drawBanner(){ if(!banner) return; const a=clamp(Math.min(banner.t, 3.2-
   g.globalAlpha=a; g.fillStyle='#1F1B5Ccc'; rr(bx,by,bw,bh,26); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(bx,by,bw,bh,26); g.stroke();
   outlined(banner.title,W/2,by+52,ts,C.sun,C.ink); lines.forEach((l,k)=>text(l,W/2,by+108+k*34,26,C.cream,'center',FONT_T)); g.globalAlpha=1; }
 
-function speaker(who){ return {chispa:['Chispa',C.sun],aburrido:['Sr. Aburrido','#9ea2b3'],vera:['Vera',C.coral],bombo:['Bombo',C.sky]}[who] || SPEAKERS[who] || ['',C.cream]; }
+function speaker(who){ return {chispa:['Chispa',C.sun],aburrido:['Sr. Aburrido','#9ea2b3'],aburrido2:['Sr. Aburrido','#9ea2b3'],vera:['Vera',C.coral],bombo:['Bombo',C.sky]}[who] || SPEAKERS[who] || ['',C.cream]; }
 function drawDialogBox(line){
   const [name,col]=speaker(line.who);
   g.fillStyle='#1F1B5Cee'; rr(140,470,1000,200,26); g.fill(); g.strokeStyle=col; g.lineWidth=5; rr(140,470,1000,200,26); g.stroke();
   // retrato
   g.fillStyle='#ffffff14'; g.beginPath(); g.arc(240,570,70,0,7); g.fill();
   g.save(); g.beginPath(); g.arc(240,570,74,0,7); g.clip();
-  if(line.who==='chispa') drawChispa(240,570,2.2); else if(line.who==='aburrido'){ if(scene==='ending' && ok(IMG.b_aburrido2_happy)) drawPortrait('aburrido2'); else drawAburrido(240,574,0.6); } else if(line.who==='vera') drawVera(240,712,208,talkPose('vera'),1,false); else if(line.who==='bombo') drawBombo(240,742,236,talkPose('bombo')); else drawPortrait(line.who);
+  if(line.who==='chispa') drawChispa(240,570,2.2); else if(line.who==='aburrido'){ if(typeof drawPortrait==='function') drawPortrait('aburrido'); else drawAburrido(240,574,0.6); } else if(line.who==='vera') drawVera(240,712,208,talkPose('vera'),1,false); else if(line.who==='bombo') drawBombo(240,742,236,talkPose('bombo')); else drawPortrait(line.who);
   g.restore();
   outlined(name,340,505,30,col,C.ink,'left',6);
   // máquina de escribir: las letras van saliendo; una pulsación completa la frase y la siguiente pasa
