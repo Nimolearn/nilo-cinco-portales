@@ -3,11 +3,12 @@ loadImgs(['liebre','liebre_talk','liebre_happy','ardilla','ardilla_talk','ardill
 let merc=null;
 const MER_FY=652, MER_ARCH=1118;
 const MER_NPC=[
-  {id:'bombo', x:208, y:618, h:190, name:'Bombo'},
+  {id:'bombo', x:276, y:618, h:190, name:'Bombo'},
   {id:'liebre', x:574, y:612, h:172, name:'Doña Lía'},
   {id:'ardilla', x:852, y:616, h:128, name:'Pipa'}];
 const MER_CURIO=['"¿Sabías que jugando se recuerda mejor? Lo que se practica con ganas, se queda."','"Un buen reto no es ni muy fácil ni muy difícil: es el que casi te sale."','"Equivocarse en un juego no cuesta nada, y por eso se aprende tanto."','"Las insignias gustan, pero lo que engancha de verdad es notar que mejoras."','"Antes de contestar, lee la situación del recuadro: ahí está media respuesta."'];
 const MER_PIPA=['"¡Nilo! ¿Has visto mi bellota? Ah, que la tengo en las manos."','"Dicen que bajo el suelo de algunos mundos hay cosas escondidas. Yo no he dicho nada."','"Bombo ronca cuando forja. Bueno, y cuando no forja."','"Una vez subí por las nubes hasta el castillo. Bueno, hasta la segunda nube."','"Si ves una pared rara, dale un buen empujón rodando. A mí me funcionó con una nuez."','"Doña Lía lo sabe todo. Yo sé dónde están las nueces, que también es saber."','"¿Te cuento un secreto? Las nubes doradas te devuelven el salto. ¡Chitón!"'];
+const MER_HI={bombo:['¡Hombre, Nilo!','¿Qué te forjo hoy?','¡Pasa, pasa!'], liebre:['¡Buenas tardes, Nilo!','¡Qué alegría verte!','¿Vienes a por una idea?'], ardilla:['¡Nilo, Nilo, Nilo!','¡Eh! ¿Tienes nueces?','¡Hola, zorrito!']};
 function merLiebreLine(){ if(typeof TEMAS!=='undefined' && TEMAS.length && Math.random()<0.7){ const T=TEMAS[Math.floor(Math.random()*TEMAS.length)], id=T.ideas[Math.floor(Math.random()*T.ideas.length)]; return '"'+T.t+': '+id.replace(/"/g,'')+'"'; } return MER_CURIO[Math.floor(Math.random()*MER_CURIO.length)]; }
 function startMercado(from){ merc={t:0, npc:MER_NPC.map(n=>({...n,fs:-1,hop:0,talk:0,pi:0})), say:null, fade:0, parts:[]};
   scene='mercado'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(from==='arch'?MER_ARCH-150:40, MER_FY-P.h); P.face=from==='arch'?-1:1; cam.x=0; cam.y=0; salaZero(); P.rolling=0; }
@@ -18,13 +19,14 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   salaMove(dt); P.y+=P.vy*dt; if(P.y+P.h>=MER_FY){ P.y=MER_FY-P.h; P.vy=0; P.onGround=true; } else P.onGround=false;
   if(P.x<-34){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; } P.x=Math.min(P.x,W-P.w-18);
   const px=P.x+P.w/2; let near=null;
-  for(const n of m.npc){ const dx=px-n.x, want=dx>=0?1:-1; n.fs+=clamp(want-n.fs,-dt*7,dt*7); n.near=Math.abs(dx)<92; if(n.near) near=n; if(n.hop>0) n.hop-=dt; if(n.talk>0) n.talk-=dt; }
+  for(const n of m.npc){ const dx=px-n.x, want=dx>=0?1:-1; n.fs+=clamp(want-n.fs,-dt*7,dt*7); n.near=Math.abs(dx)<92; if(n.near) near=n; const close=Math.abs(dx)<215; if(close && !n.greet && !m.say){ n.greet=true; const G0=MER_HI[n.id]; merSay(n,G0[Math.floor(Math.random()*G0.length)]); m.say.life=2.2; m.say.greet=true; } if(!close && Math.abs(dx)>300) n.greet=false; if(n.hop>0) n.hop-=dt; if(n.talk>0) n.talk-=dt; }
   m.archNear=Math.abs(px-MER_ARCH)<70;
   if(m.say){ m.say.ch+=dt*46; m.say.life-=dt; if(m.say.life<=0) m.say=null; }
-  if(pressed.act && near){ if(m.say && m.say.n===near && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
+  if(pressed.act && near){ if(m.say && m.say.n===near && !m.say.greet && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
     if(near.id==='bombo'){ openShop('mercado'); return; }
+    near.told=(near.told||0)+1; if(near.told>2){ merSay(near, near.id==='liebre'?'"Por hoy ya está bien de lecciones. Vuelve cuando quieras, aquí estaré."':'"¡Uy, qué tarde! Tengo que esconder esta bellota. Vuelve cuando quieras."'); return; }
     if(near.id==='liebre'){ merSay(near, merLiebreLine()); return; }
-    merSay(near, MER_PIPA[near.pi++%MER_PIPA.length]); return; }
+    merSay(near, MER_PIPA[(save.pipaI=(save.pipaI||0)+1)%MER_PIPA.length]); return; }
   if(m.archNear && (pressed.up||pressed.act) && !near){ Sfx.play('portal'); m.fade=0.01; } }
 function merBubble(n,t,full){ g.font=`800 17px ${FONT_B}`; const maxW=360, lines=wrapText(t,maxW,`800 17px ${FONT_B}`); let tw=0; for(const l of lines) tw=Math.max(tw,g.measureText(l).width); const bw=tw+44, bh=lines.length*23+46, bx=clamp(n.x-bw/2,16,W-bw-16), by=n.y-n.h-bh-26;
   g.save(); g.fillStyle='#FFF6DE'; g.strokeStyle='#3B2416'; g.lineWidth=5; g.lineJoin='round'; g.beginPath(); rr(bx,by,bw,bh,20); g.stroke(); g.fill();
@@ -36,7 +38,7 @@ function merPost(x,y,label,dir){ g.save(); g.lineCap='round'; g.strokeStyle='#22
 function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(bg,0,0,W,H); else { g.fillStyle='#6b5a4a'; g.fillRect(0,0,W,H); }
   // luz que sale del portón del castillo
   { const a=0.16+0.06*Math.sin(gt*2); const gr=g.createRadialGradient(MER_ARCH,470,10,MER_ARCH,470,170); gr.addColorStop(0,`rgba(255,236,170,${a+(m.archNear?0.16:0)})`); gr.addColorStop(1,'rgba(255,236,170,0)'); g.save(); g.globalCompositeOperation='lighter'; g.fillStyle=gr; g.fillRect(MER_ARCH-180,290,360,360); g.restore(); }
-  merPost(1024,MER_FY-18,'Castillo Gris',1); merPost(104,MER_FY-18,'Plaza',-1);
+  merPost(1024,MER_FY-18,'Castillo Gris',1); g.save(); g.translate(74,MER_FY-14); g.scale(0.82,0.82); merPost(0,0,'Plaza',-1); g.restore();
   for(const n of m.npc){ const talking=m.say&&m.say.n===n, pose=n.id==='bombo'?(n.near?'bombo_hi':'bombo'):(talking?(m.say.ch<m.say.t.length?n.id+'_talk':n.id+'_happy'):n.id); let im=IMG[pose]; if(!ok(im)) im=IMG[n.id]; if(!ok(im)) continue;
     const hop=n.hop>0?Math.sin((0.3-n.hop)/0.3*Math.PI)*16:0, bob=Math.sin(gt*2.2+n.x)*2, flip=(n.fs<0)!==(pose==='ardilla_happy');
     g.save(); g.fillStyle='rgba(30,18,10,0.28)'; g.beginPath(); g.ellipse(n.x,n.y+2,n.h*0.3,9,0,0,7); g.fill(); g.restore();
