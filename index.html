@@ -1358,6 +1358,13 @@ function drawWorld(){
     drawHubExtra();
     if(L.storyBook && ok(IMG.ui_book)){ const bk=L.storyBook, bx=bk.x-cam.x, by=L.ground-cam.y-74+Math.sin(gt*2.2)*5; const gl=g.createRadialGradient(bx,by,4,bx,by,70); gl.addColorStop(0,'#FFE9A6'+(bk.near?'aa':'55')); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(bx-70,by-70,140,140); g.drawImage(IMG.ui_book,bx-46,by-33,92,66); g.font=`800 14px ${FONT_B}`; const tw=g.measureText('Historia e ideas').width+20; g.fillStyle='#1F1B5Cdd'; rr(bx-tw/2,by+38,tw,24,12); g.fill(); text('Historia e ideas',bx,by+50,14,C.cream,'center'); if(bk.near) hint(bx,by-58,'Tecla E: historia y manual de ideas'); }
     for(const n of L.npcs){ const nx=n.x-cam.x, fs=n.fs===undefined?(n.who==='vera'?1:-1):n.fs, ny=n.y-cam.y-(n.hop>0?Math.sin((0.45-n.hop)/0.45*Math.PI)*22:0); const pose=n.hop>0||(n.close&&n.say>0)?'hi':(n.close?'happy':null), sx=Math.max(0.12,Math.abs(fs));
+      if(n.who==='vera' && L.id==='hub'){ const py=n.y-cam.y-4, px=n.x-cam.x; // percha de madera: Vera se posa en algo
+        const wg=g.createLinearGradient(0,py-9,0,py+9); wg.addColorStop(0,'#b98a55'); wg.addColorStop(0.5,'#8a5e34'); wg.addColorStop(1,'#5a3a1e'); g.lineCap='round';
+        g.strokeStyle='#2a1a0e'; g.lineWidth=20; g.beginPath(); g.moveTo(px-58,py+2); g.quadraticCurveTo(px,py-5,px+62,py+3); g.stroke();
+        g.strokeStyle=wg; g.lineWidth=14; g.beginPath(); g.moveTo(px-58,py+2); g.quadraticCurveTo(px,py-5,px+62,py+3); g.stroke();
+        g.strokeStyle='#e0bd8a88'; g.lineWidth=3; g.beginPath(); g.moveTo(px-50,py-3); g.quadraticCurveTo(px,py-9,px+54,py-2); g.stroke();
+        g.strokeStyle='#2a1a0e66'; g.lineWidth=2; for(const k of [-30,8,36]){ g.beginPath(); g.moveTo(px+k,py-4); g.quadraticCurveTo(px+k+6,py+2,px+k+2,py+7); g.stroke(); }
+        g.strokeStyle='#e9d9b0'; g.lineWidth=4; for(const k of [-46,50]){ g.beginPath(); g.moveTo(px+k-3,py-8); g.lineTo(px+k-3,py+10); g.moveTo(px+k+3,py-8); g.lineTo(px+k+3,py+10); g.stroke(); } g.lineCap='butt'; }
       n.who==='vera'?drawVera(nx,ny,150,pose,sx,fs<0):drawBombo(nx,ny,165,pose,sx,fs<0);
       if(n.say>0 && !n.near){ g.globalAlpha=clamp(n.say*2,0,1); const bx=clamp(nx,150,W-150), by=n.y-cam.y-(n.who==='vera'?205:215); g.font=`800 17px ${FONT_B}`; const tw=g.measureText(n.line).width+30; g.fillStyle=C.cream; rr(bx-tw/2,by-18,tw,36,18); g.fill(); g.beginPath(); g.moveTo(bx-8,by+17); g.lineTo(bx+8,by+17); g.lineTo(bx,by+28); g.fill(); text(n.line,bx,by,17,C.ink,'center'); g.globalAlpha=1; }
       if(n.near) hint(Math.max(nx,130),ny-(n.who==='vera'?280:190),n.shop?'Tecla E: forja de Bombo (tienda)':(n.album?'Tecla E: Vera y tu álbum de cartas':'Tecla E para hablar')); } }
