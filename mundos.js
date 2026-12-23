@@ -423,7 +423,7 @@ function drawBoss2(){ const b=L.boss, K=BOSS[b.kind]; const x=b.x-cam.x, y=b.y-c
   K.draw(b,x,y); g.globalAlpha=1;
   for(const s of b.shots){ const sx=s.x-cam.x, sy=s.y-cam.y; if(K.drawShot) K.drawShot(s,sx,sy); else { g.fillStyle=s.col||'#9C4DCC'; g.beginPath(); g.arc(sx,sy,s.r||14,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=2.5; g.stroke(); } }
   if(b.state==='stun'){ const hx=K.head?K.head(b):{x:b.x,y:b.y-200}; for(let i=0;i<3;i++){ const a2=gt*4+i*2.1; drawStar(hx.x-cam.x+Math.cos(a2)*70,hx.y-cam.y+Math.sin(a2)*16,9); } }
-  g.save(); g.setTransform(1,0,0,1,0,0); drawBossBar(b); g.restore();
+  g.save(); g.setTransform(RS,0,0,RS,0,0); drawBossBar(b); g.restore();
 }
 
 // ---------------- historia: entrada a cada mundo ----------------

@@ -46,10 +46,14 @@ const g = cv.getContext('2d');
 const FONT_T = '"Baloo 2", "Nunito", system-ui, sans-serif';
 const FONT_B = '"Nunito", system-ui, sans-serif';
 
+// nitidez: el lienzo se pinta a la resolución real de la pantalla (hasta el doble); si el equipo va justo, baja solo
+let RS=1, RSmax=(navigator.maxTouchPoints>0?1.5:2), slowT=0; try{ const v=parseFloat(localStorage.getItem('nilo-rs')); if(v>=1) RSmax=Math.min(RSmax,v); }catch(e){}
 function fit(){
   const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
   const s = Math.min(vw / W, vh / H);
   cv.style.width = (W * s) + 'px'; cv.style.height = (H * s) + 'px';
+  const want=Math.min(RSmax, s*(window.devicePixelRatio||1)), k= want>=1.9?2:(want>=1.4?1.5:(want>=1.2?1.25:1));
+  if(k!==RS){ RS=k; cv.width=Math.round(W*k); cv.height=Math.round(H*k); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; }
 }
 addEventListener('resize', fit); fit();
 
@@ -1734,16 +1738,16 @@ function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pa
 // ============================================================
 let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
-  pollPad(); let dt=(now-last)/1000; last=now; if(dt>0.1) dt=0.1; acc+=dt;
+  pollPad(); let dt=(now-last)/1000; last=now; if(RS>1 && assetsReady && !document.hidden){ slowT = dt>0.03 && dt<0.25 ? slowT+dt : Math.max(0,slowT-dt*0.5); if(slowT>2.5){ slowT=0; RSmax = RS>1.5?1.5:(RS>1.25?1.25:1); try{ localStorage.setItem('nilo-rs',String(RSmax)); }catch(e){} fit(); } } if(dt>0.1) dt=0.1; acc+=dt;
   requestAnimationFrame(frame); // se pide antes: si un fotograma falla, el juego no se queda colgado
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
   // red de seguridad: si la posición de Nilo deja de ser un número, vuelve al último punto seguro
   if(P && L && scene==='play' && !(isFinite(P.x)&&isFinite(P.y)&&isFinite(P.vx)&&isFinite(P.vy))){ const sp=L.spawn||{x:80,y:L.ground-80}; P.x=isFinite(P.safeX)?P.safeX:sp.x; P.y=isFinite(P.safeY)?P.safeY:sp.y; P.vx=0; P.vy=0; P.rolling=0; P.dvx=0; P.dvy=0; cam.x=clamp(P.x-W*0.35,L.camL||0,L.w-W); cam.y=0; }
   if(!isFinite(cam.x)) cam.x=0; if(!isFinite(cam.y)) cam.y=0;
-  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(1,0,0,1,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); let pad=''; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p&&p.connected) pad+=' ['+(p.mapping||'raro')+'] '+p.id.slice(0,28); }catch(e){} const on=Object.keys(keys).filter(k=>keys[k]).join(' '); if(on||pad){ text('Teclas activas: '+(on||'ninguna')+(pad?'  ·  Mando:'+pad:''),12,H-10,13,'#ffffffcc','left'); } } 
+  render(); if(window.NILO_PRUEBA && scene==='play'){ g.setTransform(RS,0,0,RS,0,0); g.globalAlpha=0.85; rr(W/2-118,4,236,26,13); g.fillStyle='#1a1740'; g.fill(); g.globalAlpha=1; text('MODO PRUEBA · Nilo no muere',W/2,17,14,'#FFD166','center'); let pad=''; try{ for(const p of (navigator.getGamepads?navigator.getGamepads():[])) if(p&&p.connected) pad+=' ['+(p.mapping||'raro')+'] '+p.id.slice(0,28); }catch(e){} const on=Object.keys(keys).filter(k=>keys[k]).join(' '); if(on||pad){ text('Teclas activas: '+(on||'ninguna')+(pad?'  ·  Mando:'+pad:''),12,H-10,13,'#ffffffcc','left'); } } 
 }
 function render(){
-  g.setTransform(1,0,0,1,0,0);
+  g.setTransform(RS,0,0,RS,0,0);
   if(!assetsReady){ drawLoading(); return; }
   if(scene==='story'){ drawStory(); return; }
   if(scene==='controls'){ drawControls(); return; }
