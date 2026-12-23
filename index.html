@@ -111,11 +111,21 @@ const SHOP = [
  {id:'fire', name:'Escupefuego', desc:'F lanza fuego. Mantén F: onda gigante. 5 cargas que rellenan los orbes azules.', price:90, kind:'up', icon:'fire'},
  {id:'cape', name:'Supercapa', desc:'Planeas mucho más tiempo y más despacio. Mejora el planeo del Bosque.', price:70, kind:'up', icon:'cape'},
  {id:'heart', name:'Corazón extra', desc:'Empiezas cada mundo con 4 corazones.', price:80, kind:'up', icon:'heart'},
- {id:'artico', name:'Skin: zorro ártico', desc:'Pelaje blanco de nieve.', price:30, kind:'skin', filter:'grayscale(1) contrast(1.3) brightness(1.62) sepia(0.3) hue-rotate(175deg) saturate(1.5)'},
+ {id:'artico', name:'Skin: zorro ártico', desc:'Pelaje blanco de nieve.', price:30, kind:'skin', filter:'none', paint:'artico'},
  {id:'fuego', name:'Skin: zorro de lava', desc:'Rojo intenso, como las brasas.', price:30, kind:'skin', filter:'hue-rotate(-28deg) saturate(1.8) brightness(0.95)'},
  {id:'noche', name:'Skin: zorro nocturno', desc:'Azul de medianoche.', price:30, kind:'skin', filter:'hue-rotate(200deg) saturate(1.1)'},
 ];
 const SKINF = {clasico:'none'}; SHOP.forEach(it=>{ if(it.kind==='skin') SKINF[it.id]=it.filter; });
+// Skins pintadas: en vez de teñir todo el dibujo, se cambia solo el pelo (naranja) y se respetan bufanda, ojos y contorno.
+const SKIN_PAINT = { artico:(h,s,l)=> ((h>=4 && h<=52) || h>=350) && s>0.3 ? (l>0.3 ? [212, 0.16+0.10*(1-l), Math.min(0.985, 0.60+0.50*l)] : [218, 0.28, l*0.95+0.04]) : null };
+const SKIN_KEYS = k=>/^nilo/.test(k)||k==='mina_nilo';
+const SKIN_ORIG = {}, SKIN_CACHE = {}; let skinApplied='clasico';
+function skinPaintImg(im,fn){ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im,0,0); let d; try{ d=x.getImageData(0,0,c.width,c.height); }catch(e){ return null; } const a=d.data;
+  for(let i=0;i<a.length;i+=4){ if(a[i+3]<8) continue; const r=a[i]/255,gg=a[i+1]/255,b=a[i+2]/255, mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), l=(mx+mn)/2, dd=mx-mn; if(dd<0.02) continue; const sat=dd/(1-Math.abs(2*l-1)+1e-6); let h=mx===r?((gg-b)/dd)%6:(mx===gg?(b-r)/dd+2:(r-gg)/dd+4); h*=60; if(h<0) h+=360;
+    const o=fn(h,sat,l); if(!o) continue; const C2=(1-Math.abs(2*o[2]-1))*o[1], hh=o[0]/60, X=C2*(1-Math.abs(hh%2-1)), m=o[2]-C2/2; let R=0,G2=0,B=0; if(hh<1){R=C2;G2=X;} else if(hh<2){R=X;G2=C2;} else if(hh<3){G2=C2;B=X;} else if(hh<4){G2=X;B=C2;} else if(hh<5){R=X;B=C2;} else {R=C2;B=X;} a[i]=(R+m)*255; a[i+1]=(G2+m)*255; a[i+2]=(B+m)*255; }
+  x.putImageData(d,0,0); c.complete=true; c.naturalWidth=c.width; c.naturalHeight=c.height; return c; }
+function skinPainted(id,key){ const fn=SKIN_PAINT[id]; const im=SKIN_ORIG[key]||IMG[key]; if(!fn||!ok(im)) return im; const ck=id+'|'+key; if(!SKIN_CACHE[ck]) SKIN_CACHE[ck]=skinPaintImg(im,fn)||im; return SKIN_CACHE[ck]; }
+function skinSync(){ const id=save.skin||'clasico'; if(id===skinApplied || !assetsReady) return; for(const k in IMG){ if(!SKIN_KEYS(k)) continue; if(!SKIN_ORIG[k]) SKIN_ORIG[k]=IMG[k]; IMG[k]=SKIN_PAINT[id]?skinPainted(id,k):SKIN_ORIG[k]; } skinApplied=id; }
 const QMAP = Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 
 // ---------------- entrada ----------------
@@ -495,6 +505,7 @@ function update(dt){
   if(scene==='controls'){ updateControls(); return; }
   if(socialUpdate(dt)) return;
   if(entradaUpdate(dt)) return;
+  skinSync();
   if(typeof extrasUpdate==='function' && extrasUpdate(dt)) return;
   if(scene==='title'){ tTitle+=dt;
     { const s0=titleSel; if(pressed.right) titleSel=Math.min(TBTN.length-1,titleSel+1); if(pressed.left) titleSel=Math.max(0,titleSel-1);
@@ -772,7 +783,7 @@ function updateShop(){ if(shopMsg){ shopMsg.life-=1/60; if(shopMsg.life<=0) shop
   if(click){ if(hit(1040,40,190,56)){ scene=shopFrom; return; } SHOP.forEach((it,i)=>{ const r=shopRect(i); if(hit(r.x,r.y,r.w,r.h)){ if(shopSel===i||isTouch) shopBuy(i); shopSel=i; } }); } }
 function shopRect(i){ const col=i%5,row=Math.floor(i/5); return {x:46+col*240,y:176+row*236,w:228,h:224}; }
 function shopIcon(it,x,y){ g.save();
-  if(it.kind==='skin'){ g.filter=it.filter; spr(IMG.nilo_idle,x,y+40,86); }
+  if(it.kind==='skin'){ g.filter=it.filter; spr(it.paint?skinPainted(it.paint,'nilo_idle'):(SKIN_ORIG.nilo_idle||IMG.nilo_idle),x,y+40,86); }
   else if(it.icon==='dj'){ spr(IMG.nilo_jump,x,y+16,64); g.strokeStyle='#BFF3FF'; g.lineWidth=3; g.beginPath(); g.ellipse(x,y+22,22,5,0,0,7); g.stroke(); g.beginPath(); g.ellipse(x,y+31,14,4,0,0,7); g.stroke(); }
   else if(it.icon==='spin'){ g.translate(x,y); g.rotate(gt*4); spr(IMG.nilo_roll,0,30,60); g.rotate(-gt*4); g.strokeStyle='#BFF3FF'; g.lineWidth=4; g.beginPath(); g.arc(0,0,40,gt*6,gt*6+2.4); g.stroke(); }
   else if(it.icon==='fire'){ const gl=g.createRadialGradient(x,y,2,x,y,38); gl.addColorStop(0,'#FFF6C9'); gl.addColorStop(0.45,'#FFC93C'); gl.addColorStop(1,'#FF4D3C00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,38+Math.sin(gt*10)*3,0,7); g.fill(); }
