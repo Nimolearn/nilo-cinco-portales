@@ -628,11 +628,11 @@ BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el
   outro:[{who:'lago',t:'¡Glub! ¿Qué hacía yo persiguiendo zorros? Se me había apagado el farol... y las ideas.'},{who:'lago',t:'Toma, pequeño: el Orbe de la Imaginación. Con él, este lago vuelve a ser un espejo de mil colores.'}],
   think(b,dt,speed){ const aL=b.arenaL+170, aR=b.arenaR-170, top=140, bot=L.ground-130, py=clamp(P.y+P.h/2,top,bot);
     if(b.state==='idle'){ b.y=lerp(b.y,py,dt*1.4); b.face=P.x+P.w/2<b.x?-1:1;
-      if(b.t<=0){ if(b.lastAtk!=='ink' && Math.random()<0.42){ b.state='ink'; b.t=0.6/speed; b.lastAtk='ink'; } else { b.state='aim'; b.t=0.95/speed; b.n=b.phase; b.lastAtk='charge'; b.dir=b.x>(b.arenaL+b.arenaR)/2?-1:1; b.face=b.dir; } } }
+      if(b.t<=0){ if(b.lastAtk!=='ink' && Math.random()<0.42){ b.state='ink'; b.t=0.6/speed; b.lastAtk='ink'; } else { b.state='aim'; b.t=1.3/speed; b.n=b.phase; b.lastAtk='charge'; b.dir=b.x>(b.arenaL+b.arenaR)/2?-1:1; b.face=b.dir; } } }
     else if(b.state==='ink'){ if(b.t<=0){ const n=2+b.phase; for(let i=0;i<n;i++){ const a=Math.atan2(P.y+P.h/2-b.y,P.x+P.w/2-(b.x+b.face*120))+(i-(n-1)/2)*0.3; b.shots.push({x:b.x+b.face*120,y:b.y,vx:Math.cos(a)*220*speed,vy:Math.sin(a)*220*speed,t:0,r:17,life:5,col:'#3a2a5c'}); } Sfx.play('toss'); b.state='idle'; b.t=1.6/speed; } }
-    else if(b.state==='aim'){ if(b.t>0.3) b.y=lerp(b.y,py,dt*3.5); if(b.t<=0){ b.state='charge'; Sfx.play('slam'); } }
-    else if(b.state==='charge'){ b.x+=b.dir*800*speed*dt; if(Math.random()<0.8) bubbles(b.x-b.dir*150,b.y+rnd(-60,60),1);
-      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; if(b.n>0){ b.state='aim'; b.t=0.7/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=4.2; b.face=b.dir; } } }
+    else if(b.state==='aim'){ if(b.t>0.65) b.y=lerp(b.y,py,dt*3.5);   /* fija el carril 0,65 s antes: da tiempo a salirse */ if(b.t<=0){ b.state='charge'; Sfx.play('slam'); } }
+    else if(b.state==='charge'){ b.x+=b.dir*700*speed*dt; if(Math.random()<0.8) bubbles(b.x-b.dir*150,b.y+rnd(-60,60),1);
+      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; if(b.n>0){ b.state='aim'; b.t=1.05/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=4.2; b.face=b.dir; } } }
     else if(b.state==='crash'){ b.y=lerp(b.y,bot-30,dt*0.5); if(b.t<=0){ b.state='idle'; b.t=0.7/speed; } } },
   weak(b){ return b.state==='crash' ? {x:b.x+b.face*150-80,y:b.y-190,w:160,h:160} : null; },
   body(b){ return b.state==='crash'?null:(b.state==='charge'?{x:b.x-150,y:b.y-80,w:300,h:160}:{x:b.x-115,y:b.y-65,w:230,h:130}); },
