@@ -14,7 +14,8 @@ function bajoPlace(){ const D=L&&BAJOS[L.world]; L.bajo=null; if(!D||!L.solids) 
   L.plats.push({x:x0+16,y:G+BJ.CR+76,w:150,h:18});
   const B=L.bajo={G,x0,x1,sx,fy,lid,open:false,k:0,ghost:{x:S.x,y:S.y,w:S.w,h:S.h},lever:{x:x0+(D.lever||-110),on:false,near:false},off:0,camK:0}; let extra=0;
   for(let i=0;i<4;i++){ L.gems.push({x:x0+BJ.RW+34+i*50,y:fy-20,got:false,t:i*0.3}); extra++; }
-  for(let i=0;i<6;i++){ L.gems.push({x:x0+BJ.RW+BJ.TW+46+(i%3)*54,y:fy-30-Math.floor(i/3)*38,got:false,t:i*0.3}); extra++; }
+  for(let i=0;i<4;i++){ L.gems.push({x:x0+BJ.RW+BJ.TW+34+(i%2)*46,y:fy-30-Math.floor(i/2)*38,got:false,t:i*0.3}); extra++; }
+  if(typeof hidChestAdd==='function') hidChestAdd(x1-84,fy,'bajo');
   L.totalGems=(L.totalGems||0)+extra;
   L.secretZones.push({x:x0+BJ.RW+BJ.TW+20,y:fy-BJ.CH,w:BJ.CW-40,h:BJ.CH,id:'bajo'});
   if(L.dark && L.lights){ const r=(L.lights[0]&&L.lights[0].r)||230; L.lights.push({x:x0+130,y:fy-60,r,on:false,t:0,bajo:true}); L.lights.push({x:x0+BJ.RW+BJ.TW+100,y:fy-50,r,on:false,t:0,bajo:true}); } }

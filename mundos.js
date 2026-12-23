@@ -690,8 +690,8 @@ function makeVolcan(){
   b.haz('lava',600,G+26,220,420); b.haz('lava',1320,G+26,380,420);
   b.sign(180,'La lava quema, pero también te lanza hacia arriba');
   b.gemRow(260,G-60,5,46); b.enemy('sala',470,G-34); b.crumble(672,560,80); b.enemy('ember',690,G+10,{amp:280,per:2.6}); b.gemRow(620,440,4,50,40);
-  b.haz('jet',930,G-170,54,170,{per:2.8,dur:1.1}); b.haz('jet',1090,G-170,54,170,{per:2.8,dur:1.1,ph:1.4}); b.gemRow(960,G-70,4,44);
-  b.chest(1180,G,'v1'); b.enemy('fbat',1130,300);
+  b.haz('jet',870,G-170,54,170,{per:2.8,dur:1.1}); b.haz('jet',1000,G-170,54,170,{per:2.8,dur:1.1,ph:1.4}); b.gemRow(930,G-70,4,44);   /* la segunda llama ya no sale bajo el arco */
+  b.chest(520,G,'v1');   /* antes estaba pegado al arco de la pregunta: dos preguntas seguidas */ b.enemy('fbat',1130,300);
   lv.bridge={x:1320,y:G,w:380,h:40,kind:'block'};
   lv.cross={x:1240,y:G-120,w:70,h:120,qid:'v4',state:'closed',bridge:false,label:'El puente de roca: acierta y se enfría la lava',
     onAnswer:(okA)=>{ if(okA){ lv.solids.push(lv.bridge); burst(1510,G,40,'#FFD166',320); addShake(10); Sfx.play('check'); floatText(1275,G-150,'¡Puente de roca!',C.sun); } else floatText(1275,G-150,'Toca saltar por las rocas que se deshacen',C.cream); }};
