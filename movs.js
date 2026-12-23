@@ -32,3 +32,10 @@
     const fy=P.y+P.h, sup=px=>{ const t=r=>r && px>=r.x && px<=r.x+r.w && Math.abs(r.y-fy)<8; for(const r of L.solids) if(t(r)) return true; const ex=[]; if(L.plats) for(const r of L.plats) ex.push(r); if(typeof extraPlats==='function') extraPlats(ex); if(L.crates) for(const c of L.crates) if(!c.broken) ex.push(c); for(const r of ex) if(t(r)) return true; return false; };
     if(P.standOn && P.standOn.vx) return; const cx=P.x+P.w/2; if(sup(cx)) return; const l=sup(P.x+3), r=sup(P.x+P.w-3); if(l&&r) return; if(l!==r) P._slip=l?1:-1; pushX(P,(P._slip||P.face||1)*170*dt); }; }
 
+
+// Hueco de la torre del Sr. Aburrido (Jero, 23/12): ahí solo cuenta el ESPACIO. Sin flechas, sin planeo y sin doble salto: salto, salto, salto.
+{ const up2=updatePlayer; updatePlayer=function(dt){ const T=L&&L.boss&&L.boss.tor, sh=T&&T.climb&&P.x>T.aL0+10&&P.x<T.aL0+262&&!P.onGround&&!P.dead;
+    if(!sh){ up2(dt); return; }
+    if(!P._wjC){ P._wjC=true; P._wjDir=-1; P._wjH=0; P._wallLast=0; } P._wjS=gt;
+    const kl=keys.left, kr=keys.right, kj=keys.jump; keys.left=keys.right=false; if(P.vy>=0) keys.jump=false;
+    up2(dt); keys.left=kl; keys.right=kr; keys.jump=kj; P.gliding=false; }; }
