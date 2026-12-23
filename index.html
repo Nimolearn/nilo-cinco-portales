@@ -266,6 +266,7 @@ const Sfx = (()=>{
     ko:()=>{ mar(233,0.34,0.2); mar(196,0.5,0.2,0.16); nz(0.12,0.08,0,'lowpass',300); },
     open:()=>{ mar(392,0.24,0.17); mar(587,0.24,0.17,0.08); bell(784,0.5,0.11,0.16); },
     spring:()=>{ v(170,0.32,0.2,0,'sine',680,0.006); v(340,0.2,0.06,0,'triangle',900); },
+    puf:()=>{ v(170,0.32,0.2,0,'sine',680,0.006); v(340,0.2,0.06,0,'triangle',900); },
     boss:()=>{ v(82,0.7,0.26,0,'sine',-26,0.03); v(123,0.6,0.1,0,'triangle',-30,0.03); nz(0.55,0.16,0,'lowpass',240); },
     slam:()=>{ thud(78,0.34,0.4); nz(0.26,0.2,0,'lowpass',900); },
     stone:()=>{ thud(78,0.34,0.4); nz(0.26,0.2,0,'lowpass',900); },
@@ -685,7 +686,7 @@ function updatePlayer(dt){
     if(P.charge>0){ if(keys.fire && P.rolling<=0){ P.charge+=dt; const full=P.charge>=0.65 && P.ammo>=2 && upLv('fire')>=2; if(P.charge>0.15){ if(P.onGround) P.vx*=0.86; const hx=P.x+P.w/2+P.face*34, hy=P.y+P.h/2-8, a=rnd(0,6.28), d=rnd(30,60); parts.push({x:hx+Math.cos(a)*d,y:hy+Math.sin(a)*d,vx:-Math.cos(a)*d*4,vy:-Math.sin(a)*d*4,life:0.22,max:0.22,color:full?'#BFEFFF':'#FFC93C',size:rnd(3,6),grav:0}); }
         if(full && !P.chargeFull){ P.chargeFull=true; Sfx.play('check'); } }
       else { const big=P.charge>=0.65 && P.ammo>=2 && upLv('fire')>=2; P.ammo-=big?2:1; P.charge=0; P.fireCd=big?0.6:0.4; P.fireT=0.3;
-        { const f2=upLv('fire')>=3; (L.fire=L.fire||[]).push({x:P.x+P.w/2+P.face*34,y:P.y+P.h/2-8,vx:P.face*(big?620:760),t:0,big,pierce:f2&&!big,r:big?(f2?58:46):(f2?36:26),life:big?(f2?2.0:1.7):(f2?1.15:0.9)}); } Sfx.play(big?'slam':'spring'); P.sx=big?1.25:1.12; if(big){ addShake(7); P.vx-=P.face*240; } } } }
+        { const f2=upLv('fire')>=3; (L.fire=L.fire||[]).push({x:P.x+P.w/2+P.face*34,y:P.y+P.h/2-8,vx:P.face*(big?620:760),t:0,big,pierce:f2&&!big,r:big?(f2?58:46):(f2?36:26),life:big?(f2?2.0:1.7):(f2?1.15:0.9)}); } Sfx.play(big?'slam':'puf'); P.sx=big?1.25:1.12; if(big){ addShake(7); P.vx-=P.face*240; } } } }
   else if(pressed.fire && !save.up.fire && L.id!=='hub' && !P.cartOn){ floatText(P.x+P.w/2,P.y-30,'Compra el Escupefuego en la forja',C.cream); }
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0 && !P.cartOn){ P.rolling=PHYS.rollT; P.vx=P.face*PHYS.roll; Sfx.play('rollS'); if(P.onGround) dust(P.x+P.w/2,P.y+P.h,P.face); }
   if(P.rolling>0){ P.rolling-=dt; P.vx = P.face*PHYS.roll*(0.6+0.4*(P.rolling/PHYS.rollT)); if(P.rolling<=0) P.rollCd=PHYS.rollCd; if(Math.random()<0.5) parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10+rnd(-10,10),vx:-P.face*60,vy:0,life:0.25,max:0.25,color:'#fff',size:4,grav:0}); }
