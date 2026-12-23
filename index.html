@@ -27,6 +27,7 @@
   #ta{right:calc(var(--m) + var(--b)*0.09);bottom:calc(var(--m) + var(--b)*1.18 + var(--g));font-size:calc(var(--b)*0.26)}
   /* fila pequeña de arriba: pausa, mochila y álbum (la coloca el juego en el hueco libre del marcador) */
   .tb.sm{width:var(--s,44px);height:var(--s,44px);font-size:calc(var(--s,44px)*0.42);border-width:2px;background:#1f1b5caa}
+  .tb.sm.x:after{content:"";position:absolute;left:18%;right:18%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#E5484D;transform:rotate(45deg)}
   #touch.nav .tb:not(.nv){display:none !important} #touch.off .tb{display:none !important}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
@@ -41,7 +42,7 @@
 <div id="touch">
   <div class="tb nv" id="tl" data-k="left">◀</div><div class="tb nv" id="tr" data-k="right">▶</div><div class="tb nv" id="tu" data-k="up">▲</div>
   <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb nv" id="td" data-k="down">▼</div>
-  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div>
+  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
 </div>
 <div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
@@ -197,14 +198,29 @@ let TOUCH_UI=false;
 function touchLayout(){ if(!isTouch) return; const T=document.getElementById('touch'); if(!T) return; const sc=(typeof scene!=='undefined')?scene:'';
   const mode=['play','ride','mina','mercado','sala'].includes(sc)?'':(sc==='puzzle'?'nav':'off'); T.className=mode; TOUCH_UI=(mode==='');
   const r=cv.getBoundingClientRect(), k=r.width/W, sz=Math.max(36,Math.min(56,48*k)), gap=Math.max(6,8*k), x0=r.left+Math.max(8,18*k), y0=r.top+92*k;   /* bajo los corazones, a la izquierda: ahí no tapan ni el marcador ni la rama de progreso */
-  ['tz','tg','tm'].forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=(x0+i*(sz+gap))+'px'; e.style.top=y0+'px'; e.style.display=(id!=='tz' && sc!=='play' && sc!=='mercado')?'none':''; }); }
+  const bar=r.left, side=bar>=sz+12;   /* con franjas a los lados (móvil), los botones pequeños van en ellas y no tapan nada del juego */
+  const put=(id,x,y,show)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=x+'px'; e.style.top=y+'px'; e.style.display=show?'':'none'; };
+  const inGame=(sc==='play'||sc==='mercado');
+  if(side){ const xl=(bar-sz)/2, xr=r.right+(bar-sz)/2, y1=Math.max(8,r.top+8);
+    put('tz',xl,y1,true); put('tg',xl,y1+(sz+gap),inGame); put('tm',xl,y1+2*(sz+gap),inGame);
+    put('tn',xr,y1+52,true); put('tv',xr,y1+52+(sz+gap),true); }
+  else { ['tz','tg','tm','tn','tv'].forEach((id,i)=>put(id,x0+i*(sz+gap),y0,(id==='tz'||id==='tn'||id==='tv')||inGame)); }
+  const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
 setInterval(touchLayout,150);
 document.querySelectorAll('.tb').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock();};
   const off=e=>{e.preventDefault(); keys[k]=false; b.classList.remove('on');};
-  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('pointerleave',off);
+  const mouse=f=>e=>{ if(TB_TOUCH && e.pointerType==='touch') return; f(e); };   /* los dedos se llevan aparte, abajo: así valen varios a la vez */
+  b.addEventListener('pointerdown',mouse(on)); b.addEventListener('pointerup',mouse(off)); b.addEventListener('pointercancel',mouse(off)); b.addEventListener('pointerleave',mouse(off));
 });
+/* Varios dedos a la vez (caminar y saltar): en cada cambio se mira qué botón hay bajo CADA dedo. También vale deslizar el dedo de un botón a otro. */
+const TB_TOUCH=('ontouchstart' in window);
+if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')];
+  const sync=e=>{ const act=new Set(); for(const t of e.touches){ const el=document.elementFromPoint(t.clientX,t.clientY), b=el&&el.closest?el.closest('.tb'):null; if(b) act.add(b); }
+    for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock(); } } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
+    const tg=e.target; if(tg && tg.closest && tg.closest('.tb') && e.cancelable) e.preventDefault(); };
+  for(const t of ['touchstart','touchmove','touchend','touchcancel']) document.addEventListener(t,sync,{passive:false,capture:true}); }
 // clics en el lienzo (menús y preguntas)
 let click = null;
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(); click={x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; Sfx.unlock();});
