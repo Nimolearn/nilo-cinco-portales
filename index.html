@@ -542,7 +542,7 @@ function update(dt){
   if(entradaUpdate(dt)) return;
   skinSync();
   if(typeof extrasUpdate==='function' && extrasUpdate(dt)) return;
-  if(scene==='title'){ tTitle+=dt; if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
+  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
     { const s0=titleSel; if(pressed.right) titleSel=Math.min(TBTN.length-1,titleSel+1); if(pressed.left) titleSel=Math.max(0,titleSel-1);
       if(ptr && ptr.moved){ ptr.moved=false; TBTN.forEach((b,i)=>{ if(ptr.x>=b.x && ptr.x<=b.x+b.w && ptr.y>=b.y && ptr.y<=b.y+b.h) titleSel=i; }); }
       if(titleSel!==s0){ Sfx.unlock(); Sfx.play('select'); }

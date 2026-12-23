@@ -163,7 +163,7 @@ ENEMY_AI.mole=(e,dt,dx,dy,adx)=>{ e.warn=false; e.vx=dx>0?1:-1;
 ENEMY_AI.flutter=(e,dt,dx,dy,adx)=>{ if(adx<520 && Math.abs(dy)<420){ e.x+=Math.sign(dx)*(e.sp||70)*dt; e.y+=clamp(dy,-1,1)*38*dt; } e.x+=Math.cos(e.t*2.4)*70*dt; e.y+=Math.sin(e.t*4.2)*46*dt; e.vx=Math.sign(dx)||-1; };
 
 // ---------------- plataformas especiales ----------------
-function extraPlats(arr){ if(!L.movers) return; for(const m of L.movers) arr.push(m); for(const c of L.crumbles) if(c.st<2) arr.push(c); for(const b of L.blinks) if(b.vis) arr.push(b); }
+function extraPlats(arr){ if(!L.movers) return; for(const m of L.movers) arr.push(m); for(const c of L.crumbles) if(c.st<2) arr.push(c); for(const b of L.blinks) if(b.vis) arr.push(b); for(const z of L.hazards) if(z.kind==='crusher' && z.top) arr.push(z.top); }
 function pushX(b,dx){ if(!dx) return; b.x+=dx; for(const s of solidsAll()){ if(ov(b,s)){ if(dx>0) b.x=s.x-b.w; else b.x=s.x+s.w; } } }
 function pushY(b,dy){ if(!dy) return; b.y+=dy; for(const s of solidsAll()){ if(ov(b,s)){ if(dy>0) b.y=s.y-b.h; else b.y=s.y+s.h; } } }
 function levelReset(soft){ if(!L||!L.movers) return; for(const c of L.crumbles){ c.st=0; c.t=0; c.y=c.y0; } for(const z of L.hazards){ if(z.kind==='drop'){ z.st=0; z.y=z.y0; z.t=0; } } if(L.rise && !soft) L.rise.reset(); if(L.rise && soft && L.rise.active) L.rise.back(); if(L.onReset) L.onReset(soft); }
@@ -244,8 +244,8 @@ function updateExtras(dt,pb,pc){
       else if(z.st===1){ if(z.t>0.45){ z.st=2; z.vy=0; } }
       else if(z.st===2){ z.vy+=1900*dt; z.y+=z.vy*dt; if(ov(pbx,{x:z.x+6,y:z.y,w:z.w-12,h:z.h})) hazardHit(z,L.ice?'ice':'dark'); let hitS=z.y>L.ground+200; for(const s of L.solids) if(ov({x:z.x,y:z.y+z.h-6,w:z.w,h:6},s) && s.y>z.y0+20) hitS=true; if(hitS){ z.st=3; z.t=0; burst(z.x+z.w/2,z.y+z.h,12,L.ice?'#DDF3FF':'#C9B8FF',260,0.4,5,600); Sfx.play('crate'); } }
       else if(z.st===3){ if(z.t>3.5){ z.st=0; z.y=z.y0; } } }
-    else if(z.kind==='crusher'){ const per=z.per||2.6, c=(z.t+(z.ph||0))%per; const d=z.travel||160; let k; if(c<0.5) k=0; else if(c<0.72) k=(c-0.5)/0.22; else if(c<1.2) k=1; else k=Math.max(0,1-(c-1.2)/(per-1.2-0.1)); const ny=z.y0+d*k; if(k===1 && z.k<1 && Math.abs(z.x-P.x)<700){ addShake(6); Sfx.play('slam'); } z.falling=k>z.k; z.k=k; z.y=ny; z.warn=c<0.5&&c>0.15;
-      if(ov(pbx,{x:z.x+6,y:z.y,w:z.w-12,h:z.h})){ if(z.falling||k===1) hazardHit(z,'crush'); else pushX(P,(P.x+P.w/2<z.x+z.w/2?-1:1)*4); } }
+    else if(z.kind==='crusher'){ const per=z.per||2.6, c=(z.t+(z.ph||0))%per; const d=z.travel||160; let k; if(c<0.5) k=0; else if(c<0.72) k=(c-0.5)/0.22; else if(c<1.2) k=1; else k=Math.max(0,1-(c-1.2)/(per-1.2-0.1)); const ny=z.y0+d*k; if(k===1 && z.k<1 && Math.abs(z.x-P.x)<700){ addShake(6); Sfx.play('slam'); } z.falling=k>z.k; z.k=k; if(!z.top) z.top={x:z.x+8,y:z.y+6,w:z.w-16,h:18,dx:0,dy:0,noIce:true}; z.top.dy=ny-z.y; z.top.y=ny+6; z.y=ny; z.warn=c<0.5&&c>0.15;   /* la cabeza de la prensa es un apoyo: solo hace daño por debajo y por los lados */
+      if(P.standOn!==z.top && ov(pbx,{x:z.x+6,y:z.y+34,w:z.w-12,h:z.h-34})){ if(z.falling||k===1) hazardHit(z,'crush'); else pushX(P,(P.x+P.w/2<z.x+z.w/2?-1:1)*4); } }
     else if(z.kind==='low'){ if(ov(pbx,z)) hazardHit(z,'dark'); }
     else if(z.kind==='spike'){ if(ov(pb,{x:z.x+5,y:z.y+5,w:z.w-10,h:z.h-10})) hazardHit(z,'thorns'); }
   }
