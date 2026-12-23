@@ -10,14 +10,18 @@
 loadImgs(['puz_door','puz_door_open','puz_statue','puz_plate','puz_plate_on','puz_floor','puz_wall','puz_sol','puz_luna','puz_estrella','puz_llama','puz_pedestal','puz_mano']);
 const PUZ_GEMS=40;
 const PUZ = {
-  bosque:  {type:'cuadro', mode:'giro',  cols:3, rows:3, x:5380, gy:600, title:'El cuadro de La Zarza', help:'Gira cada pieza hasta recomponer el cuadro'},
-  lago:    {type:'medallas', x:4330, gy:600, title:'Los medallones del lago', set:['sol','luna','estrella'], sol:['luna','estrella','sol'],
-            clues:['La luna y el sol no se pueden ni ver: nunca están juntos.','La estrella queda a la izquierda del sol.']},
+  bosque:  {type:'cuadro', mode:'mixto', cols:3, rows:3, x:5380, gy:600, title:'El cuadro de La Zarza', help:'Elige una pieza y luego otra para cambiarlas. Pulsa dos veces la misma para girarla'},
+  lago:    {type:'medallas', x:4330, gy:600, title:'Los medallones del lago', set:['sol','luna','estrella','llama'], sol:['sol','estrella','llama','luna'],
+            clues:['La luna y el sol no se pueden ni ver: se ponen lo más lejos que pueden.','La estrella siempre va pegada al sol.','La llama queda a la derecha de la estrella.'],
+            why:'Sol y luna van en las puntas. La estrella se pega al sol y la llama queda a su derecha.'},
   volcan:  {type:'estatuas', x:2392, gy:600, title:'Los zorros de piedra', map:['#######','#..o..#','#.S.S.#','#N...o#','#######']},
-  cumbre:  {type:'cuadro', mode:'cambio', cols:4, rows:3, x:3180, gy:600, title:'El retrato de Ventisco', help:'Elige dos piezas para cambiarlas de sitio'},
+  cumbre:  {type:'cuadro', mode:'mixto', cols:4, rows:3, x:3180, gy:600, title:'El retrato de Ventisco', help:'Elige una pieza y luego otra para cambiarlas. Pulsa dos veces la misma para girarla'},
   gruta:   {type:'estatuas', x:2885, gy:600, title:'La cámara de las tres losas', map:['########','#o....o#','#.S.#S.#','#N..S..#','#...o..#','########']},
-  castillo:{type:'medallas', x:4885, gy:240, title:'La cerradura del castillo', set:['sol','luna','estrella','llama'], sol:['luna','estrella','sol','llama'],
-            clues:['La llama arde en un extremo.','El sol está justo a la derecha de la estrella.','La luna no soporta el calor: no está al lado de la llama.','La luna va antes que la estrella.']}
+  castillo:{type:'medallas', x:4885, gy:240, title:'La cerradura del castillo', set:['sol','luna','estrella','llama'], rounds:[
+            {sol:['llama','luna','sol','estrella'], clues:['El sol no está en ninguna punta.','La llama y la estrella no se tocan.','La luna está justo a la izquierda del sol.','La estrella queda a la derecha de la llama.'],
+             why:'Luna y sol van juntos en el centro, y así la llama y la estrella quedan separadas en las puntas.'},
+            {sol:['estrella','sol','llama','luna'], clues:['La luna está en una punta.','La llama arde justo entre el sol y la luna.','La estrella va antes que el sol.'],
+             why:'Sol, llama y luna van seguidos, con la luna en la punta. La estrella abre la fila.'}]}
 };
 const PUZ_NAME={sol:'Sol',luna:'Luna',estrella:'Estrella',llama:'Llama'};
 let PZ=null;
@@ -30,18 +34,20 @@ function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'
   const ni=IMG.nilo_win||IMG.nilo_idle; if(ok(ni)){ const hh=c.height*0.36, ww=hh*ni.naturalWidth/ni.naturalHeight; x.drawImage(ni,c.width*0.12-ww/2+20,c.height-hh-10,ww,hh); }
   return c; }
 function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,t:0,won:0,sel:0,moves:0,msg:null}; puzReset(); scene='puzzle'; Sfx.play('portal'); }
+function puzR(){ const D=PZ.D; return D.rounds?D.rounds[PZ.rd||0]:D; }
 function puzReset(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   if(D.type==='cuadro'){ const n=D.cols*D.rows; if(!PZ.pic) PZ.pic=puzPicture(PZ.w,D.cols,D.rows); PZ.rot=[]; PZ.ord=[];
     for(let i=0;i<n;i++){ PZ.rot.push(0); PZ.ord.push(i); }
-    if(D.mode==='giro'){ do{ for(let i=0;i<n;i++) PZ.rot[i]=Math.floor(Math.random()*4); }while(PZ.rot.filter(r=>r).length<n-2); }
+    if(D.mode==='mixto'){ do{ puzShuffle(PZ.ord); }while(PZ.ord.filter((v,i)=>v===i).length>1); do{ for(let i=0;i<n;i++) PZ.rot[i]=Math.random()<0.55?1+Math.floor(Math.random()*3):0; }while(PZ.rot.filter(r=>r).length<Math.floor(n/2)); }
+    else if(D.mode==='giro'){ do{ for(let i=0;i<n;i++) PZ.rot[i]=Math.floor(Math.random()*4); }while(PZ.rot.filter(r=>r).length<n-2); }
     else { do{ puzShuffle(PZ.ord); }while(PZ.ord.filter((v,i)=>v===i).length>1); } }
   else if(D.type==='estatuas'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.st=[]; PZ.pl=[]; PZ.wall=[];
     D.map.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='#') PZ.wall.push(x+','+y); if(ch==='o'||ch==='*') PZ.pl.push({x,y}); if(ch==='S'||ch==='*') PZ.st.push({x,y,ax:x,ay:y}); if(ch==='N') PZ.n={x,y,ax:x,ay:y,face:1}; })); }
-  else { PZ.ord=D.set.slice(); do{ puzShuffle(PZ.ord); }while(PZ.ord.some((v,i)=>v===D.sol[i])); } }
+  else { PZ.ord=D.set.slice(); do{ puzShuffle(PZ.ord); }while(PZ.ord.some((v,i)=>v===puzR().sol[i])); } }
 function puzSolved(){ const D=PZ.D;
   if(D.type==='cuadro') return PZ.rot.every(r=>r%4===0) && PZ.ord.every((v,i)=>v===i);
   if(D.type==='estatuas') return PZ.pl.every(p=>PZ.st.some(s=>s.x===p.x&&s.y===p.y));
-  return PZ.ord.every((v,i)=>v===D.sol[i]); }
+  return PZ.ord.every((v,i)=>v===puzR().sol[i]); }
 function puzWin(){ PZ.won=0.001; Sfx.play('win'); const first=!puzDone(PZ.w); if(first){ (save.puz||(save.puz={}))[PZ.w]=1; save.wallet=(save.wallet||0)+PUZ_GEMS; persist(); } PZ.first=first; }
 // rejilla de cada tipo, en pantalla
 function puzGrid(){ const D=PZ.D; if(D.type==='cuadro'){ const T=D.cols===3?140:132; return {T,x0:640-D.cols*T/2,y0:372-D.rows*T/2,cols:D.cols,rows:D.rows}; }
@@ -53,7 +59,7 @@ function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=d
   n.x=tx; n.y=ty; PZ.moves++; return true; }
 function puzAct(i){ const D=PZ.D;
   if(D.type==='cuadro'){ if(D.mode==='giro'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); }
-    else if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ [PZ.ord[i],PZ.ord[PZ.hold]]=[PZ.ord[PZ.hold],PZ.ord[i]]; PZ.moves++; Sfx.play('crate'); } PZ.hold=-1; } }
+    else if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ const h=PZ.hold; [PZ.ord[i],PZ.ord[h]]=[PZ.ord[h],PZ.ord[i]]; [PZ.rot[i],PZ.rot[h]]=[PZ.rot[h],PZ.rot[i]]; PZ.moves++; Sfx.play('crate'); } else if(D.mode==='mixto'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); } PZ.hold=-1; } }
   else if(D.type==='medallas'){ if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ [PZ.ord[i],PZ.ord[PZ.hold]]=[PZ.ord[PZ.hold],PZ.ord[i]]; PZ.moves++; Sfx.play('crate'); } PZ.hold=-1; } } }
 function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5; if(PZ.spin.t<=0) PZ.spin=null; }
   if(PZ.won>0){ PZ.won+=dt; if(PZ.won>0.8 && (pressed.act||pressed.jump||pressed.pause||click)){ click=null; scene='play'; PZ=null; } return; }
@@ -67,7 +73,7 @@ function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5;
   else { const n=G.cols*G.rows; let s=PZ.sel; if(pressed.left && s%G.cols>0) s--; if(pressed.right && s%G.cols<G.cols-1) s++; if(pressed.up && s>=G.cols) s-=G.cols; if(pressed.down && s<n-G.cols) s+=G.cols; if(s!==PZ.sel){ PZ.sel=s; Sfx.play('select'); }
     if(pressed.act||pressed.jump) puzAct(PZ.sel);
     if(click){ const hh=D.type==='medallas'?G.T+80:G.T, yy=D.type==='medallas'?G.y0-90:G.y0; const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-yy)/hh); if(cx>=0&&cx<G.cols&&cy>=0&&cy<G.rows){ PZ.sel=cy*G.cols+cx; puzAct(PZ.sel); } } }
-  if(puzSolved()) puzWin(); }
+  if(puzSolved()){ if(D.rounds && (PZ.rd||0)<D.rounds.length-1){ PZ.rd=(PZ.rd||0)+1; PZ.next=2.4; Sfx.play('power'); const m=PZ.moves; puzReset(); PZ.moves=m; } else puzWin(); } }
 function puzGlow(x,y,w,h,col){ g.save(); g.shadowColor=col; g.shadowBlur=18; g.strokeStyle=col; g.lineWidth=5; rr(x,y,w,h,10); g.stroke(); g.restore(); }
 function puzBtn(x,y,w,t){ if(ok(IMG.ui_plank)) g.drawImage(IMG.ui_plank,x,y,w,44); text(t,x+w/2,y+22,15,C.cream,'center',FONT_T); }
 function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#120f33d0'; g.fillRect(0,0,W,H);
@@ -88,13 +94,15 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     for(const th of things){ const px=G.x0+th.o.ax*T+T/2, py=G.y0+th.o.ay*T+T-6; if(th.k==='s') spr(IMG.puz_statue,px,py,T*1.35); else spr(IMG.nilo_idle,px,py,T*1.05,th.o.face<0); }
     outlined('Empuja cada zorro de piedra hasta una losa del sol  ·  Movimientos: '+PZ.moves,640,624,19,C.cream,'#2a2233','center',5); }
   else { const T=G.T, n=G.cols;
-    D.clues.forEach((c,i)=>outlined(c,640,160+i*30,19,'#FFF6DE','#2a2233','center',5));
+    puzR().clues.forEach((c,i)=>outlined(c,640,160+i*30,19,'#FFF6DE','#2a2233','center',5));
+    if(D.rounds) outlined('Cerrojo '+((PZ.rd||0)+1)+' de '+D.rounds.length,640,128,17,'#FFE9A8','#2a2233','center',5);
+    if(PZ.next>0){ PZ.next-=1/60; g.globalAlpha=clamp(PZ.next*2,0,1); outlined('¡Clac! Un cerrojo abierto. Queda otro.',640,300,30,'#8DE08A','#17181f','center',7); g.globalAlpha=1; }
     for(let i=0;i<n;i++){ const cx=G.x0+i*T+T/2, by=G.y0+215, lift=(PZ.hold===i)?-22+Math.sin(gt*8)*3:0; if(ok(IMG.puz_pedestal)) spr(IMG.puz_pedestal,cx,by,150);
       const im=IMG['puz_'+PZ.ord[i]]; if(ok(im)){ if(PZ.won>0 || PZ.hold===i){ g.save(); g.shadowColor=PZ.won>0?'#8DE08A':'#FFD86B'; g.shadowBlur=24; spr(im,cx,by-112+lift,92); g.restore(); } else spr(im,cx,by-112+lift,92); }
       text(PUZ_NAME[PZ.ord[i]],cx,by+18,17,'#FFE9A8','center',FONT_T); }
     if(!PZ.won){ const cx=G.x0+PZ.sel*T+T/2; if(ok(IMG.puz_mano)) spr(IMG.puz_mano,cx,G.y0-8+Math.sin(gt*6)*5,58); }
     outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
-  if(PZ.won>0){ const k=clamp(PZ.won*3,0,1); g.fillStyle=`rgba(18,15,51,${0.55*k})`; g.fillRect(0,250,W,200); outlined('¡Enigma resuelto!',640,320,52*k,'#8DE08A','#17181f','center',9); outlined(PZ.first?'+'+PUZ_GEMS+' gemas para la forja':'Ya lo tenías resuelto: esta vez era por gusto',640,380,24,C.cream,'#17181f','center',6); if(PZ.won>0.8) outlined('Pulsa E para seguir',640,424,18,'#FFE9A8','#17181f','center',5); } }
+  if(PZ.won>0){ const k=clamp(PZ.won*3,0,1); g.fillStyle=`rgba(18,15,51,${0.55*k})`; g.fillRect(0,250,W,200); outlined('¡Enigma resuelto!',640,320,52*k,'#8DE08A','#17181f','center',9); outlined(PZ.first?'+'+PUZ_GEMS+' gemas para la forja':'Ya lo tenías resuelto: esta vez era por gusto',640,380,24,C.cream,'#17181f','center',6); if(puzR().why && PZ.won>0.5) outlined(puzR().why,640,474,18,'#FFF6DE','#17181f','center',5); if(PZ.won>0.8) outlined('Pulsa E para seguir',640,424,18,'#FFE9A8','#17181f','center',5); } }
 function updatePuzDoor(){ const d=L&&L.puzDoor; if(!d) return; d.near=Math.abs(P.x+P.w/2-d.x)<(P.swim?80:56) && (P.swim ? (P.y+P.h>d.gy-190 && P.y<d.gy+10) : (Math.abs((P.y+P.h)-d.gy)<30 && P.onGround)); if(d.near && pressed.act && scene==='play'){ pressed.act=false; openPuzzle(L.world); } }
 function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, y=d.gy-cam.y; if(x<-200||x>W+200) return; const done=puzDone(L.world);
   spr(done?IMG.puz_door_open:IMG.puz_door,x,y+4,168); if(d.near) hint(x,y-190,done?'Tecla E: repetir el enigma':'Tecla E: Puerta del Enigma'); }

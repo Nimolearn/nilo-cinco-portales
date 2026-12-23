@@ -604,7 +604,7 @@ function makeLago(){
   return b.finish(80,S-50-60);
 }
 function drawTragon(ch){ const cy=L.ground-175-cam.y;
-  if(ch.active){ const x=ch.x-cam.x-70, bob=Math.sin(gt*7)*8; if(!spr(IMG.tragon_atk&&IMG.tragon_atk.naturalWidth?IMG.tragon_atk:IMG.tragon,x,cy+170+bob,340,false,1+Math.sin(gt*9)*0.03,1)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy+bob,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); g.fillStyle='#7a1430'; g.beginPath(); g.ellipse(x+110,cy+20+bob,70,90+Math.sin(gt*9)*20,0,0,7); g.fill(); g.fillStyle='#fff'; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(x+70+i*20,cy-60+bob); g.lineTo(x+80+i*20,cy-30+bob); g.lineTo(x+90+i*20,cy-60+bob); g.fill(); } g.beginPath(); g.arc(x+40,cy-80+bob,26,0,7); g.fill(); g.fillStyle=C.ink; g.beginPath(); g.arc(x+50,cy-78+bob,11,0,7); g.fill(); }
+  if(ch.active||ch.roll){ const x=ch.x-cam.x-70, bob=Math.sin(gt*7)*8; if(!spr(IMG.tragon_atk&&IMG.tragon_atk.naturalWidth?IMG.tragon_atk:IMG.tragon,x,cy+170+bob,340,false,1+Math.sin(gt*9)*0.03,1)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy+bob,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); g.fillStyle='#7a1430'; g.beginPath(); g.ellipse(x+110,cy+20+bob,70,90+Math.sin(gt*9)*20,0,0,7); g.fill(); g.fillStyle='#fff'; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(x+70+i*20,cy-60+bob); g.lineTo(x+80+i*20,cy-30+bob); g.lineTo(x+90+i*20,cy-60+bob); g.fill(); } g.beginPath(); g.arc(x+40,cy-80+bob,26,0,7); g.fill(); g.fillStyle=C.ink; g.beginPath(); g.arc(x+50,cy-78+bob,11,0,7); g.fill(); }
     if(Math.random()<0.5) bubbles(ch.x+rnd(-100,60),L.ground-rnd(40,320),1); }
   if(ch.fall){ const x=ch.end-70-cam.x; if(!spr(IMG.tragon_ko,x,cy+170,330,true,1,1,Math.sin(gt*2)*0.04)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); } for(let i=0;i<3;i++){ const a=gt*4+i*2.1; drawStar(x+60+Math.cos(a)*70,cy-170+Math.sin(a)*16,10); } }
 }
@@ -751,7 +751,7 @@ EDEF.bolin={ai:'bud',w:46,h:40,vx:-60,dh:58,col:'#e9f6ff',col2:'#9fd0ff',guard:e
 EDEF.sbat={ai:'hang',w:46,h:44,dh:86,col:'#8fb8e6',angry:e=>e.mode!=='calm',foot:8,range:600,pose:e=>e.mode==='back'?{sc:0.9}:{}};   // halcón de hielo: vigila posado y se lanza en picado
 
 function drawAvalanche(ch){ const base=L.ground-cam.y, im=IMG.cumbre_alud;
-  if(ch.active){ const x=ch.x-cam.x;
+  if(ch.active||ch.roll){ const x=ch.x-cam.x;
     if(ok(im)){ const hh=560+Math.sin(gt*7)*10, ww=hh*im.naturalWidth/im.naturalHeight, bx=x+190+Math.sin(gt*11)*5, by=base+44; const lx=bx-ww;
       if(lx>-20){ const sg=g.createLinearGradient(0,by-hh*0.8,0,by); sg.addColorStop(0,'#F3FAFD'); sg.addColorStop(1,'#CFE3EE'); g.fillStyle=sg; g.fillRect(-20,by-hh*0.79,lx+26,hh*0.79+30); }
       g.drawImage(im,lx,by-hh,ww,hh); }

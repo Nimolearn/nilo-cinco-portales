@@ -11,6 +11,8 @@ const JF = {
 };
 const JF_ABU = ['¡Deberes para ti, zorrito!','¡Cien cuentas para mañana!','Deberes, deberes y más deberes...','Aaaah... copia esto cien veces.'];
 function jfKind(b){ return b.kind||'bosque'; }
+// 0 Bosque, 1 Lago, 2 Volcán, 3 Cumbre, 4 Gruta: las peleas se complican a medida que Nilo tiene más poderes
+function jfLv(b){ const i=WORLD_ORDER.indexOf(jfKind(b)), d=typeof diffGet==='function'?diffGet():1; return clamp((i<0?0:i)+(d-1)*2,0,5); }
 function jfGy(b){ return b.gy!==undefined?b.gy:L.ground; }
 function jfX(b){ return b._x||(b._x={hl:[],callT:4,spT:6,sp:null,abu:null,paper:[],phase:b.phase}); }
 function jfFighting(b){ return !b.dead && b.state!=='sleep' && b.state!=='intro' && b.state!=='stun' && scene==='play'; }
@@ -33,22 +35,22 @@ function jfHelpers(b,dt){ const X=jfX(b), kd=jfKind(b);
     if(e.alive && (e.y>jfGy(b)+500 || e.x<b.arenaL-260 || e.x>b.arenaR+260)){ const k=L.enemies.indexOf(e); if(k>=0) L.enemies.splice(k,1); X.hl.splice(i,1); continue; }
     if(!e.alive){ if(!e._paid){ e._paid=true; if(P.hearts<P.maxHearts){ P.hearts++; floatText(e.x+e.w/2,e.y-46,'+1 corazón',C.coral); Sfx.play('check'); } else { run.bonus=(run.bonus||0)+2; run.gemPulse=1; floatText(e.x+e.w/2,e.y-46,'+2 gemas','#9fe6ff'); } }
       if(e.squash>2.6){ const k=L.enemies.indexOf(e); if(k>=0) L.enemies.splice(k,1); X.hl.splice(i,1); } } }
-  if(b.phase<2 || !b.asked || !jfFighting(b)) return;
-  const max=b.phase>=3?2:1, alive=X.hl.filter(e=>e.alive).length; X.callT-=dt;
-  if(alive<max && X.callT<=0 && X.hl.length<max+1){ X.callT=b.phase>=3?10:13; if(!X.called||alive===0){ b._say={t:JF[kd].call,life:2.6}; X.called=true; } jfSpawn(b); } }
+  const lv=jfLv(b); if(b.phase<(lv===0?3:2) || !b.asked || !jfFighting(b)) return;
+  const max=(b.phase>=3&&lv>=2)?2:1, alive=X.hl.filter(e=>e.alive).length; X.callT-=dt;
+  if(alive<max && X.callT<=0 && X.hl.length<max+1){ X.callT=(b.phase>=3?10:13)+(lv===0?6:lv===1?3:0); if(!X.called||alive===0){ b._say={t:JF[kd].call,life:2.6}; X.called=true; } jfSpawn(b); } }
 
 // ---- poderes nuevos ----
 function jfSpecialStart(b){ const X=jfX(b), kd=jfKind(b), D=JF[kd], gy=jfGy(b), px=P.x+P.w/2; if(!D.sp) return;
   b._say={t:D.spSay,life:2.6}; Sfx.play('boss'); addShake(6);
   const spots=(n,gap)=>{ const a=[]; for(let i=0;i<n;i++){ const x=clamp(px+(i-(n-1)/2)*gap+rnd(-24,24),b.arenaL+70,b.arenaR-70); if(Math.abs(x-b.x)>120||n===1) a.push(x); } return a; };
-  if(D.sp==='roots'){ X.sp={k:'roots',t:0,marks:spots(b.phase>=3?3:2,210).map((x,i)=>({x,d:0.95+i*0.22,life:1.15}))}; }
-  else if(D.sp==='geyser'){ X.sp={k:'geyser',t:0,marks:spots(b.phase>=3?3:2,230).map((x,i)=>({x,d:1.05+i*0.25,life:1.25}))}; }
+  if(D.sp==='roots'){ X.sp={k:'roots',t:0,marks:spots((b.phase>=3&&jfLv(b)>=2)?3:2,210).map((x,i)=>({x,d:0.95+i*0.22,life:1.15}))}; }
+  else if(D.sp==='geyser'){ X.sp={k:'geyser',t:0,marks:spots((b.phase>=3&&jfLv(b)>=2)?3:2,230).map((x,i)=>({x,d:1.05+i*0.25,life:1.25}))}; }
   else if(D.sp==='rocks'){ X.sp={k:'rocks',t:0,marks:spots(b.phase>=3?4:3,170).map((x,i)=>({x,d:0.9+i*0.3,life:0.55}))}; }
   else if(D.sp==='wind'){ const dir=(px<(b.arenaL+b.arenaR)/2)?-1:1, per=60; X.sp={k:'wind',t:0,dur:3.6};
     X.wind={kind:'wind',x:b.arenaL,y:gy-560,w:b.arenaR-b.arenaL,h:560,fx:dir*330,per,dur:2.6,ph:(per-0.8)-gt,k:0}; L.zones.push(X.wind); }
   else if(D.sp==='dark'){ X.sp={k:'dark',t:0,dur:5}; X.dark0=L.dark; X.darkOn=true; } }
 function jfSpecial(b,dt){ const X=jfX(b), gy=jfGy(b), pb={x:P.x,y:P.y,w:P.w,h:P.h};
-  if(!X.sp){ if(b.phase>=2 && b.asked && jfFighting(b)){ X.spT-=dt; if(X.spT<=0 && (b.state==='idle'||b.state==='hide')){ X.spT=b.phase>=3?9:12; jfSpecialStart(b); } } return; }
+  if(!X.sp){ const lv=jfLv(b); if(b.phase>=(lv===0?3:2) && b.asked && jfFighting(b)){ X.spT-=dt; if(X.spT<=0 && (b.state==='idle'||b.state==='hide')){ X.spT=(b.phase>=3?9:12)+(lv===0?6:lv===1?3:0); jfSpecialStart(b); } } return; }
   const s=X.sp; s.t+=dt;
   if(s.marks){ let live=false; for(const m of s.marks){ const a=s.t-m.d; if(a<m.life) live=true; if(a<0){ if(Math.random()<0.4) parts.push({x:m.x+rnd(-26,26),y:s.k==='rocks'?gy-rnd(380,520):gy-4,vx:rnd(-30,30),vy:s.k==='rocks'?rnd(120,260):rnd(-140,-40),life:0.4,max:0.4,color:s.k==='geyser'?'#FFB347':'#b9a58f',size:rnd(2,5),grav:300}); continue; }
       if(!m.on){ m.on=true; Sfx.play(s.k==='rocks'?'crate':'slam'); addShake(s.k==='rocks'?5:8); if(s.k!=='rocks') burst(m.x,gy,14,s.k==='geyser'?'#FFD166':'#7a5a3a',260,0.4,5,500); }
@@ -60,7 +62,7 @@ function jfSpecial(b,dt){ const X=jfX(b), gy=jfGy(b), pb={x:P.x,y:P.y,w:P.w,h:P.
   else if(s.k==='dark'){ const k=Math.min(1,s.t/0.5)*Math.min(1,(s.dur-s.t)/0.6); L.dark=Math.max(X.dark0||0,0.84*k); b.lx=b.x+(b.face||-1)*150; b.ly=b.y-110; b.lr=380; if(s.t>=s.dur){ L.dark=X.dark0; X.darkOn=false; delete b.lx; delete b.ly; delete b.lr; X.sp=null; } } }
 
 // ---- el Sr. Aburrido se asoma en la última fase de los cinco guardianes ----
-function jfAbu(b,dt){ const X=jfX(b), gy=jfGy(b); if(jfKind(b)==='castillo') return;
+function jfAbu(b,dt){ const X=jfX(b), gy=jfGy(b); if(jfKind(b)==='castillo' || jfLv(b)<2) return;
   for(let i=X.paper.length-1;i>=0;i--){ const p=X.paper[i]; p.d-=dt; if(p.d>0) continue; p.y+=560*dt; p.rot+=dt*7;
     if(Math.hypot(p.x-(P.x+P.w/2),p.y-(P.y+P.h/2))<34){ if(P.rolling>0||P.spin>0){ burst(p.x,p.y,10,C.cream,220); } else hurtPlayer(p.x,'boss'); X.paper.splice(i,1); continue; }
     if(p.y>=gy-10){ burst(p.x,gy,8,'#d9dbe6',200,0.4,4,500); X.paper.splice(i,1); } }
@@ -68,7 +70,7 @@ function jfAbu(b,dt){ const X=jfX(b), gy=jfGy(b); if(jfKind(b)==='castillo') ret
   const A=X.abu; A.t+=dt; if(A.say){ A.say.life-=dt; if(A.say.life<=0) A.say=null; }
   if(b.dead){ if(!A.out){ A.out=0.001; A.say={t:'¡Bah! Te espero en mi castillo...',life:2.4}; } A.out+=dt; return; }
   if(!jfFighting(b)) return; A.cd-=dt;
-  if(A.cd<=0){ A.cd=6.5; A.n=(A.n||0)+1; A.say={t:JF_ABU[A.n%JF_ABU.length],life:2.4}; A.throwT=0.5; const px=P.x+P.w/2; for(let i=0;i<2;i++) X.paper.push({x:clamp(px+(i?rnd(140,220)*(Math.random()<0.5?-1:1):0),b.arenaL+50,b.arenaR-50),y:cam.y-40,d:1.0+i*0.35,rot:0}); Sfx.play('ko'); }
+  if(A.cd<=0){ A.cd=jfLv(b)===2?8.5:6.5; A.n=(A.n||0)+1; A.say={t:JF_ABU[A.n%JF_ABU.length],life:2.4}; A.throwT=0.5; const px=P.x+P.w/2; for(let i=0;i<(jfLv(b)===2?1:2);i++) X.paper.push({x:clamp(px+(i?rnd(140,220)*(Math.random()<0.5?-1:1):0),b.arenaL+50,b.arenaR-50),y:cam.y-40,d:1.0+i*0.35,rot:0}); Sfx.play('ko'); }
   if(A.throwT>0) A.throwT-=dt; }
 function jfAbuPos(b){ const A=b._x.abu, side=(b.x-cam.x>W/2)?-1:1; const bx=W/2-side*(W/2-150), k=Math.min(1,A.t/0.8), e=1-(1-k)*(1-k); return {x:bx,y:-200+e*525+Math.sin(gt*2)*8-(A.out?A.out*A.out*900:0),side}; }
 function jfBubble(t,x,y,a){ g.save(); g.globalAlpha=a; g.font='700 17px "Baloo 2",sans-serif'; const w=Math.min(380,g.measureText(t).width+36); x=clamp(x,w/2+12,W-w/2-12); g.translate(x,y);

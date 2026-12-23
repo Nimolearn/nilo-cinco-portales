@@ -40,9 +40,13 @@ function drawLianas(){ if(!L||!L.lianas) return; const im=IMG.liana; if(!ok(im))
     // el tallo sigue hacia arriba hasta perderse por encima de la pantalla
     for(let k=1;k<=2;k++) g.drawImage(im,0,0,im.naturalWidth,cut,x-ww/2,y-hh*0.72*k,ww,hh*0.72);
     g.save(); g.translate(x,y); g.rotate(-v.th); g.drawImage(im,-ww/2,0,ww,hh); g.restore();
-    if(!v.on && Math.abs(P.x+P.w/2-v.ax)<210 && P.onGround) hint(x,y+LIA.len-74,'Salta al lazo y colúmpiate');
-    else if(v.on){ hint(x,y+LIA.len+120,'← → impulso  ·  SALTO te suelta'); } } }
+    if(!v.on && Math.abs(P.x+P.w/2-v.ax)<210 && P.onGround) LIA_H.push([x,y+LIA.len-74,'Salta al lazo y colúmpiate']);
+    else if(v.on){ LIA_H.push([x,y+LIA.len+120,'← → impulso  ·  SALTO te suelta']); } } }
 { const sl=startLevel, uw=updateWorld, def=drawExtrasBack;
   startLevel=function(id){ sl(id); placeSaltos(); };
   updateWorld=function(dt){ uw(dt); updateLianas(dt); };
   drawExtrasBack=function(){ def(); drawLianas(); }; }
+
+// Los avisos de las lianas se pintan al final, por delante de cajas y cofres.
+const LIA_H=[];
+{ const df=drawExtrasFront; drawExtrasFront=function(){ df(); for(const h of LIA_H) hint(h[0],h[1],h[2]); LIA_H.length=0; }; }
