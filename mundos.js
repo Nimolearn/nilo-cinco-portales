@@ -416,9 +416,7 @@ function updateBoss2(dt){
       if(b.hp<=0){ b.shots=[]; if(K.clear) K.clear(b); bossPhaseEnd(); return; } } }
   const body=K.body?K.body(b):null; if(body && b.hitT<=0 && ov(pb,body)) hurtPlayer(body.x+body.w/2,'boss');
 }
-function drawBossBar(b){ if(b.state==='sleep'||b.dead) return; const K=BOSS[b.kind]; const bw=420; const bx=W/2-bw/2; g.fillStyle='#00000066'; rr(bx-6,82,bw+12,38,12); g.fill();
-  for(let i=0;i<3;i++){ const seg=bw/3-6; const sx=bx+i*(bw/3)+3; g.fillStyle='#ffffff22'; rr(sx,90,seg,22,8); g.fill(); let fill=i+1<b.phase?0:(i+1>b.phase?1:b.hp/(b.armor?2:1)); if(fill>0){ g.fillStyle=i===2?C.danger:(K.barCol||'#B04ACB'); rr(sx,90,seg*fill,22,8); g.fill(); } }
-  outlined(b.name+' · fase '+b.phase+' de 3',W/2,142,20,C.cream,C.ink,'center',5); outlined(b.armor?('Armadura: 2 golpes. '+K.tip):('¡Sin armadura! Un golpe basta. '+K.tip),W/2,170,16,b.armor?C.cream:C.sun,C.ink,'center',4); }
+function drawBossBar(b){ if(b.state==='sleep'||b.dead) return; const K=BOSS[b.kind]; bossBar(b,b.name,K.barCol||'#B04ACB', (b.asked? (b.armor?'Armadura agrietada: faltan 2 golpes. ':'¡Sin armadura! Un golpe basta. ') : '')+K.tip, IMG['b_'+b.kind+'_atk']||IMG['b_'+b.kind]); }
 function bossSprite(b,mood,x,y,h,flip,sx=1,sy=1,rot=0){ if(!mood && !b.dead && b.kind!=='castillo') mood='atk'; const im=IMG['b_'+b.kind+(mood?'_'+mood:'')]; g.save(); if(b.hitT>0.45) g.filter='brightness(1.8)'; else if(mood!=='happy' && b.gray!==false && !ok(IMG['b_'+b.kind+'_happy'])) {} const r=spr(ok(im)?im:IMG['b_'+b.kind],x,y,h,flip,sx,sy,rot); g.restore(); return r; }
 function drawBoss2(){ const b=L.boss, K=BOSS[b.kind]; const x=b.x-cam.x, y=b.y-cam.y; if(x<-700||x>W+700) return;
   if(b.dead){ if(b.t>7) return; if(b.t>6) g.globalAlpha=clamp(7-b.t,0,1); }
