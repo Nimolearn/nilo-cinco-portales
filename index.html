@@ -485,6 +485,7 @@ function answer(i){
   if(!modal.opts[i].ok && modal.again===1){ modal.again=2; modal.gone=modal.gone||[false,false,false]; modal.gone[i]=true; modal.sel=[0,1,2].find(j=>!modal.gone[j]); modal.lifeMsg={t:'¡Otra oportunidad!',life:1.6}; Sfx.play('ko'); return; }
   const o = modal.opts[i]; modal.answered = {i, ok:o.ok}; modal.t=0;
   if(o.ok){ Sfx.play('ok'); flash=0.15; } else Sfx.play('ko');
+  if(o.ok && P.hearts<P.maxHearts){ P.hearts++; modal.lifeMsg={t:'+1 corazón',life:2.2}; }   /* acertar cualquier pregunta devuelve un corazón si falta */
   const q=modal.q; run.answered[q.id]=o.ok;
   if(o.ok){ run.cardsGot[q.id]=true; run.cards++; save.cards[q.id]=true; }
   // racha de aciertos: seguidos multiplican las gemas (x2 con 2, x3 con 3 o más); un fallo la apaga
@@ -502,7 +503,7 @@ function closeQuestion(){
   const {ctx, answered, q} = modal; modal=null; scene='play';
   if(ctx.type==='chest'){
     const ch=ctx.chest; ch.state = answered.ok?'open':'gray';
-    if(answered.ok){ const n=(ch.hidden?8:5)*streakMult(); for(let i=0;i<n;i++) spawnGemPop(ch.x+30,ch.y,true); if(streakMult()>1) floatText(ch.x+30,ch.y-84,`Racha: gemas x${streakMult()}`,'#FBBF24'); if(P.hearts<P.maxHearts){P.hearts++; floatText(ch.x+30,ch.y-50,'+1 corazón',C.coral);} floatText(ch.x+30,ch.y-20,'¡Carta nueva!',C.sun); }
+    if(answered.ok){ const n=(ch.hidden?8:5)*streakMult(); for(let i=0;i<n;i++) spawnGemPop(ch.x+30,ch.y,true); if(streakMult()>1) floatText(ch.x+30,ch.y-84,`Racha: gemas x${streakMult()}`,'#FBBF24'); floatText(ch.x+30,ch.y-20,'¡Carta nueva!',C.sun); }
     else floatText(ch.x+30,ch.y-20,'Cofre cerrado',C.cream);
   } else if(ctx.type==='cross'){
     L.cross.state = answered.ok?'open':'gray';
