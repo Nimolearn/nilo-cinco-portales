@@ -31,14 +31,15 @@ function momiasDraw(lv){ const m=lv.momias; if(!m) return; const G=m.G, gy=G-cam
   for(const s of m.sarc){ const x=s.x-cam.x; if(x<-140||x>W+140) continue; const im=IMG.mom_sarc; if(ok(im)){ const h=168, w=h*im.naturalWidth/im.naturalHeight; g.drawImage(im,x-w/2,gy-h+4,w,h); } }
   for(const o of m.list){ const x=o.x-cam.x; if(x<-160||x>W+160) continue; const dir=(P.x+P.w/2)>=o.x?1:-1;
     let im; if(o.st==='dust'){ im=IMG.mom_dust; g.globalAlpha=Math.max(0,1-o.t/1.2); } else if(o.look>0.5){ im=IMG.mom_shy; g.globalAlpha=o.a; } else { im=(!o.stuck&&Math.floor(o.t*(3+o.v/70))%2)?IMG.mom_w1:IMG.mom_w0; g.globalAlpha=o.a; }
-    if(ok(im)){ const h=118, bob=(o.look>0.5||o.stuck)?0:Math.abs(Math.sin(o.t*(3+o.v/70)*Math.PI))*-5; g.fillStyle='rgba(10,8,20,0.3)'; g.beginPath(); g.ellipse(x,gy-2-o.h,34-(o.jy||0)*0.1,8,0,0,7); g.fill(); spr(im,x,gy-o.h-(o.jy||0)+bob,h,dir<0); }
+    if(ok(im)){ const h=118, bob=(o.look>0.5||o.stuck)?0:Math.abs(Math.sin(o.t*(3+o.v/70)*Math.PI))*-5; g.fillStyle='rgba(10,8,20,0.3)'; g.beginPath(); g.ellipse(x,gy-2-o.h,34-(o.jy||0)*0.1,8,0,0,7); g.fill(); spr(im,x,gy-o.h-(o.jy||0)+bob,h,dir<0); o._d=[im,bob,dir,h]; }
     g.globalAlpha=1;
     if(o.st!=='dust' && o.look<=0 && o.v>MOM.base+120){ g.globalAlpha=0.5; for(let i=1;i<=3;i++){ g.fillStyle='#E9DFC4'; g.fillRect(x-dir*(30+i*16),gy-40-i*14,12,3); } g.globalAlpha=1; } }
   /* la noche de la cripta: solo se ve un círculo alrededor de Nilo; de las momias quedan los ojos amarillos */
   if(m.dk>0.01){ const nx=P.x+P.w/2-cam.x, ny=P.y+P.h/2-cam.y, gr=g.createRadialGradient(nx,ny,110,nx,ny,430); gr.addColorStop(0,'rgba(5,4,14,0)'); gr.addColorStop(1,'rgba(5,4,14,'+(0.95*m.dk)+')'); g.fillStyle=gr; g.fillRect(0,0,W,H); }
   /* puerta de luz del final */
   { const x=m.x1-cam.x; if(x>-200&&x<W+200){ const gl=g.createLinearGradient(x-90,0,x+90,0); gl.addColorStop(0,'rgba(255,236,170,0)'); gl.addColorStop(0.5,'rgba(255,236,170,'+(m.done?0.25:0.55+0.15*Math.sin(gt*3))+')'); gl.addColorStop(1,'rgba(255,236,170,0)'); g.fillStyle=gl; g.fillRect(x-90,0,180,gy);   /* de techo a suelo: antes se cortaba a media altura */ } }
-  if(m.dk>0.01) for(const o of m.list){ if(o.st==='dust'||o.look>0.5) continue; const x=o.x-cam.x; if(x<-160||x>W+160) continue; const f=(P.x+P.w/2)>=o.x?1:-1, ey=gy-o.h-(o.jy||0)-90;
-    for(const ex of [x-14*f,x+10*f]){ g.globalAlpha=0.3*m.dk; g.fillStyle='#FFD21F'; g.beginPath(); g.arc(ex,ey,9,0,7); g.fill(); g.globalAlpha=m.dk; g.fillStyle='#FFE45C'; g.beginPath(); g.ellipse(ex,ey,3.6,4.6,0,0,7); g.fill(); } g.globalAlpha=1; }
+  /* los ojos son los del propio dibujo de la momia, vueltos a pintar por encima de la oscuridad: así van siempre pegados al cuerpo */
+  if(m.dk>0.01) for(const o of m.list){ if(o.st==='dust'||o.look>0.5||!o._d) continue; const x=o.x-cam.x; if(x<-160||x>W+160) continue; const [im,bob,dir,h]=o._d, fy=gy-o.h-(o.jy||0)+bob;
+    g.save(); g.globalAlpha=m.dk; g.beginPath(); g.ellipse(x-2*dir,fy-h*0.765,h*0.2,h*0.062,0,0,7); g.clip(); spr(im,x,fy,h,dir<0); g.restore(); }
   if(m.on && !m.done && scene==='play' && !(L.boss && L.boss.state!=='sleep')){ drawPlank(W/2-110,92,220,44); outlined('Momias',W/2-70,115,17,'#FFF6DE','#3B2416','left',4); for(let i=0;i<3;i++){ const im=i<3-m.hits?IMG.hud_heart:IMG.hud_heart_empty; if(ok(im)) g.drawImage(im,W/2+4+i*32,100,28,28); } } }
 loadImgs(['mom_w0','mom_w1','mom_shy','mom_dust','mom_sarc']);
