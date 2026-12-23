@@ -110,6 +110,7 @@ const SHOP = [
  {id:'spin', name:'Giro tornado', desc:'Mejora tu giro (X): más grande, más largo y dos giros por salto.', price:50, kind:'up', icon:'spin'},
  {id:'fire', name:'Escupefuego', desc:'F lanza fuego. Mantén F: onda gigante. 5 cargas que rellenan los orbes azules.', price:90, kind:'up', icon:'fire'},
  {id:'cape', name:'Supercapa', desc:'Planeas mucho más tiempo y más despacio. Mejora el planeo del Bosque.', price:70, kind:'up', icon:'cape'},
+ {id:'run', name:'Carrera relámpago', desc:'Pulsa dos veces ← o → y Nilo esprinta. Bajo el agua, nada mucho más rápido.', price:120, kind:'up', icon:'run'},
  {id:'heart', name:'Corazón extra', desc:'Empiezas cada mundo con 4 corazones.', price:80, kind:'up', icon:'heart'},
  {id:'artico', name:'Skin: zorro ártico', desc:'Pelaje blanco de nieve.', price:30, kind:'skin', filter:'none', paint:'artico'},
  {id:'fuego', name:'Skin: zorro de lava', desc:'Rojo intenso, como las brasas.', price:30, kind:'skin', filter:'hue-rotate(-28deg) saturate(1.8) brightness(0.95)'},
@@ -559,6 +560,7 @@ function updatePlayer(dt){
   P.swim=false; if(prePlayer(dt)) return;
   const left=keys.left, right=keys.right;
   const dir = P.cartOn ? 1 : (right?1:0)-(left?1:0);
+  if(save.up.run){ for(const d of ['left','right']) if(pressed[d]){ if(P._tapD===d && gt-(P._tapT||0)<0.3){ if(!P.sprint){ P.sprint=true; Sfx.play('roll'); } } P._tapD=d; P._tapT=gt; } if(!keys.left && !keys.right) P.sprint=false; } else P.sprint=false;
   P.anim+=dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032);
   if(P.inv>0) P.inv-=dt; if(window.NILO_PRUEBA){ P.hearts=P.maxHearts; if(typeof AIRMAX!=='undefined' && P.air<AIRMAX*0.4) P.air=AIRMAX*0.4; }
   if(P.rollCd>0) P.rollCd-=dt;
@@ -584,7 +586,7 @@ function updatePlayer(dt){
   if(P.rolling>0){ P.rolling-=dt; P.vx = P.face*PHYS.roll*(0.6+0.4*(P.rolling/PHYS.rollT)); if(P.rolling<=0) P.rollCd=PHYS.rollCd; if(Math.random()<0.5) parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10+rnd(-10,10),vx:-P.face*60,vy:0,life:0.25,max:0.25,color:'#fff',size:4,grav:0}); }
   else {
     const icy = P.onGround && L.ice && !(P.standOn&&P.standOn.noIce); const acc = (P.onGround?PHYS.acc:PHYS.air)*(icy?(pw('grip')?0.7:0.3):1);
-    const vmax = P.cartOn?430:(P.crouch?110:PHYS.run); if(P.pound) P.vx=0; else if(dir){ P.vx += dir*acc*dt; P.vx=clamp(P.vx,-vmax,vmax); P.face=dir; }
+    const vmax = P.cartOn?430:(P.crouch?110:PHYS.run*(P.sprint?1.5:1)); if(P.pound) P.vx=0; else if(dir){ P.vx += dir*acc*dt; P.vx=clamp(P.vx,-vmax,vmax); P.face=dir; }
     else { const f=PHYS.fric*dt*(P.onGround?(icy?0.07:1):0.4); if(Math.abs(P.vx)<=f) P.vx=0; else P.vx-=Math.sign(P.vx)*f; }
   }
   // salto con margen (coyote) y búfer
@@ -815,6 +817,7 @@ function shopIcon(it,x,y){ g.save();
   else if(it.icon==='fire'){ const gl=g.createRadialGradient(x,y,2,x,y,38); gl.addColorStop(0,'#FFF6C9'); gl.addColorStop(0.45,'#FFC93C'); gl.addColorStop(1,'#FF4D3C00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,38+Math.sin(gt*10)*3,0,7); g.fill(); }
   else if(it.icon==='magnet'){ if(ok(IMG.hud_gem)) g.drawImage(IMG.hud_gem,x-14,y-22,28,44); else { g.fillStyle=C.sun; drawGemShape(x,y,16); } g.strokeStyle='#ffffff88'; g.lineWidth=3; for(let k=0;k<3;k++){ const r=(gt*30+k*14)%42+8; g.beginPath(); g.arc(x,y,r,0,7); g.stroke(); } }
   else if(it.icon==='cape'){ const wv=Math.sin(gt*6)*4; g.beginPath(); g.moveTo(x+8,y-18); g.bezierCurveTo(x-10,y-44,x-40,y-40+wv,x-46,y-10+wv); g.quadraticCurveTo(x-34,y-6,x-36,y+14+wv); g.quadraticCurveTo(x-20,y+2,x-14,y+18); g.quadraticCurveTo(x-2,y,x+8,y-6); g.closePath(); g.fillStyle='#4FA3E0'; g.fill(); g.strokeStyle='#1B3F6B'; g.lineWidth=3; g.stroke(); spr(IMG.nilo_jump,x+10,y+34,62); }
+  else if(it.icon==='run'){ const fi=Math.floor(gt*14)%8, im=IMG['nilo_r'+fi]; g.strokeStyle='#BFF3FFcc'; g.lineWidth=3; g.lineCap='round'; for(let k=0;k<3;k++){ const ly=y-14+k*14, lx=x-34-((gt*90+k*17)%22); g.beginPath(); g.moveTo(lx,ly); g.lineTo(lx-16,ly); g.stroke(); } if(ok(im)) spr(im,x+8,y+34,78); }
   else if(it.icon==='heart'){ if(ok(IMG.hud_heart)) g.drawImage(IMG.hud_heart,x-28,y-26,56,52); else heart(x,y,C.coral); }
   g.restore(); }
 function drawBagBtn(){ const x=W-230,y=630; const p=1+Math.sin(gt*3)*0.02; g.save(); g.translate(x+100,y+30); g.scale(p,p);
@@ -1138,6 +1141,7 @@ function drawPlayer(){
   if(!hh2 && !P.swim && P.rolling<=0 && !(P.spin>0)){ if(P.charge>0.15) rot-=P.face*(0.10+Math.min(0.12,P.charge*0.15)); else if(P.fireT>0) rot+=P.face*0.22*(P.fireT/0.3); }
   g.save(); g.filter=SKINF[save.skin]||'none';
   const drawn=spr(IMG[fr],cx,foot-bob+(fr==='nilo_fire'&&P.charge>0.15?Math.sin(gt*40)*1.2:0),hh2||hh,P.face<0,P.sx*cwx,P.sy*cwy,rot,a); g.restore();
+  if(P.sprint && Math.hypot(P.vx,P.vy)>(P.swim?280:PHYS.run*1.08)){ g.save(); g.strokeStyle='#DDF6FFaa'; g.lineWidth=3; g.lineCap='round'; for(let k=0;k<4;k++){ const ly=cy-34+k*17, off=((gt*240+k*31)%46); g.globalAlpha=0.75*(1-off/46); g.beginPath(); g.moveTo(cx-P.face*(34+off),ly); g.lineTo(cx-P.face*(62+off),ly); g.stroke(); } g.restore(); }
   if(!drawn){ drawNilo(cx,cy,P.face,P.sx,P.sy,P.rolling,a,P.anim); }
 }
 // Chispa sigue a Nilo con un poco de retraso, en todas las pantallas
