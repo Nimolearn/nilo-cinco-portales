@@ -23,16 +23,34 @@ function castilloExtra(lv,b,G){ const X=C2.x0;
   b.gemRow(X+2960,G-60,3,44); b.gemRow(X+3180,G-60,3,44); b.gemRow(X+3400,G-60,3,44);
   // 4) palanca y muro que avanza: hasta la antesala (X+3400 = suelo viejo desplazado)
   b.check(X+3840); b.sign(X+3910,'La palanca abre la reja... y despierta al muro. ¡Corre!');
-  lv.lever={x:X+4000,on:false,t:0}; lv.wall={x:X+3700,x0:X+3700,on:false,v:150};
+  lv.lever={x:X+4000,on:false,t:0}; lv.wall={x:X+3740,x0:X+3740,on:false,v:150};
   lv.gate2={x:X+4540,open:0,solid:{x:X+4540,y:G-330,w:44,h:330,nodraw:true}}; lv.solids.push(lv.gate2.solid);
   [X+4130,X+4290,X+4450].forEach((x,i)=>b.haz('crusher',x,G-340,110,150,{travel:190,per:1.9,ph:i*0.63,k:0}));
   b.gemRow(X+4060,G-60,2,36); b.gemRow(X+4226,G-60,2,36); b.gemRow(X+4386,G-60,2,36);
+  // 5) la escalinata vieja: bloques miedosos que se sueltan del gancho
+  b.sign(3730,'Los bloques miedosos se sueltan del gancho: pasa cuando acaben de caer');
+  lv.falls=[[3940,480,0],[4140,360,1.1],[4330,240,2.2]].map(d=>({x:d[0],gy:d[1],ph:d[2],t:0,y:0,vy:0,st:'hang',a:1}));
   const pt=lv.tick; lv.tick=(dt,pb,pc)=>{ if(pt) pt(dt,pb,pc); castillo2Tick(lv,dt,G); };
   const df=lv.drawFront; lv.drawFront=()=>{ if(df) df(); castillo2Draw(lv,G); };
   const orr=lv.onReset; lv.onReset=(soft)=>{ if(orr) orr(soft); lv.bar.on=false; lv.wall.on=false; lv.wall.x=lv.wall.x0; if(lv.gate2.open<1){ lv.lever.on=false; lv.gate2.open=0; lv.gate2.solid.y=G-330; } lv.locks.forEach(k=>{ k.t=0; k.boom=0; }); };
 }
+const FALL={s:74,drop:330,per:3.4};
+function c2Falls(lv,dt){ const pb={x:P.x,y:P.y,w:P.w,h:P.h};
+  for(const f of lv.falls){ f.t+=dt; const top=f.gy-FALL.drop-FALL.s;
+    if(f.st==='hang'){ f.y=top; f.a=Math.min(1,f.a+dt*2.5); if((f.t+f.ph)%FALL.per>FALL.per-0.9){ f.st='warn'; f.w=0.9; } }
+    else if(f.st==='warn'){ f.w-=dt; if(f.w<=0){ f.st='fall'; f.vy=0; } }
+    else if(f.st==='fall'){ f.vy+=PHYS.grav*dt; f.y+=f.vy*dt; if(f.y>=f.gy-FALL.s){ f.y=f.gy-FALL.s; f.st='land'; f.w=0.7; if(Math.abs(f.x-(P.x+P.w/2))<700){ Sfx.play('slam'); addShake(5); } burst(f.x,f.gy,12,'#b9bccb',220,0.5,5,700); }
+      else if(P.inv<=0 && ov(pb,{x:f.x-FALL.s/2+8,y:f.y+8,w:FALL.s-16,h:FALL.s-8})) hurtPlayer(f.x,'enemy'); }
+    else if(f.st==='land'){ f.w-=dt; if(f.w<0.35) f.a=Math.max(0,f.w/0.35); if(f.w<=0){ f.st='hang'; f.a=0; burst(f.x,f.gy-30,10,'#8d91a3',180,0.5,5,500); } } } }
+function c2DrawFalls(lv){ const im=IMG.c2_fall, hk=IMG.gancho; if(!ok(im)) return;
+  for(const f of lv.falls){ const x=f.x-cam.x; if(x<-120||x>W+120) continue; const top=f.gy-FALL.drop-FALL.s-cam.y;
+    // cadena y gancho del techo
+    g.strokeStyle='#17181f'; g.lineWidth=7; g.setLineDash([10,7]); g.beginPath(); g.moveTo(x,top-58); g.lineTo(x,top-700); g.stroke(); g.strokeStyle='#8d91a3'; g.lineWidth=3.5; g.beginPath(); g.moveTo(x,top-58); g.lineTo(x,top-700); g.stroke(); g.setLineDash([]);
+    if(ok(hk)) g.drawImage(hk,x-19,top-66,38,70);
+    if(f.st==='warn'||f.st==='fall'){ const a=0.25+0.3*Math.abs(Math.sin(gt*14)); g.fillStyle=`rgba(224,36,94,${a})`; g.beginPath(); g.ellipse(x,f.gy-cam.y-3,44,9,0,0,7); g.fill(); }
+    const sh=f.st==='warn'?Math.sin(gt*50)*3:0, sq=f.st==='land'&&f.w>0.55?0.86:1; g.globalAlpha=f.a; g.drawImage(im,x-FALL.s/2+sh-(1/sq-1)*FALL.s/2,f.y-cam.y+FALL.s*(1-sq),FALL.s/sq,FALL.s*sq); g.globalAlpha=1; } }
 function c2Beep(f){ if(Sfx.tone) Sfx.tone(f,0.09,'sine',0.14); }
-function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2;
+function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2; if(lv.falls) c2Falls(lv,dt);
   // ---- barra del techo ----
   const br=lv.bar; br.cd=Math.max(0,br.cd-dt);
   if(!br.on && br.cd<=0 && !P.onGround && px>br.x0 && px<br.x1 && P.y<br.y+22 && P.y>br.y-34 && P.vy<520){ br.on=true; Sfx.play('check'); }
@@ -63,16 +81,10 @@ function c2Stone(x,y,w,h,r){ const gr=g.createLinearGradient(x,y,x+w,y+h); gr.ad
   g.save(); rr(x,y,w,h,r); g.clip(); g.strokeStyle='#23252e55'; g.lineWidth=2.5; const bh=46; for(let yy=y+bh,row=0; yy<y+h; yy+=bh,row++){ g.beginPath(); g.moveTo(x,yy+((row*7)%5)); g.lineTo(x+w,yy+((row*3)%4)); g.stroke(); for(let xx=x+(row%2?24:50); xx<x+w; xx+=58){ g.beginPath(); g.moveTo(xx,yy-bh); g.lineTo(xx+3,yy); g.stroke(); } }
   g.fillStyle='#ffffff22'; g.fillRect(x+5,y+4,Math.max(4,w*0.16),h); g.restore(); }
 function c2Iron(x1,y1,x2,y2,w){ g.lineCap='round'; g.strokeStyle='#17181f'; g.lineWidth=w+5; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); const gr=g.createLinearGradient(x1,y1-w,x1,y1+w); gr.addColorStop(0,'#a9adbd'); gr.addColorStop(1,'#565a6b'); g.strokeStyle=gr; g.lineWidth=w; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.strokeStyle='#ffffff55'; g.lineWidth=Math.max(1.5,w*0.2); g.beginPath(); g.moveTo(x1,y1-w*0.22); g.lineTo(x2,y2-w*0.22); g.stroke(); g.lineCap='butt'; }
-function c2Snake(x,y,len,warn){ // serpiente de piedra y hierro que baja del techo
-  const sway=Math.sin(gt*5+x)*(warn?5:9); g.lineCap='round'; g.lineJoin='round';
-  const path=()=>{ g.beginPath(); g.moveTo(x,y-30); for(let i=1;i<=8;i++){ const t=i/8; g.lineTo(x+Math.sin(t*4.2+gt*3)*10*t+sway*t,y-30+(len+30)*t); } };
-  g.strokeStyle='#17181f'; g.lineWidth=31; path(); g.stroke(); const gr=g.createLinearGradient(x-14,0,x+14,0); gr.addColorStop(0,'#7fbf6a'); gr.addColorStop(0.5,'#4f9a4a'); gr.addColorStop(1,'#2f6b3a'); g.strokeStyle=gr; g.lineWidth=24; path(); g.stroke();
-  g.strokeStyle='#d9e89a'; g.lineWidth=5; g.setLineDash([5,15]); path(); g.stroke(); g.setLineDash([]);
-  const hx=x+Math.sin(4.2+gt*3)*10+sway, hy=y+len; g.fillStyle='#4f9a4a'; g.strokeStyle='#17181f'; g.lineWidth=4.5; g.beginPath(); g.ellipse(hx,hy+10,23,20,0,0,7); g.fill(); g.stroke();
-  g.fillStyle='#fff6c9'; g.beginPath(); g.ellipse(hx-9,hy+6,6.5,7.5,0,0,7); g.ellipse(hx+9,hy+6,6.5,7.5,0,0,7); g.fill(); g.stroke(); g.fillStyle='#17181f'; g.beginPath(); g.ellipse(hx-8,hy+8,2,4.5,0,0,7); g.ellipse(hx+10,hy+8,2,4.5,0,0,7); g.fill();
-  g.strokeStyle='#17181f'; g.lineWidth=4; g.beginPath(); g.moveTo(hx-17,hy-4); g.lineTo(hx-3,hy+1); g.moveTo(hx+17,hy-4); g.lineTo(hx+3,hy+1); g.stroke();
-  g.strokeStyle='#E0245E'; g.lineWidth=3.5; g.beginPath(); g.moveTo(hx,hy+28); g.lineTo(hx,hy+38+Math.sin(gt*16)*3); g.lineTo(hx-5,hy+45); g.moveTo(hx,hy+38); g.lineTo(hx+5,hy+45); g.stroke(); g.lineCap='butt'; }
-function castillo2Draw(lv,G){ const gy=G-cam.y;
+function c2Snake(x,y,len,warn){ // serpiente pintada que baja del techo (cabeza abajo)
+  const im=IMG.c2_snake; if(!ok(im)) return; const w=68, h=w*im.naturalHeight/im.naturalWidth;
+  g.save(); g.translate(x,y); g.rotate(Math.sin(gt*3+x)*(warn?0.03:0.07)); g.drawImage(im,-w/2,len+46-h,w,h); g.restore(); }
+function castillo2Draw(lv,G){ const gy=G-cam.y; if(lv.falls) c2DrawFalls(lv);
   // barra del techo: cadenas, barra y argollas
   { const br=lv.bar, x0=br.x0-cam.x, x1=br.x1-cam.x, y=br.y-cam.y; if(x1>-60 && x0<W+60){ for(let x=br.x0+20; x<br.x1; x+=170){ const sx=x-cam.x; g.strokeStyle='#17181f'; g.lineWidth=7; g.setLineDash([10,7]); g.beginPath(); g.moveTo(sx,y-8); g.lineTo(sx,y-600); g.stroke(); g.strokeStyle='#8d91a3'; g.lineWidth=3.5; g.beginPath(); g.moveTo(sx,y-8); g.lineTo(sx,y-600); g.stroke(); g.setLineDash([]); }
       c2Iron(x0,y,x1,y,13); for(let x=br.x0+60; x<br.x1; x+=110){ const sx=x-cam.x; g.strokeStyle='#17181f'; g.lineWidth=6; g.beginPath(); g.arc(sx,y+13,11,0,7); g.stroke(); g.strokeStyle='#c9a24a'; g.lineWidth=3; g.beginPath(); g.arc(sx,y+13,11,0,7); g.stroke(); }
@@ -81,25 +93,23 @@ function castillo2Draw(lv,G){ const gy=G-cam.y;
         if(s.warn){ const sh=Math.sin(gt*40)*3; g.fillStyle='#fff6c9'; g.beginPath(); g.ellipse(sx-9+sh,top+2,5,4,0,0,7); g.ellipse(sx+9+sh,top+2,5,4,0,0,7); g.fill(); g.globalAlpha=0.6+0.4*Math.sin(gt*20); outlined('!',sx,top+42,30,'#FF5A4A','#23252e','center',6); g.globalAlpha=1; }
         if(s.k>0){ g.save(); g.beginPath(); g.rect(sx-70,top,140,400); g.clip(); c2Snake(sx,top,20+150*s.k,false); g.restore(); } }
       if(!br.on && Math.abs((P.x+P.w/2)-br.x0)<240 && P.x+P.w/2<br.x0+40) hint((br.x0+60)-cam.x,y-34,'Salta para agarrarte'); } }
-  // cerrojos de pitidos
-  for(const k of lv.locks){ const x=k.x-cam.x; if(x<-200||x>W+200) continue; const drop=k.open*340; g.save(); g.beginPath(); g.rect(x-30,gy-340,110,340); g.clip(); c2Stone(x,gy-330+drop,44,330,8);
-      for(let i=0;i<3;i++) c2Iron(x-4,gy-290+i*110+drop,x+48,gy-290+i*110+drop,9); g.restore();
-    // caja del cerrojo con sus luces
-    const bx=x-92, by=gy-236; if(!k.done||k.open<1){ g.globalAlpha=1-k.open; const gr=g.createLinearGradient(0,by,0,by+92); gr.addColorStop(0,'#4a4d5e'); gr.addColorStop(1,'#2a2c38'); g.fillStyle=gr; g.strokeStyle='#17181f'; g.lineWidth=5; rr(bx,by,84,92,12); g.fill(); g.stroke(); g.strokeStyle='#c9a24a'; g.lineWidth=3; rr(bx+5,by+5,74,82,9); g.stroke();
-      const lamp=(cx,cy,r,col,on)=>{ if(on){ const gl=g.createRadialGradient(cx,cy,1,cx,cy,r*3.2); gl.addColorStop(0,col+'cc'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.beginPath(); g.arc(cx,cy,r*3.2,0,7); g.fill(); } g.fillStyle=on?col:'#1c1d26'; g.strokeStyle='#17181f'; g.lineWidth=3.5; g.beginPath(); g.arc(cx,cy,r,0,7); g.fill(); g.stroke(); g.fillStyle='#ffffff'+(on?'cc':'22'); g.beginPath(); g.arc(cx-r*0.3,cy-r*0.35,r*0.28,0,7); g.fill(); };
-      lamp(bx+26,by+30,13,'#FF5A4A',k.boom>0?Math.floor(gt*20)%2===0:(k.near&&k.lit)); lamp(bx+58,by+30,13,'#7BE07B',k.near&&k.green&&!(k.boom>0));
-      for(let i=0;i<k.n;i++){ g.fillStyle=(k.near&&k.step>i)||(k.near&&k.step===i&&k.lit)?'#FF5A4A':'#1c1d26'; g.beginPath(); g.arc(bx+42+(i-(k.n-1)/2)*12,by+62,4,0,7); g.fill(); }
-      text('W',bx+42,by+79,13,'#c9a24a','center',FONT_T); g.globalAlpha=1;
-      if(k.near && !(k.boom>0)){ const pu=1+(k.green?Math.sin(gt*30)*0.12:0), ks=46*pu; g.fillStyle=k.green?'#7BE07B':'#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(bx+42-ks/2,by-58-ks/2,ks,ks,9); g.fill(); g.stroke(); text('W',bx+42,by-58,26,'#1F1B5C','center',FONT_T); if(k.green) outlined('¡AHORA!',bx+42,by-98,20,'#7BE07B','#17181f','center',5); } } }
-  // palanca
-  { const lev=lv.lever, x=lev.x-cam.x; if(x>-100&&x<W+100){ c2Stone(x-26,gy-26,52,26,6); const a=lev.on?0.75:-0.75; g.save(); g.translate(x,gy-24); g.rotate(a); c2Iron(0,0,0,-62,9); g.fillStyle='#E0245E'; g.strokeStyle='#17181f'; g.lineWidth=4; g.beginPath(); g.arc(0,-66,12,0,7); g.fill(); g.stroke(); g.fillStyle='#ffffff88'; g.beginPath(); g.arc(-4,-70,3.5,0,7); g.fill(); g.restore(); if(lev.near&&!lev.on) hint(x,gy-128,'Tecla E: tirar de la palanca'); } }
-  // reja del final
-  { const gt2=lv.gate2, x=gt2.x-cam.x; if(x>-100&&x<W+100){ g.save(); g.beginPath(); g.rect(x-20,gy-340,90,340); g.clip(); const up=gt2.open*330; for(let i=0;i<4;i++) c2Iron(x+4+i*12,gy-330-up,x+4+i*12,gy-6-up,7); c2Iron(x-4,gy-300-up,x+48,gy-300-up,9); c2Iron(x-4,gy-120-up,x+48,gy-120-up,9); g.restore(); c2Stone(x-12,gy-372,68,44,8); } }
-  // el muro que avanza: piedra con cara enfadada y pinchos de hierro
-  { const w=lv.wall; if(w.on || true){ const x=w.x-cam.x-80; if(x>-260&&x<W+60){ const sh=w.on?Math.sin(gt*46)*2:0; c2Stone(x+sh,gy-420,150,420,12);
-      for(let i=0;i<6;i++){ const yy=gy-366+i*66, cx=x+150+sh; const gr=g.createRadialGradient(cx+6,yy-8,2,cx+8,yy,30); gr.addColorStop(0,'#e3e6f2'); gr.addColorStop(0.5,'#8d91a3'); gr.addColorStop(1,'#3d4050'); g.fillStyle=gr; g.strokeStyle='#17181f'; g.lineWidth=4.5; g.beginPath(); g.ellipse(cx,yy,30,25,0,-Math.PI/2,Math.PI/2); g.closePath(); g.fill(); g.stroke(); g.fillStyle='#c9a24a'; g.beginPath(); g.arc(cx+12,yy,5,0,7); g.fill(); g.stroke(); }
-      const ex=x+78+sh, ey=gy-250; g.fillStyle='#17181f'; g.beginPath(); g.ellipse(ex-28,ey,15,w.on?13:4,0,0,7); g.ellipse(ex+28,ey,15,w.on?13:4,0,0,7); g.fill(); if(w.on){ g.fillStyle='#FF5A4A'; g.beginPath(); g.arc(ex-26,ey+1,6,0,7); g.arc(ex+30,ey+1,6,0,7); g.fill(); }
-      g.strokeStyle='#17181f'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(ex-48,ey-26); g.lineTo(ex-12,ey-(w.on?12:22)); g.moveTo(ex+48,ey-26); g.lineTo(ex+12,ey-(w.on?12:22)); g.stroke(); g.beginPath(); if(w.on){ g.moveTo(ex-30,ey+52); g.lineTo(ex-15,ey+40); g.lineTo(ex,ey+52); g.lineTo(ex+15,ey+40); g.lineTo(ex+30,ey+52); } else { g.moveTo(ex-22,ey+46); g.lineTo(ex+22,ey+46); } g.stroke(); g.lineCap='butt';
-      if(!w.on){ g.globalAlpha=0.8; for(let i=0;i<3;i++) text('z',ex+50+i*13,ey-50-i*15-((gt*14+i*9)%18),15+i*4,'#e9e6ff','center',FONT_T); g.globalAlpha=1; } } } }
+  // cerrojos de pitidos: columna pintada que se hunde y caja con dos lámparas
+  for(const k of lv.locks){ const x=k.x-cam.x; if(x<-200||x>W+200) continue; const drop=k.open*340;
+    if(ok(IMG.c2_col)){ g.save(); g.beginPath(); g.rect(x-40,gy-350,124,350); g.clip(); g.drawImage(IMG.c2_col,x+22-52,gy-342+drop,104,342); g.restore(); }
+    const bx=x-92, by=gy-236; if(!k.done||k.open<1){ g.globalAlpha=1-k.open; const ox=bx-4, oy=by-32; if(ok(IMG.c2_box)) g.drawImage(IMG.c2_box,ox,oy,92,124);
+      const lamp=(cx,cy,r,col,on)=>{ if(!on) return; g.save(); g.globalCompositeOperation='lighter'; const gl=g.createRadialGradient(cx,cy,1,cx,cy,r*3); gl.addColorStop(0,col+'ee'); gl.addColorStop(0.35,col+'88'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.beginPath(); g.arc(cx,cy,r*3,0,7); g.fill(); g.restore(); };
+      lamp(ox+25.5,oy+13,12,'#FF5A4A',k.boom>0?Math.floor(gt*20)%2===0:(k.near&&k.lit)); lamp(ox+64,oy+13,12,'#7BE07B',k.near&&k.green&&!(k.boom>0));
+      for(let i=0;i<k.n;i++){ const on=(k.near&&k.step>i)||(k.near&&k.step===i&&k.lit), cx=ox+46+(i-(k.n-1)/2)*11, cy=oy+58; g.fillStyle='#17181f'; g.beginPath(); g.arc(cx,cy,4.6,0,7); g.fill(); g.fillStyle=on?'#FF5A4A':'#4a4d5e'; g.beginPath(); g.arc(cx,cy,3.2,0,7); g.fill(); }
+      g.globalAlpha=1;
+      if(k.near && !(k.boom>0)){ const pu=1+(k.green?Math.sin(gt*30)*0.12:0), ks=46*pu; g.fillStyle=k.green?'#7BE07B':'#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(bx+42-ks/2,by-68-ks/2,ks,ks,9); g.fill(); g.stroke(); text('W',bx+42,by-68,26,'#1F1B5C','center',FONT_T); if(k.green) outlined('¡AHORA!',bx+42,by-108,20,'#7BE07B','#17181f','center',5); } } }
+  // palanca: la barra gira dentro de su base de piedra
+  { const lev=lv.lever, x=lev.x-cam.x; if(x>-100&&x<W+100){ const a=lev.on?0.8:-0.8; if(ok(IMG.c2_lever)){ g.save(); g.translate(x,gy-22); g.rotate(a); g.drawImage(IMG.c2_lever,-11.5,-86,23,92); g.restore(); } if(ok(IMG.c2_base)) g.drawImage(IMG.c2_base,x-36,gy-60,72,64); if(lev.near&&!lev.on) hint(x,gy-128,'Tecla E: tirar de la palanca'); } }
+  // reja del final: sube hasta esconderse tras el capitel
+  { const gt2=lv.gate2, x=gt2.x-cam.x; if(x>-100&&x<W+100){ const up=gt2.open*330; if(ok(IMG.c2_gate)){ g.save(); g.beginPath(); g.rect(x-40,gy-350,124,350); g.clip(); g.drawImage(IMG.c2_gate,x+22-48,gy-340-up,96,340); g.restore(); }
+      if(ok(IMG.c2_col)){ const im=IMG.c2_col; g.drawImage(im,0,0,im.naturalWidth,78,x+22-56,gy-384,112,48); } } }
+  // el muro que avanza: dormido hasta que se tira de la palanca
+  { const w=lv.wall, im=w.on?IMG.c2_wall_angry:IMG.c2_wall_sleep, x=w.x-cam.x-80; if(ok(im) && x>-320&&x<W+80){ const sh=w.on?Math.sin(gt*46)*2:0, hh=440, ww=hh*im.naturalWidth/im.naturalHeight; g.drawImage(im,x-45+sh,gy-hh+4,ww,hh);
+      if(!w.on){ const ex=x+38, ey=gy-250; g.globalAlpha=0.8; for(let i=0;i<3;i++) text('z',ex+62+i*13,ey-50-i*15-((gt*14+i*9)%18),15+i*4,'#e9e6ff','center',FONT_T); g.globalAlpha=1; } } }
 }
+loadImgs(['c2_wall_sleep','c2_wall_angry','c2_snake','c2_col','c2_gate','c2_box','c2_lever','c2_base','c2_fall','gancho']);
 window.__c2={C2};

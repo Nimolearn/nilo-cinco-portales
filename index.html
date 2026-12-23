@@ -1021,6 +1021,7 @@ function drawThorns(t){ const x=t.x-cam.x, y=t.y-cam.y; if(x>W||x+t.w<0) return;
   g.fillStyle='#5B2A6E'; g.fillRect(x,y+16,t.w,8);
   for(let i=0;i<t.w;i+=14){ g.fillStyle=C.danger; g.beginPath(); g.moveTo(x+i,y+24); g.lineTo(x+i+7,y); g.lineTo(x+i+14,y+24); g.fill(); g.fillStyle='#FF8FB0'; g.beginPath(); g.moveTo(x+i+5,y+12); g.lineTo(x+i+7,y+3); g.lineTo(x+i+8,y+12); g.fill(); } }
 function drawSpring(s){ const x=s.x-cam.x, y=s.y-cam.y; const sq=s.t>0?0.6:1;
+  { const wim=s.ah&&typeof worldArt==='function'?worldArt('spring'):null; if(wim){ spr(wim,x+26,y+s.h+2,s.ah,false,1/sq*0.9+0.1,sq); return; } }
   if(spr(IMG.spring,x+26,y+28,86,false,1/sq*0.9+0.1,sq)) return;
   g.fillStyle='#2F9E6F'; g.fillRect(x+22,y+10,8,16);
   g.save(); g.translate(x+26,y+14); g.scale(1/sq*0.9+0.1,sq);
@@ -1524,7 +1525,8 @@ function drawQuestion(){
   const m=modal; const q=m.q;
   g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H);
   const a=clamp(m.t*4,0,1); g.save(); g.translate(W/2,H/2); g.scale(0.9+0.1*a,0.9+0.1*a); g.translate(-W/2,-H/2);
-  if(ok(IMG.ui_scroll)) g.drawImage(IMG.ui_scroll,QSC.x,QSC.y,QSC.w,QSC.h); else { g.fillStyle=C.cream; rr(QSC.ix-20,QSC.iy-20,QSC.iw+40,QSC.ih+40,20); g.fill(); }
+  { const ws=L&&L.world?IMG['ui_scroll_'+L.world]:null; if(ok(ws)) g.drawImage(ws,QSC.x,QSC.y,QSC.w,QSC.h); else if(ok(IMG.ui_scroll)) g.drawImage(IMG.ui_scroll,QSC.x,QSC.y,QSC.w,QSC.h); }
+  if(ok(IMG.ui_scroll)){} else { g.fillStyle=C.cream; rr(QSC.ix-20,QSC.iy-20,QSC.iw+40,QSC.ih+40,20); g.fill(); }
   const cx=QSC.ix+QSC.iw/2;
   const ctxT = m.ctx.type==='boss' ? '¡'+(L.boss&&L.boss.name||'La Zarza')+' se defiende! Acierta y carga el Rayo' : m.ctx.type==='cross' ? (L.cross.label||'El cruce: acierta y se abre el puente alto') : (m.ctx.chest.hidden?'Cofre secreto':'Cofre de idea');
   let cfs=16, pw=0; for(;;){ g.font=`800 ${cfs}px ${FONT_T}`; pw=g.measureText(ctxT+'  ·  '+q.cat).width+44; if(pw<=QSC.iw-24 || cfs<=11) break; cfs--; }
@@ -1789,5 +1791,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="chispa2.js"></script>
 <script src="mazos.js"></script>
 <script src="pesca.js"></script>
+<script src="saltos.js"></script>
 </body>
 </html>
