@@ -1,9 +1,10 @@
 // Movimientos nuevos. Garras de pared (forja): Nilo se agarra a la pared al caer, resbala despacio y salta desde ella.
 // No se puede saltar dos veces seguidas desde el mismo lado: hay que alternar paredes o tocar el suelo.
-SHOP.splice(SHOP.findIndex(it=>it.id==='heart'),0,{id:'claw', name:'Garras de pared', desc:'Pégate a una pared y salta desde ella. Alterna dos paredes para trepar.', price:100, kind:'up', icon:'claw'});
+/* Ya no se compra en la forja (Jero, 23/12): es una habilidad de Nilo desde el principio. A quien la compró se le devuelven sus 100 gemas. */
 { const mb=moveBody, up=updatePlayer, si=shopIcon;
   moveBody=function(b,dt,opts){ if(b===P && opts){ const ow=opts.onWall; opts.onWall=(s)=>{ if(s.alive===undefined && s.h>=70) P._wall={dir:Math.sign(P.vx)||P.face,t:gt}; if(ow) ow(s); }; } mb(b,dt,opts); };
-  updatePlayer=function(dt){ const claw=(save.up.claw || (L && L.freeClaw!==undefined && P.x>L.freeClaw)) && L && L.id!=='hub' && !P.swim && !P.cartOn; let lock=null;
+  updatePlayer=function(dt){ if(save.up && save.up.claw && !save.clawBack){ save.clawBack=true; delete save.up.claw; save.wallet=(save.wallet||0)+100; persist(); if(L && L.id==='hub') floatText(P.x+P.w/2,P.y-60,'El salto de pared ya es tuyo siempre: +100 gemas de vuelta',C.cream); }
+    const claw=L && L.id!=='hub' && !P.swim && !P.cartOn; let lock=null;
     if(P.onGround) P._wallLast=0;
     if(claw && P._wall && gt-P._wall.t<0.13 && !P.onGround && (P.coyote||0)<=0 && pressed.jump && P._wallLast!==P._wall.dir && !P.pound && !(P.rolling>0)){ const d=P._wall.dir;
       P._wallLast=d; P._wjT=0.2; P._wjDir=-d; P.vy=-PHYS.jump*0.96; P.vx=-d*440; P.face=-d; P.sx=0.72; P.sy=1.32; P.flipT=0; P.jumpBuf=0; delete pressed.jump; P._wall=null;
