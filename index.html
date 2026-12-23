@@ -452,7 +452,7 @@ function loseLife(){
   floatText(P.x+20,P.y-20,'¡Otra vez!',C.cream);
   if(L.chase && L.chase.active) restartChase();
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead){ // reinicia la fase actual
-    const b=L.boss; b.state='idle'; b.t=1.5; b.vine=null; b.seeds=[]; b.hp = b.armor?2:1; b.asked=false; b._bar=null; if(b.reset) b.reset(b); }
+    const b=L.boss; b.state='idle'; b.t=1.5; b.vine=null; b.seeds=[]; b.hp = b.armor?2:1; b.asked=false; b._bar=null; b._say=null; b._lowSaid=false; if(b.reset) b.reset(b); }
   levelReset();
 }
 
@@ -508,7 +508,7 @@ function closeQuestion(){
     const b=L.boss;
     b.asked=true;
     if(answered.ok){ b.armor=false; b.hp=1; b.rayT=1; floatText(b.x,b.y-260,'¡Rayo de idea! Le quita 2 de vida',C.sun); flash=0.4; addShake(12); burst(b.x,b.y-150,50,C.sun,420); }
-    else { b.armor=true; b.hp=2; floatText(b.x,b.y-260,'La armadura solo se agrieta: faltan dos golpes',C.cream); }
+    else { b.armor=true; b.hp=2; floatText(b.x,b.y-260,'La armadura solo se agrieta: faltan dos golpes',C.cream); bossSay(b,'shield'); }
     b.state='idle'; b.t=1.2;
   }
 }
@@ -686,6 +686,10 @@ function updateWorld(dt){ if(typeof updateCages==='function') updateCages(dt);
     for(const c of L.crates) if(c.alive && f.x>c.x-cm&&f.x<c.x+c.w+cm&&f.y>c.y-cm&&f.y<c.y+c.h+cm){ breakCrate(c); hitS=true; }
     if(L.boss && L.boss.seeds) for(const sd of L.boss.seeds.slice()) if(Math.hypot(sd.x-f.x,sd.y-f.y)<30){ L.boss.seeds.splice(L.boss.seeds.indexOf(sd),1); hitS=true; }
     if(L.shots) for(let k=L.shots.length-1;k>=0;k--) if(Math.hypot(L.shots[k].x-f.x,L.shots[k].y-f.y)<26){ L.shots.splice(k,1); hitS=true; }
+    { const b=L.boss; if(b && !b.dead && b.state!=='sleep' && b.state!=='sleep2' && !f.bossHit){ const by=(b.y||L.ground); if(Math.abs(f.x-b.x)<120 && f.y>by-280 && f.y<by+10){ f.bossHit=true; burst(f.x,f.y,f.big?30:14,'#FF7A3C',320,0.4,5,0);
+        if(f.big && b.asked && b.armor && b.hp>1 && b.burnPhase!==b.phase){ b.burnPhase=b.phase; b.hp--; b.hitT=0.6; addShake(10); Sfx.play('stomp'); floatText(b.x,by-290,'¡Onda de fuego! La armadura se funde',C.sun); }
+        else if(!b._fireTip || gt-b._fireTip>4){ b._fireTip=gt; floatText(b.x,by-290, f.big ? (b.armor&&b.asked?'Ya está al rojo: ¡remata con un golpe!':'El fuego le hace cosquillas sin armadura que fundir') : 'Las bolitas rebotan: carga la onda (mantén F)',C.cream); }
+        if(!f.big) f.t=9; } } }
     if((hitS&&!f.big)||f.t>(f.life||0.9)){ burst(f.x,f.y,f.big?22:10,'#FF7A3C',f.big?320:200,0.35,5,0); L.fire.splice(i,1); } else if(hitS && f.big){ burst(f.x,f.y,8,'#FFC93C',220,0.3,4,0); } }
   if(L.eorbs) for(let i=L.eorbs.length-1;i>=0;i--){ const o=L.eorbs[i]; o.t+=dt; o.vy=lerp(o.vy,0,dt*4); o.y+=o.vy*dt; const d=Math.hypot(o.x-pc.x,o.y-pc.y); if(d<150 && o.t>0.35){ o.x=lerp(o.x,pc.x,dt*8); o.y=lerp(o.y,pc.y,dt*8); }
     if(d<34 && o.t>0.35){ if((P.ammo===undefined?AMMO_MAX:P.ammo)<AMMO_MAX){ P.ammo=(P.ammo===undefined?AMMO_MAX:P.ammo)+1; floatText(o.x,o.y-20,'+1 energía','#9FE8FF'); } Sfx.play('gem'); burst(o.x,o.y,8,'#9FE8FF',160,0.3,3,0); L.eorbs.splice(i,1); } else if(o.t>14) L.eorbs.splice(i,1); }
@@ -1285,10 +1289,23 @@ function drawBoss(){
   if(b.state!=='sleep' && !b.dead) bossBar(b,'Gran Zarza','#B04ACB', b.armor?'Devuélvele sus piedras con el giro (X), o rueda (R) contra sus pies para marearla':'¡Sin armadura! Basta un golpe: una pedrada devuelta o saltar sobre su cabeza', IMG.boss_roar||IMG.boss);
 }
 // Barra de jefe: 9 puntos de vida (3 por fase). Una pregunta acertada quita 2 de golpe; cada golpe quita 1.
+const BOSS_SAY={
+ bosque:{ray:['¡Ay! ¿Quién te ha enseñado eso?','¡Mis espinas! Eso no vale...'],shield:['¡Ja! Ni un rasguño en mi corteza.','Estudia más, zorrito.'],hit:['¡Uy! Eso ha dolido.','¡Mis ramas!'],low:['¡No pienso marchitarme!','Grrr... ¡todavía tengo raíces!']},
+ lago:{ray:['¡Glub! Me has deslumbrado tú a mí.','¡Mi farol parpadea!'],shield:['Blub, blub... respuesta ahogada.','Mi luz sigue bien fuerte.'],hit:['¡Mi farol no, mi farol no!','¡Glub!'],low:['¡Se me apaga la luz!','¡Aún me queda una chispa!']},
+ volcan:{ray:['¡Ffff! Esa idea quema más que yo.','¡Se me agrieta la roca!'],shield:['¡Jo, jo! Respuesta fría, fría.','Mi coraza sigue al rojo.'],hit:['¡Ay, mi cabezota!','¡Eso ha echado chispas!'],low:['¡Me estoy quedando sin lava!','¡Aún me quedan brasas!']},
+ cumbre:{ray:['¡Brrr! Esa idea me ha dejado helado.','¡Mi escarcha se rompe!'],shield:['¡Jua! Te has quedado frío.','Mi abrigo de hielo aguanta.'],hit:['¡Auuu! ¡Mi chichón!','¡Eso ha sido un alud!'],low:['¡Me derrito!','¡Aún sé rugir!']},
+ gruta:{ray:['¡Córcholis! Me has dejado a oscuras.','¡Mi casco tiembla!'],shield:['Je, je... sigue cavando.','Mi casco es de cristal duro.'],hit:['¡Ay, ay, mi casco!','¡Topetazo!'],low:['¡Me voy a quedar sin túneles!','¡Un topo nunca se rinde!']},
+ castillo:{ray:['Uf... eso ha sido casi interesante.','¿Una idea? Qué... qué curioso.'],shield:['Bostezo. Qué respuesta tan aburrida.','Zzz... ¿decías algo?'],hit:['¡Mi chistera!','¡Eh! Eso no era aburrido.'],low:['¡No, no! ¡Que me estoy divirtiendo!','Se me está pasando el aburrimiento...']} };
+function bossSay(b,kind){ const T=BOSS_SAY[b.kind||'bosque']; if(!T||!T[kind]) return; const n=(b._sayN=(b._sayN||0)+1); b._say={t:T[kind][n%T[kind].length],life:2.6}; }
+function drawBossSay(b){ const sy0=b._say; if(!sy0) return; sy0.life-=1/60; if(sy0.life<=0){ b._say=null; return; } const a=Math.min(1,sy0.life*3,(2.6-sy0.life)*6); const x=clamp(b.x-cam.x,190,W-190), y=Math.max(206,(b.y||L.ground)-cam.y-320);
+  g.save(); g.globalAlpha=a; g.font='700 17px "Baloo 2",sans-serif'; const w=Math.min(360,g.measureText(sy0.t).width+36); g.translate(x,y+(1-a)*8);
+  g.fillStyle='#3B2416'; rr(-w/2-3,-21,w+6,42,18); g.fill(); g.beginPath(); g.moveTo(-10,18); g.quadraticCurveTo(-2,40,8,44); g.quadraticCurveTo(6,30,14,18); g.fill();
+  g.fillStyle='#FFF6DE'; rr(-w/2,-18,w,36,15); g.fill(); g.beginPath(); g.moveTo(-6,16); g.quadraticCurveTo(0,32,5,37); g.quadraticCurveTo(5,26,10,16); g.fill();
+  text(sy0.t,0,6,17,'#3B2416','center'); g.restore(); }
 function bossLife(b){ const cur = b.asked ? Math.max(0,b.hp) : 3; return Math.max(0,(3-b.phase)*3 + cur); }
-function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw/2+6, by=94, bh=22;
+function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw/2-8, by=94, bh=22;
   if(b._bar==null){ b._bar=life; b._lag=life; b._drop=0; }
-  if(life<b._bar-0.01 && b._drop<=0){ b._drop=0.5; b._dropN=Math.round(b._bar-life); } b._bar+=(life-b._bar)*0.25; if(Math.abs(life-b._bar)<0.01) b._bar=life;
+  if(life<b._bar-0.01 && b._drop<=0){ b._drop=0.5; b._dropN=Math.round(b._bar-life); if(life>0) bossSay(b, life<=3&&!b._lowSaid ? (b._lowSaid=true,'low') : (b._dropN>1?'ray':'hit')); } b._bar+=(life-b._bar)*0.25; if(Math.abs(life-b._bar)<0.01) b._bar=life;
   if(b._drop>0) b._drop-=1/60; else b._lag+=(life-b._lag)*0.08; if(b._lag<life) b._lag=life;
   const shake=b._drop>0.3?Math.sin(gt*90)*3:0;
   g.save(); g.translate(shake,0);
@@ -1305,8 +1322,8 @@ function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw
   g.lineWidth=4; g.strokeStyle=life<=3?C.danger:'#E9B44C'; g.beginPath(); g.arc(mx,my,31,0,7); g.stroke();
   g.restore();
   if(b._drop>0 && b._dropN){ const a=Math.min(1,b._drop*3); g.save(); g.globalAlpha=a; outlined('−'+b._dropN,bx+wf+18,by+10-(0.5-b._drop)*30,b._dropN>1?34:24,b._dropN>1?C.sun:C.cream,C.ink,'center',6); g.restore(); }
-  outlined(name+' · fase '+Math.min(3,b.phase)+' de 3',W/2+6,by+bh+42,19,C.cream,C.ink,'center',5);
-  outlined(tip,W/2,by+bh+66,15,b.armor?C.cream:C.sun,C.ink,'center',4); }
+  outlined(name+' · fase '+Math.min(3,b.phase)+' de 3',W/2-8,by+bh+42,19,C.cream,C.ink,'center',5);
+  outlined(tip,W/2,by+bh+66,15,b.armor?C.cream:C.sun,C.ink,'center',4); drawBossSay(b); }
 function drawStar(x,y,r,off){ const pts=[]; for(let i=0;i<10;i++){ const rr2=i%2?r*0.5:r, a=i/10*Math.PI*2-Math.PI/2; pts.push([x+Math.cos(a)*rr2,y+Math.sin(a)*rr2]); }
   const path=()=>{ g.beginPath(); for(let i=0;i<10;i++){ const p=pts[i], q=pts[(i+1)%10], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2; i?g.quadraticCurveTo(p[0],p[1],mx,my):g.moveTo(mx,my); } const p=pts[0], q=pts[1]; g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2); g.closePath(); };
   g.save(); g.lineJoin='round'; const big=r>14;
