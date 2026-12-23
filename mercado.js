@@ -1,16 +1,16 @@
 // mercado.js: segunda pantalla de la plaza. Calle del mercado con la forja de Bombo, vecinos que hablan y, al fondo, el portón del Castillo Gris.
-loadImgs(['liebre','liebre_talk','liebre_happy','ardilla','ardilla_talk','ardilla_happy']); loadImgs(['bg_mercado'],'jpg');
+loadImgs(['raton','raton_talk','raton_happy','ardilla','ardilla_talk','ardilla_happy']); loadImgs(['bg_mercado'],'jpg');
 let merc=null;
 const MER_FY=652, MER_ARCH=1118;
 const MER_NPC=[
   {id:'bombo', x:276, y:618, h:190, name:'Bombo'},
-  {id:'liebre', x:574, y:612, h:172, name:'Queso'},
+  {id:'raton', x:574, y:614, h:152, name:'Don Queso'},
   {id:'ardilla', x:852, y:616, h:128, name:'Piskis'}];
 const MER_CURIO=['"¿Sabías que jugando se recuerda mejor? Lo que se practica con ganas, se queda."','"Un buen reto no es ni muy fácil ni muy difícil: es el que casi te sale."','"Equivocarse en un juego no cuesta nada, y por eso se aprende tanto."','"Las insignias gustan, pero lo que engancha de verdad es notar que mejoras."','"Antes de contestar, lee la situación del recuadro: ahí está media respuesta."',
  '"Un consejo: si fallas una pregunta, no pasa nada. Vuelve a leerla despacio y verás el truco."','"Las ideas se parecen a las gemas: cuantas más juntas, más brillan."','"Quien explica algo a otro lo aprende dos veces. Cuéntale a Chispa lo que sepas."','"Tres aciertos seguidos y los cofres dan el triple. La calma es tu mejor poder."','"De joven yo corría mucho. Ahora leo mucho, que cansa menos y llega más lejos."','"Cada mundo tiene su truco. Mira primero, salta después."','"Jugar en equipo enseña cosas que ningún libro trae: esperar, ayudar y celebrar."','"Si algo te aburre, cámbiale las reglas. Así nacieron casi todos los juegos."','"Los guardianes no eran malos. Solo habían olvidado su idea. A cualquiera le pasa."','"Un mapa no sirve si no te fijas en el camino. Con los apuntes pasa igual."','"Descansar también es parte de aprender. Hasta mis orejas necesitan siesta."'];
 const MER_PIPA2=['"¿Sabes qué hay detrás del principio de cada mundo? Yo sí. No te lo digo. Bueno, mira detrás."','"He contado las nubes hasta el castillo. Son muchas. Perdí la cuenta en la tres."','"Si liberas a una chispita, te sigue un rato cantando. Son muy pesadas. Me encantan."','"Vera dice que soy inquieta. No es verdad. ¿Qué decía? ¡Mira, una bellota!"','"El otro día vi al señor Aburrido bostezar. Se le escapó una sonrisa. No se lo cuentes."','"Bombo me hizo un casco de bellota. Me queda grande. Vivo dentro."','"Hay quien rueda con la R. Yo ruedo sin querer. Cuesta abajo, sobre todo."','"Dicen que el halcón de la Cumbre fue pollito. Me cuesta creerlo."','"Guardo nueces para el invierno. Y para el verano. Y por si acaso."','"¿Las gemas se comen? Pregunto por una amiga."','"Una vez acerté tres preguntas seguidas. Eran sobre nueces, eso sí."','"Si ves una jaula, dale un golpe. Dentro siempre hay alguien con prisa por salir."'];
-const MER_PIPA=['"¡Nilo! ¿Has visto mi bellota? Ah, que la tengo en las manos."','"Dicen que bajo el suelo de algunos mundos hay cosas escondidas. Yo no he dicho nada."','"Bombo ronca cuando forja. Bueno, y cuando no forja."','"Una vez subí por las nubes hasta el castillo. Bueno, hasta la segunda nube."','"Si ves una pared rara, dale un buen empujón rodando. A mí me funcionó con una nuez."','"Queso lo sabe todo. Yo sé dónde están las nueces, que también es saber."','"¿Te cuento un secreto? Las nubes doradas te devuelven el salto. ¡Chitón!"'];
-const MER_HI={bombo:['¡Hombre, Nilo!','¿Qué te forjo hoy?','¡Pasa, pasa!'], liebre:['¡Buenas tardes, Nilo!','¡Qué alegría verte!','¿Vienes a por una idea?'], ardilla:['¡Nilo, Nilo, Nilo!','¡Eh! ¿Tienes nueces?','¡Hola, zorrito!']};
+const MER_PIPA=['"¡Nilo! ¿Has visto mi bellota? Ah, que la tengo en las manos."','"Dicen que bajo el suelo de algunos mundos hay cosas escondidas. Yo no he dicho nada."','"Bombo ronca cuando forja. Bueno, y cuando no forja."','"Una vez subí por las nubes hasta el castillo. Bueno, hasta la segunda nube."','"Si ves una pared rara, dale un buen empujón rodando. A mí me funcionó con una nuez."','"Don Queso lo sabe todo. Yo sé dónde están las nueces, que también es saber."','"¿Te cuento un secreto? Las nubes doradas te devuelven el salto. ¡Chitón!"'];
+const MER_HI={bombo:['¡Hombre, Nilo!','¿Qué te forjo hoy?','¡Pasa, pasa!'], raton:['¡Buenas tardes, Nilo!','¡Qué alegría verte!','¿Vienes a por una idea?'], ardilla:['¡Nilo, Nilo, Nilo!','¡Eh! ¿Tienes nueces?','¡Hola, zorrito!']};
 // frases sin repetir: cada vecino gasta su bolsa entera antes de volver a empezar (se guarda en la partida)
 function merBag(key,n){ const B=save.merBag||(save.merBag={}); let b=B[key]; if(!b||!b.length){ b=[...Array(n).keys()]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } } const k=b.pop(); B[key]=b; if(typeof persist==='function') persist(); return k; }
 function merLiebreLine(){ const ideas=[]; if(typeof TEMAS!=='undefined') TEMAS.forEach(T=>T.ideas.forEach(id=>ideas.push('"'+T.t+': '+id.replace(/"/g,'')+'"'))); const all=ideas.concat(MER_CURIO); return all[merBag('lia',all.length)%all.length]; }
@@ -29,8 +29,8 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   if(m.say){ m.say.ch+=dt*46; m.say.life-=dt; if(m.say.life<=0) m.say=null; }
   if(pressed.act && near){ if(m.say && m.say.n===near && !m.say.greet && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
     if(near.id==='bombo'){ openShop('mercado'); return; }
-    near.told=(near.told||0)+1; if(near.told>2){ merSay(near, near.id==='liebre'?'"Por hoy ya está bien de lecciones. Vuelve cuando quieras, aquí estaré."':'"¡Uy, qué tarde! Tengo que esconder esta bellota. Vuelve cuando quieras."'); return; }
-    if(near.id==='liebre'){ merSay(near, merLiebreLine()); return; }
+    near.told=(near.told||0)+1; if(near.told>2){ merSay(near, near.id==='raton'?'"Por hoy ya está bien de lecciones. Vuelve cuando quieras, aquí estaré."':'"¡Uy, qué tarde! Tengo que esconder esta bellota. Vuelve cuando quieras."'); return; }
+    if(near.id==='raton'){ merSay(near, merLiebreLine()); return; }
     merSay(near, merPipaLine()); return; }
   if(m.archNear && (pressed.up||pressed.act) && !near){ Sfx.play('portal'); m.fade=0.01; } }
 function merBubble(n,t,full){ g.font=`800 17px ${FONT_B}`; const maxW=360, lines=wrapText(t,maxW,`800 17px ${FONT_B}`); let tw=0; for(const l of lines) tw=Math.max(tw,g.measureText(l).width); const bw=tw+44, bh=lines.length*23+46, bx=clamp(n.x-bw/2,16,W-bw-16), by=n.y-n.h-bh-26;
@@ -47,7 +47,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   for(const n of m.npc){ const talking=m.say&&m.say.n===n, pose=n.id==='bombo'?(n.near?'bombo_hi':'bombo'):(talking?(m.say.ch<m.say.t.length?n.id+'_talk':n.id+'_happy'):n.id); let im=IMG[pose]; if(!ok(im)) im=IMG[n.id]; if(!ok(im)) continue;
     const hop=n.hop>0?Math.sin((0.3-n.hop)/0.3*Math.PI)*16:0, bob=Math.sin(gt*2.2+n.x)*2, flip=(n.fs<0)!==(pose==='ardilla_happy');
     g.save(); g.fillStyle='rgba(30,18,10,0.28)'; g.beginPath(); g.ellipse(n.x,n.y+2,n.h*0.3,9,0,0,7); g.fill(); g.restore();
-    spr(im,n.x,n.y-hop+bob,n.h,flip); }
+    sprPose(n,im,n.x,n.y-hop+bob,n.h*im.naturalHeight/(ok(IMG[n.id])?IMG[n.id].naturalHeight:im.naturalHeight),flip); }
   drawPlayer();
   for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':'E  ·  Hablar con '+n.name); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);

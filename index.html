@@ -1140,6 +1140,12 @@ function drawChispa(x,y,s=1){ if(ok(IMG.chispa)){ const h=46*s; const gl=g.creat
   const gl=g.createRadialGradient(0,0,2,0,0,34); gl.addColorStop(0,'#FFF6C9'); gl.addColorStop(1,'#FFC93C00'); g.fillStyle=gl; g.fillRect(-36,-36,72,72);
   g.fillStyle=C.sun; g.beginPath(); for(let i=0;i<10;i++){ const r=i%2?7:15, a=i/10*Math.PI*2+t*2; g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); g.fill();
   g.fillStyle=C.ink; g.beginPath(); g.arc(-3,-1,2,0,7); g.arc(4,-1,2,0,7); g.fill(); g.restore(); }
+// cambio de pose con vida: la pose vieja se funde con la nueva mientras el cuerpo se encoge y se estira, y siempre respira un poco
+function sprPose(o,im,x,y,h,flip,sx=1){ if(!ok(im)) return false; if(o._pi!==im){ o._pp=o._pi; o._ph=o._phh||h; o._pi=im; o._pt=gt; } o._phh=h;
+  const k=Math.min(1,(gt-(o._pt||-9))/0.26), e=k*k*(3-2*k), br=1+Math.sin(gt*2.6+x*0.01)*0.012;
+  const sy=br*(k<1? 1-0.11*Math.sin(Math.PI*Math.min(1,k*1.6))+0.07*Math.sin(Math.PI*Math.max(0,(k-0.4)/0.6)) : 1), wx=sx*(k<1? 1+0.07*Math.sin(Math.PI*Math.min(1,k*1.6)) : 1);
+  if(k<1 && ok(o._pp)) spr(o._pp,x,y,o._ph,flip,wx,sy,0,1-e);
+  return spr(im,x,y,h,flip,wx,sy,0,k<1&&ok(o._pp)?e:1); }
 function npcImg(who,pose){ const im=pose&&IMG[who+'_'+pose]; return ok(im)?im:IMG[who]; }
 function npcH(who,pose,h){ const im=npcImg(who,pose), b=IMG[who]; return ok(b)&&ok(im)? h*im.naturalHeight/b.naturalHeight : h; }
 function talkPose(who){ return Math.sin(gt*9)>0 ? 'talk' : null; }
@@ -1389,7 +1395,7 @@ function drawWorld(){
         g.strokeStyle='#e0bd8a88'; g.lineWidth=3; g.beginPath(); g.moveTo(px-50,py-3); g.quadraticCurveTo(px,py-9,px+54,py-2); g.stroke();
         g.strokeStyle='#2a1a0e66'; g.lineWidth=2; for(const k of [-30,8,36]){ g.beginPath(); g.moveTo(px+k,py-4); g.quadraticCurveTo(px+k+6,py+2,px+k+2,py+7); g.stroke(); }
         g.strokeStyle='#e9d9b0'; g.lineWidth=4; for(const k of [-46,50]){ g.beginPath(); g.moveTo(px+k-3,py-8); g.lineTo(px+k-3,py+10); g.moveTo(px+k+3,py-8); g.lineTo(px+k+3,py+10); g.stroke(); } g.lineCap='butt'; }
-      n.who==='vera'?drawVera(nx,ny,150,pose,sx,fs<0):drawBombo(nx,ny,165,pose,sx,fs<0);
+      { const who=n.who==='vera'?'vera':'bombo', hh=n.who==='vera'?150:165; if(!sprPose(n,npcImg(who,pose),nx,ny+(who==='vera'?Math.sin(gt*2)*2:0),npcH(who,pose,hh),fs<0,sx)){ n.who==='vera'?drawVera(nx,ny,150,pose,sx,fs<0):drawBombo(nx,ny,165,pose,sx,fs<0); } }
       if(n.say>0 && !n.near){ g.globalAlpha=clamp(n.say*2,0,1); const bx=clamp(nx,150,W-150), by=n.y-cam.y-(n.who==='vera'?205:215); g.font=`800 17px ${FONT_B}`; const tw=g.measureText(n.line).width+30; g.fillStyle=C.cream; rr(bx-tw/2,by-18,tw,36,18); g.fill(); g.beginPath(); g.moveTo(bx-8,by+17); g.lineTo(bx+8,by+17); g.lineTo(bx,by+28); g.fill(); text(n.line,bx,by,17,C.ink,'center'); g.globalAlpha=1; }
       if(n.near) hint(Math.max(nx,130),ny-(n.who==='vera'?280:190),n.shop?'Tecla E: forja de Bombo (tienda)':(n.album?'Tecla E: Vera y tu álbum de cartas':'Tecla E para hablar')); } }
   for(const e of L.enemies) drawEnemy(e);
