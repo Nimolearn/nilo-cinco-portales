@@ -3,7 +3,8 @@
 // Pestanas: Jugadores (una fila por jugador), Reflexiones (una fila por jugador y mundo), Resumen.
 var WORLDS = ['bosque','lago','volcan','cumbre','gruta','castillo'];
 var NAMES = {bosque:'Bosque Brote',lago:'Lago Espejo',volcan:'Volcan de Brasa',cumbre:'Cumbre Helada',gruta:'Gruta de Cristal',castillo:'Castillo Gris'};
-var PAISES = ['Espana','Mexico','Argentina','Colombia','Chile','Peru','Venezuela','Ecuador','Bolivia','Uruguay','Paraguay','Costa Rica','Guatemala','Portugal','Francia','Italia','Alemania','Otro pais'];
+var PAISES = ['Espana','Mexico','Argentina','Colombia','Chile','Peru','Venezuela','Ecuador','Bolivia','Uruguay','Paraguay','Costa Rica','Guatemala','Portugal','Francia','Italia','Alemania','Otro pais','EE. UU.','Inglaterra'];
+function pais_(t){ return String(t||'').replace(/[^A-Za-z\u00C0-\u00FF' -]/g,'').replace(/\s+/g,' ').trim().slice(0,20); }
 var HEAD = ['id','Apodo','Pais','Insignia','Puntos','Nivel','Orbes','Gemas','Cartas','Repaso aciertos','Repaso preguntas','Reflexiones','Caidas','Minutos','Partidas','Ultima vez','Primera vez','datos','clave','partida'];
 var PUB = 18; // columnas que puede leer el ranking publico (sin clave ni partida)
 
@@ -36,8 +37,9 @@ function doPost(e){ var lock = LockService.getScriptLock(); try{ lock.waitLock(8
     if(stored){ var oldKey = String(d.oldKey||'').replace(/[^a-f0-9]/gi,'').slice(0,64); if(stored!==hash_(id,key) && !(d.op==='register' && oldKey && stored===hash_(id,oldKey))) return out_({ok:false, err:'key'}); }
     WORLDS.forEach(function(k){ var a = (d.w && d.w[k]) || []; w[k] = [a[0]?1:0, num_(a[1],999), Math.max(-1, Math.min(5, Math.floor(Number(a[2]==null?-1:a[2])))), a[3]?1:0]; });
     var blob = ''; try{ blob = JSON.stringify(d.save||{}); }catch(x){} if(blob.length>45000) blob = '';
-    var row = [id, name, PAISES[num_(d.country,17)], num_(d.badge,11), num_(d.points,99999), num_(d.level,999), num_(d.orbs,6), num_(d.gems,9999), num_(d.cards,99),
-      num_(d.rvOk,30), num_(d.rvTot,30), num_(d.refl,6), num_(d.falls,99999), Math.round(num_(d.time,9999999)/60), num_(d.plays,99999), now, now, JSON.stringify({c:num_(d.country,17),b:num_(d.badge,11),t:num_(d.time,9999999),w:w}),
+    var cn = num_(d.country,19)===17 ? pais_(d.cname) : '';
+    var row = [id, name, cn || PAISES[num_(d.country,19)], num_(d.badge,18), num_(d.points,99999), num_(d.level,999), num_(d.orbs,6), num_(d.gems,9999), num_(d.cards,99),
+      num_(d.rvOk,30), num_(d.rvTot,30), num_(d.refl,6), num_(d.falls,99999), Math.round(num_(d.time,9999999)/60), num_(d.plays,99999), now, now, JSON.stringify({c:num_(d.country,19),n:cn,b:num_(d.badge,18),t:num_(d.time,9999999),w:w}),
       key.length>=8 ? hash_(id,key) : stored, blob];
     if(at>0){ row[16] = sh.getRange(at,17).getValue() || now; if(!blob) row[19] = sh.getRange(at,20).getValue(); sh.getRange(at,1,1,row.length).setValues([row]); } else { if(sh.getLastRow()>5000) return out_({ok:false}); sh.appendRow(row); }
     if(d.reflText){ var rs = sheet_('Reflexiones', ['id','Apodo','Mundo','Reflexion','Fecha']); var all = rs.getLastRow()>1 ? rs.getRange(2,1,rs.getLastRow()-1,3).getValues() : [];
@@ -49,5 +51,5 @@ function doPost(e){ var lock = LockService.getScriptLock(); try{ lock.waitLock(8
 function doGet(e){ var sh = sheet_('Jugadores', HEAD); var n = sh.getLastRow()-1; var players = [];
   if(n>0){ var v = sh.getRange(2,1,n,PUB).getValues(); v.sort(function(a,b){ return b[4]-a[4]; }); v = v.slice(0, 200);
     players = v.map(function(r){ var x = {}; try{ x = JSON.parse(r[17]); }catch(err){}
-      return {id:r[0], name:String(r[1]), country:x.c||0, badge:x.b||0, points:r[4], level:r[5], orbs:r[6], gems:r[7], cards:r[8], rvOk:r[9], rvTot:r[10], refl:r[11], time:x.t||0, w:x.w||{}}; }); }
+      return {id:r[0], name:String(r[1]), country:x.c||0, cname:x.n||'', badge:x.b||0, points:r[4], level:r[5], orbs:r[6], gems:r[7], cards:r[8], rvOk:r[9], rvTot:r[10], refl:r[11], time:x.t||0, w:x.w||{}}; }); }
   return out_({players:players}); }

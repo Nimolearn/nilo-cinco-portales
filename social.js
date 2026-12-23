@@ -11,9 +11,13 @@ const COUNTRIES = [
   ['Uruguay','h',['#FFFFFF','#0038A8','#FFFFFF','#0038A8','#FFFFFF']], ['Paraguay','h',['#D52B1E','#FFFFFF','#0038A8']], ['Costa Rica','h',['#002B7F','#FFFFFF','#CE1126','#CE1126','#FFFFFF','#002B7F']],
   ['Guatemala','v',['#4997D0','#FFFFFF','#4997D0']], ['Portugal','v',['#006600','#FF0000','#FF0000']], ['Francia','v',['#0055A4','#FFFFFF','#EF4135']],
   ['Italia','v',['#009246','#FFFFFF','#CE2B37']], ['Alemania','h',['#000000','#DD0000','#FFCE00']], ['Otro país','h',['#7A4DFF','#3DA9FC','#5BD6A0']],
+  ['EE. UU.','h',['#B22234','#FFFFFF','#B22234','#FFFFFF','#B22234','#FFFFFF','#B22234']], ['Inglaterra','h',['#FFFFFF','#FFFFFF','#CE1124','#FFFFFF','#FFFFFF']],
 ];
+const OTRO=COUNTRIES.findIndex(c=>c[0]==='Otro país'), C_ORDER=COUNTRIES.map((c,i)=>i).filter(i=>i!==OTRO).concat([OTRO]);
+function cleanCountry(t){ return String(t||'').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]/g,'').replace(/\s+/g,' ').trim().slice(0,20); }
+function countryName(p){ return (p && p.country===OTRO && p.cname) ? p.cname : (COUNTRIES[p&&p.country]||COUNTRIES[OTRO])[0]; }
 // avatares: [imagen, zoom, desplazamiento x, desplazamiento y] para encuadrar la cara dentro del círculo
-const BADGES = [['nilo_win2',1.4,-0.12,0.06],['chispa',1.12,0,0.02],['vera_happy',1.65,0,0.08],['bombo_happy',1.8,-0.12,0.08],['b_castillo_happy',1.05,-0.02,0.04],['boss_happy',1.08,0,0.0],['b_lago_happy',1.12,0.04,0.0],['b_volcan_happy',1.2,0,0.06],['b_cumbre_happy',1.5,0,0.06],['b_gruta_happy',1.5,0,0.06],['pingu',1.45,0,0.08],['bud',1.08,0,0.0]];
+const BADGES = [['nilo_win2',1.4,-0.12,0.06],['chispa',1.12,0,0.02],['vera_happy',1.65,0,0.08],['bombo_happy',1.8,-0.12,0.08],['b_castillo_happy',1.05,-0.02,0.04],['boss_happy',1.08,0,0.0],['b_lago_happy',1.12,0.04,0.0],['b_volcan_happy',1.2,0,0.06],['b_cumbre_happy',1.5,0,0.06],['b_gruta_happy',1.5,0,0.06],['pingu',1.45,0,0.08],['bud',1.08,0,0.0],['raton_happy',1.75,0.05,0.04],['ardilla_happy',1.7,0.25,0.06],['sbat',1.15,0,0.0],['knight_on',1.5,0,0.04],['tragon',1.15,0,0.0],['puffer',1.1,0,0.0]];
 const REVIEW = {
   bosque:{t:'¡Dale al topo!',how:'Golpea con el martillo al topo que lleva la respuesta buena.',bg:'bg',ask:'¿Qué dato de este mundo te ha sorprendido más?'},
   lago:{t:'¡Explota la burbuja!',how:'Pincha la burbuja que guarda la respuesta buena.',bg:'lago_bg',ask:'¿Qué le contarías a un amigo de lo que has visto aquí?'},
@@ -33,7 +37,7 @@ function socRecord(){
     w[k] = [save.orbs[k]?1:0, b?b.gems||0:0, r?r.ok:-1, save.refl[k]?1:0]; });
   const orbs = Object.keys(save.orbs).length, cards = Object.keys(save.cards).length, refl = Object.keys(save.refl).length;
   const points = gems + orbs*100 + cards*25 + rvOk*15 + refl*10;
-  return {id:p.id||'', name:p.name||'Sin nombre', country:p.country||0, badge:p.badge||0, points, level:1+Math.floor(points/250), orbs, gems, cards, rvOk, rvTot, refl, w,
+  return {id:p.id||'', name:p.name||'Sin nombre', country:p.country||0, cname:p.cname||'', badge:p.badge||0, points, level:1+Math.floor(points/250), orbs, gems, cards, rvOk, rvTot, refl, w,
     falls:save.stats.falls||0, time:Math.round(save.stats.time||0), plays:save.stats.plays||0};
 }
 function socOnFinish(res){ save.stats.plays=(save.stats.plays||0)+1; save.stats.falls=(save.stats.falls||0)+(res.falls||0); save.stats.time=(save.stats.time||0)+(res.time||0); persist(); netPush(); }
@@ -75,7 +79,7 @@ async function socKey(name, pass){ const txt = name.toLowerCase()+'|'+pass+'|nil
   catch(e){ let h1=0x811c9dc5, h2=0x1b873593; for(let i=0;i<txt.length;i++){ const c=txt.charCodeAt(i); h1=Math.imul(h1^c,16777619); h2=Math.imul(h2+c,2246822519)^(h2>>>13); } return 'f'+(h1>>>0).toString(16)+(h2>>>0).toString(16); } }
 function netCall(body){ if(!NET_URL) return Promise.resolve(null);
   return fetch(NET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>null); }
-function openProfile(from){ const p = save.profile || {name:'',country:0,badge:0}; pf = {from, name:p.name, country:p.country, badge:p.badge, err:'', login:false, busy:false}; scene='profile'; Sfx.play('select');
+function openProfile(from){ const p = save.profile || {name:'',country:0,badge:0}; pf = {from, name:p.name, country:p.country, badge:p.badge, err:'', login:false, busy:false}; socInput('cname','input',20).value=p.cname||''; socEl.cname.placeholder='Escribe tu país'; scene='profile'; Sfx.play('select');
   const el = socInput('name','input',14); el.placeholder='Tu apodo'; el.value = p.name; const pw = socInput('pass','input',16); pw.type='password'; pw.value=''; pw.placeholder = p.key ? 'Sin cambios' : 'Tu clave';
   el.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); pw.focus(); } e.stopPropagation(); }; pw.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); profileSave(); } e.stopPropagation(); }; }
 function profileDone(){ socHide(); Sfx.play('ok'); const from = pf.from; pf = null; if(from==='start') firstStart(); else scene = from; }
@@ -87,12 +91,12 @@ async function profileSave(){ if(!pf || pf.busy) return; const name = (socEl.nam
     if(r && r.ok && r.save){ const fresh = {orbs:{}, cards:{}, best:{}, seenIntro:false, wallet:0, up:{}, skins:{clasico:true}, skin:'clasico'}; for(const k in save) delete save[k]; Object.assign(save, fresh, r.save); save.profile = Object.assign({}, save.profile, {id:r.id, name, key}); persist(); profileDone(); return; }
     if(!r && old && old.key===key && old.name.toLowerCase()===name.toLowerCase()){ profileDone(); return; }
     pf.err = r ? 'El apodo o la clave no coinciden.' : (NET_URL ? 'No hay conexión. Prueba otra vez en un momento.' : 'Esa cuenta no está en este dispositivo.'); Sfx.play('ko'); return; }
-  const id = (old && old.id) || ('n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)), prof = {id, name, country:pf.country, badge:pf.badge, key};
+  const id = (old && old.id) || ('n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)), prof = {id, name, country:pf.country, badge:pf.badge, key}; if(pf.country===OTRO){ const cn=cleanCountry(socEl.cname&&socEl.cname.value); if(cn) prof.cname=cn; }
   if(NET_URL && (!old || !old.key || old.name!==name || old.key!==key)){ const rec = netRecord(prof); rec.op = 'register'; if(old && old.key) rec.oldKey = old.key; const r = await netCall(rec); if(!pf) return;
     if(r && !r.ok){ pf.busy=false; pf.err = r.err==='taken' ? 'Ese apodo ya existe. Elige otro o entra con "Ya tengo cuenta".' : 'No se ha podido guardar. Prueba otra vez.'; Sfx.play('ko'); return; } }
   pf.busy=false; save.profile = prof; persist(); netPush(); profileDone(); }
 function profileLogout(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
-function profileRects(){ const cs = COUNTRIES.map((c,i)=>({i,x:120+(i%6)*176,y:258+Math.floor(i/6)*48,w:168,h:40})); const bs = BADGES.map((b,i)=>({i,x:164+i*88,y:478,r:36})); return {cs,bs}; }
+function profileRects(){ const cs = C_ORDER.map((ci,k)=>({i:ci,x:120+(k%7)*150,y:258+Math.floor(k/7)*48,w:144,h:40})); const n=BADGES.length, per=Math.ceil(n/2); const bs = BADGES.map((b,i)=>({i,x:292+(i%per)*84,y:462+Math.floor(i/per)*74,r:32})); return {cs,bs}; }
 function profileToggle(){ pf.login=!pf.login; pf.err=''; Sfx.play('select'); }
 function updateProfile(){ const {cs,bs} = profileRects(), start = pf.from==='start';
   if(click){ if(!pf.login){ for(const c of cs) if(hit(c.x,c.y,c.w,c.h)){ pf.country=c.i; Sfx.play('select'); } for(const b of bs) if(hit(b.x-b.r,b.y-b.r,b.r*2,b.r*2)){ pf.badge=b.i; Sfx.play('select'); } }
@@ -103,18 +107,21 @@ function drawProfile(){ socBG(); const start = pf.from==='start', has = save.pro
   text(pf.login ? 'Escribe el apodo y la clave que elegiste. Recuperarás tus orbes, gemas y cartas.' : 'Así te verán los demás en la clasificación. Usa un apodo, no tu nombre real.',W/2,112,19,C.cream,'center');
   text('Apodo',120,166,22,C.sun,'left',FONT_T); socPlace(socEl.name,216,138,360,56,28); text('Clave',620,166,22,C.sun,'left',FONT_T); socPlace(socEl.pass,706,138,330,56,28);
   if(pf.err) text(pf.err,216,212,17,'#FFB4B6','left'); else if(pf.busy) text('Comprobando...',216,212,17,C.cream,'left');
-  if(pf.login){ g.fillStyle='#2B2680'; rr(240,270,800,250,24); g.fill(); if(ok(IMG.chispa)) spr(IMG.chispa,330,470+Math.sin(gt*3)*5,120);
+  if(pf.login){ if(socEl.cname) socEl.cname.style.display='none'; g.fillStyle='#2B2680'; rr(240,270,800,250,24); g.fill(); if(ok(IMG.chispa)) spr(IMG.chispa,330,470+Math.sin(gt*3)*5,120);
     wrapText('Tu partida viaja contigo: entra desde cualquier ordenador, tableta o móvil y sigue donde lo dejaste.',560,`800 22px ${FONT_B}`).forEach((l,i)=>text(l,430,340+i*32,22,C.cream,'left',FONT_B,800));
     text('¿Has olvidado la clave? Pídele a tu profe que la reinicie.',430,470,17,'#ffffffaa','left'); }
-  else { text('País',120,234,22,C.sun,'left',FONT_T); const {cs,bs} = profileRects();
+  else { text('País',120,234,22,C.sun,'left',FONT_T); const {cs,bs} = profileRects(); if(pf.country===OTRO && socEl.cname) socPlace(socEl.cname,196,212,300,42,20); else if(socEl.cname) socEl.cname.style.display='none';
     cs.forEach(c=>{ const sel=c.i===pf.country; g.fillStyle = sel ? C.sun : '#2B2680'; rr(c.x,c.y,c.w,c.h,12); g.fill(); if(sel){ g.strokeStyle='#fff'; g.lineWidth=3; rr(c.x,c.y,c.w,c.h,12); g.stroke(); }
-      drawFlag(c.i,c.x+10,c.y+9,34,22); text(COUNTRIES[c.i][0],c.x+54,c.y+c.h/2,16,sel?C.ink:C.cream,'left'); });
-    text('Insignia',120,424,22,C.sun,'left',FONT_T); bs.forEach(b=>drawBadge(b.i,b.x,b.y,b.r,b.i===pf.badge)); }
+      const hv=ptr&&ptr.x>=c.x&&ptr.x<=c.x+c.w&&ptr.y>=c.y&&ptr.y<=c.y+c.h; if(hv&&!sel){ g.strokeStyle=C.sun; g.lineWidth=3; rr(c.x,c.y,c.w,c.h,12); g.stroke(); }
+      drawFlag(c.i,c.x+9,c.y+9,32,22); text(COUNTRIES[c.i][0],c.x+48,c.y+c.h/2,15,sel?C.ink:C.cream,'left'); });
+    text('Tu avatar',120,470,22,C.sun,'left',FONT_T); text('Toca el que',120,498,14,'#ffffffaa','left'); text('más te guste',120,516,14,'#ffffffaa','left'); bs.forEach(b=>{ const hv=ptr&&Math.hypot(ptr.x-b.x,ptr.y-b.y)<b.r; drawBadge(b.i,b.x,b.y,b.r*(hv?1.14:1),b.i===pf.badge||hv); }); }
   socBtn(470,584,340,68, pf.login ? 'Entrar ▸' : (start ? 'Crear y jugar ▸' : 'Guardar ▸'), true);
   if(start) socBtn(970,30,280,50, pf.login ? 'Crear cuenta nueva' : 'Ya tengo cuenta', false, false); else socBtn(1100,30,150,50,'Cerrar ✕',false,false);
   if(!start && NET_URL && has) socBtn(30,30,250,50,'Cambiar de jugador',false,false);
   text(pf.login ? 'Solo se guardan tu apodo y tu progreso. Nunca tu nombre real.' : (NET_URL ? 'Apunta tu clave: con ella sigues tu partida en cualquier dispositivo.' : 'Con tu clave nadie más puede usar tu apodo. La partida se guarda en este dispositivo.'),W/2,680,16,'#ffffffaa','center'); }
-function drawProfileChip(x,y){ const p = save.profile; g.fillStyle='#1F1B5Ccc'; rr(x,y,300,60,30); g.fill(); g.strokeStyle='#ffffff55'; g.lineWidth=2; rr(x,y,300,60,30); g.stroke();
+function drawProfileChip(x,y){ const p = save.profile; const hv=ptr&&ptr.x>=x&&ptr.x<=x+300&&ptr.y>=y&&ptr.y<=y+60; g.save(); if(hv){ g.translate(x+150,y+30); g.scale(1.06,1.06); g.translate(-x-150,-y-30); }
+  try{ drawProfileChip0(x,y,p,hv); } finally { g.restore(); } if(p){ g.font=`800 13px ${FONT_T}`; const t='✎ Cambiar avatar y país'; const tw=g.measureText(t).width+22; g.fillStyle=hv?C.sun:'#1F1B5Ccc'; rr(x+34,y+64,tw,24,12); g.fill(); text(t,x+34+tw/2,y+76,13,hv?C.ink:C.cream,'center',FONT_T); } }
+function drawProfileChip0(x,y,p,hv){ g.fillStyle=hv?'#3A33A0':'#1F1B5Ccc'; rr(x,y,300,60,30); g.fill(); g.strokeStyle=hv?C.sun:'#ffffff55'; g.lineWidth=hv?4:2; rr(x,y,300,60,30); g.stroke();
   if(!p){ text('Crea tu ficha de jugador',x+150,y+30,18,C.cream,'center',FONT_T); return; }
   const r = socRecord(); drawBadge(p.badge,x+32,y+30,24,false); text(p.name,x+66,y+21,20,C.cream,'left',FONT_T); drawFlag(p.country,x+66,y+38,22,14); text(`Nivel ${r.level} · ${r.points} puntos`,x+96,y+45,14,C.sun,'left'); }
 
@@ -232,7 +239,7 @@ function drawRank(){ socBG(); const rows = rankRows(), per = 8; outlined('Clasif
     g.fillStyle = r.me ? '#4B43C0' : '#2B2680'; rr(60,y,1120,58,16); g.fill(); if(r.me){ g.strokeStyle=C.sun; g.lineWidth=3; rr(60,y,1120,58,16); g.stroke(); }
     if(n<=3){ g.fillStyle=['#FFC93C','#D5DBE3','#E0995A'][n-1]; g.beginPath(); g.arc(X.pos,y+29,20,0,7); g.fill(); text(String(n),X.pos,y+29,20,C.ink,'center',FONT_T); } else text(String(n),X.pos,y+29,20,C.cream,'center',FONT_T);
     drawBadge(r.badge,170,y+29,22,false); text(String(r.name).slice(0,14)+(r.me?'  (tú)':''),X.name,y+29,21,C.cream,'left',FONT_T);
-    drawFlag(r.country,X.country,y+18,34,22); text((COUNTRIES[r.country]||COUNTRIES[COUNTRIES.length-1])[0],X.country+44,y+29,16,C.cream,'left');
+    drawFlag(r.country,X.country,y+18,34,22); text(countryName(r),X.country+44,y+29,16,C.cream,'left');
     text(String(r.level),X.lvl,y+29,22,C.cream,'center',FONT_T); text(String(r.points),X.pts,y+29,24,C.sun,'center',FONT_T);
     for(let k=0;k<6;k++){ const on = r.w && r.w[WORLD_ORDER[k]] && r.w[WORLD_ORDER[k]][0]; g.globalAlpha = on?1:0.22; if(ok(IMG.orb)) g.drawImage(IMG.orb,X.orbs+k*18,y+19,20,20); else { g.fillStyle=C.sun; g.beginPath(); g.arc(X.orbs+k*18+10,y+29,8,0,7); g.fill(); } } g.globalAlpha=1;
     text(String(r.gems),X.gems,y+29,20,C.cream,'center',FONT_T); text(r.rvTot?`${r.rvOk}/${r.rvTot}`:'—',X.rev,y+29,20,C.cream,'center',FONT_T); }
@@ -240,7 +247,7 @@ function drawRank(){ socBG(); const rows = rankRows(), per = 8; outlined('Clasif
   text('Toca un jugador para ver su ficha. Puntos: gemas + 100 por orbe + 25 por carta + 15 por acierto del repaso.',W/2,690,15,'#ffffffaa','center');
   if(rk.open) drawFicha(rk.open); }
 function drawFicha(r){ g.fillStyle='#0b0930cc'; g.fillRect(0,0,W,H); g.fillStyle='#241F6E'; rr(260,80,760,560,30); g.fill(); g.strokeStyle=C.sun; g.lineWidth=5; rr(260,80,760,560,30); g.stroke();
-  drawBadge(r.badge,340,152,46,false); text(String(r.name),404,136,34,C.cream,'left',FONT_T); drawFlag(r.country,404,160,30,20); text((COUNTRIES[r.country]||COUNTRIES[COUNTRIES.length-1])[0],442,170,17,C.cream,'left');
+  drawBadge(r.badge,340,152,46,false); text(String(r.name),404,136,34,C.cream,'left',FONT_T); drawFlag(r.country,404,160,30,20); text(countryName(r),442,170,17,C.cream,'left');
   text(`Nivel ${r.level}`,980,136,26,C.sun,'right',FONT_T); text(`${r.points} puntos`,980,170,18,C.cream,'right');
   const m = Math.floor((r.time||0)/60); [['Orbes',`${r.orbs} / 6`],['Gemas',String(r.gems)],['Cartas',`${r.cards} / ${QUESTIONS.length}`],['Tiempo',m+' min']].forEach((s,i)=>{ const x=290+i*178; g.fillStyle='#2F2A8A'; rr(x,216,166,70,14); g.fill(); text(s[0],x+83,238,15,C.sun,'center',FONT_T); text(s[1],x+83,266,22,C.cream,'center',FONT_T); });
   WORLD_ORDER.forEach((k,i)=>{ const y=306+i*48, d=(r.w&&r.w[k])||[0,0,-1,0]; g.fillStyle='#2B2680'; rr(290,y,700,42,12); g.fill(); g.globalAlpha=d[0]?1:0.25; if(ok(IMG.orb)) g.drawImage(IMG.orb,300,y+7,28,28); g.globalAlpha=1;
@@ -249,6 +256,7 @@ function drawFicha(r){ g.fillStyle='#0b0930cc'; g.fillRect(0,0,W,H); g.fillStyle
 
 // ---------------- enganche con el motor ----------------
 function socialUpdate(dt){ if(scene==='profile'){ updateProfile(); return true; } if(scene==='review'){ updateReview(dt); return true; } if(scene==='reflect'){ updateReflect(); return true; } if(scene==='rank'){ updateRank(); return true; }
+  if(scene==='title' && click && hit(18,16,300,76)){ Sfx.unlock&&Sfx.unlock(); openProfile(save.profile?'title':'start'); return true; }
   if(socEl.name && socEl.name.style.display!=='none') socHide(); return false; }
 function socialRender(){ if(scene==='profile'){ drawProfile(); return true; } if(scene==='review'){ drawReview(); return true; } if(scene==='reflect'){ drawReflect(); return true; } if(scene==='rank'){ drawRank(); return true; } return false; }
 addEventListener('resize',()=>{ if(scene!=='profile' && scene!=='reflect') socHide(); });

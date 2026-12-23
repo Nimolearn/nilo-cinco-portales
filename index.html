@@ -55,7 +55,7 @@ addEventListener('resize', fit); fit();
 
 // ---------------- imágenes (generadas con Gemini, recortadas) ----------------
 const IMG = {}; { const im=new Image(); im.src='assets/logo.png'; IMG.logo=im; }
-['nilo_crouch','ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
+['nilo_crouch','chest_open','ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_bosque.jpg'; IMG.bg=im; }
 ['hud_heart','hud_heart_empty','hud_gem','hud_card','hud_frame','hud_branch','hud_nilo','hud_acorn','hud_flower','hud_chest','hud_button','bud_walk','bud_angry','bud_jump','bud_ko','wasp_fly','wasp_dive','wasp_ko','spit_idle','spit_open','spit_ko','boss_roar','boss_hurt','boss_dizzy','boss_happy','ground','plat_wood','plat_stone','thorns','spring','log','sign','bridge','cp_off','cp_on','chispa','vera','bombo','aburrido'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_plaza.jpg'; IMG.plaza=im; }

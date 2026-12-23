@@ -81,7 +81,7 @@ function updateNubes(dt){ const s=sala; const prevFeet=P.y+P.h; const std=s.stan
 
 // ---------------- dibujo ----------------
 function drawSala(){ const s=sala; g.save(); if(s.shake) g.translate(rnd(-s.shake,s.shake),rnd(-s.shake,s.shake)*0.6);
-  if(s.phase==='hall'){ drawHall(); if(typeof merPost==='function'){ g.save(); g.translate(66-cam.x,SALA_FY-10-cam.y); g.scale(0.8,0.8); merPost(0,0,'Mercado',-1); g.restore(); } } else drawNubes();
+  if(s.phase==='hall') drawHall(); else drawNubes();
   for(const p of s.parts){ g.globalAlpha=clamp(p.life/p.max*1.4,0,1); g.fillStyle=p.col; g.beginPath(); g.arc(p.x-cam.x,p.y-cam.y,p.s,0,7); g.fill(); } g.globalAlpha=1;
   g.restore();
   // rótulo y ayuda
@@ -118,7 +118,7 @@ function drawHall(){ const s=sala, bg=IMG.sala_bg; if(ok(bg)){ g.drawImage(bg,-c
     if(k.st===1){ const t=clamp(k.t/1.1,0,1), e=t*t*(3-2*t), ox=lerp(k.ox-cam.x,x-2,e), oy=lerp(k.oy,SALA_FY-112,e)-Math.sin(e*Math.PI)*120; salaOrb(ox,oy,15,col,true); for(let q=0;q<3;q++) salaOrb(ox-(x-2-(k.ox-cam.x))*0.03*q,oy+q*3,5-q,col,true); }
     // nombre del orbe en la peana
     g.font=`800 14px ${FONT_B}`; const nm=WORLDS[SALA_KEYS[i]].orb, tw=g.measureText(nm).width+24; g.fillStyle=on?'#1F1B5Cee':'#1F1B5C99'; rr(x-tw/2,SALA_FY+22,tw,24,12); g.fill(); text(nm,x,SALA_FY+34,14,on?col:'#b8b3cf','center'); });
-  drawPlayer(); drawChispaFollow();
+  if(typeof merPost==='function'){ g.save(); g.translate(66-cam.x,SALA_FY-10-cam.y); g.scale(0.8,0.8); merPost(0,0,'Mercado',-1); g.restore(); } drawPlayer(); drawChispaFollow();
   // los orbes que llevas te siguen
   const px=P.x+P.w/2-cam.x, py=P.y+10-cam.y; SALA_KEYS.forEach((k,i)=>{ if(!salaHas(i)||sala.g[i].st!==0) return; const a=gt*1.6+i*1.2566; salaOrb(px+Math.cos(a)*46,py-36+Math.sin(a)*14,8,SALA_COLS[i],true); }); }
 function drawNubes(){ const s=sala, cy=cam.y, top=s.topY, k=clamp(-cy/Math.max(1,-top+300),0,1);
