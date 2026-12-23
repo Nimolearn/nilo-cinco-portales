@@ -680,7 +680,7 @@ function update(dt){
   if(entradaUpdate(dt)) return;
   skinSync();
   if(typeof extrasUpdate==='function' && extrasUpdate(dt)) return;
-  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(licOpen){ if(click && hit(autBtn().x,autBtn().y,autBtn().w,autBtn().h)){ click=null; return; } if(click||pressed.act||pressed.jump||pressed.pause||pressed.spin){ licOpen=0; Sfx.play('select'); click=null; for(const k in pressed) pressed[k]=false; } return; } if(click && hit(CRE.x,CRE.y,CRE.w,CRE.h)){ click=null; return; } if(click && hit(LIC.x,LIC.y,LIC.w,LIC.h)){ Sfx.unlock(); licOpen=1; Sfx.play('select'); click=null; return; } if(click && hit(HEC.x,HEC.y,HEC.w,HEC.h)){ Sfx.unlock(); licOpen=2; Sfx.play('select'); click=null; return; } if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
+  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(licOpen){ if(click && hit(autBtn().x,autBtn().y,autBtn().w,autBtn().h)){ click=null; return; } if(click||pressed.act||pressed.jump||pressed.pause||pressed.spin){ licOpen=0; Sfx.play('select'); click=null; for(const k in pressed) pressed[k]=false; } return; } if(click && hit(LIC.x,LIC.y,LIC.w,LIC.h)){ Sfx.unlock(); licOpen=1; Sfx.play('select'); click=null; return; } if(click && hit(HEC.x,HEC.y,HEC.w,HEC.h)){ Sfx.unlock(); licOpen=2; Sfx.play('select'); click=null; return; } if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
     { const s0=titleSel; if(pressed.right) titleSel=Math.min(TBTN.length-1,titleSel+1); if(pressed.left) titleSel=Math.max(0,titleSel-1);
       if(ptr && ptr.moved){ ptr.moved=false; TBTN.forEach((b,i)=>{ if(ptr.x>=b.x && ptr.x<=b.x+b.w && ptr.y>=b.y && ptr.y<=b.y+b.h) titleSel=i; }); }
       if(titleSel!==s0){ Sfx.unlock(); Sfx.play('select'); }
@@ -694,7 +694,7 @@ function update(dt){
   if(scene==='shop'){ updateShop(); return; }
   if(scene==='play' && pressed.bag){ openShop('play'); return; }
   if(scene==='album'){ updateAlbum(); return; }
-  if(scene==='pause'){ const bs=pauseBtns(); { const d0=diffGet(); let d=d0; if(pressed.left) d=Math.max(0,d-1); if(pressed.right) d=Math.min(2,d+1); if(click) diffBtns().forEach((b,i)=>{ if(hit(b.x,b.y,b.w,b.h)){ d=i; click=null; } }); if(d!==d0){ save.diff=d; persist(); Sfx.play('select'); } } if(pressed.up) pauseSel=(pauseSel+bs.length-1)%bs.length; if(pressed.down) pauseSel=(pauseSel+1)%bs.length; let go=null; if(pressed.pause) go=bs[0]; if(pressed.act||pressed.jump) go=bs[pauseSel%bs.length]; if(click) for(const b of bs) if(hit(470,b.y,340,56)) go=b; if(go){ Sfx.play('select'); pauseSel=0; go.act(); } return; }
+  if(scene==='pause'){ if(click && hit(CRE.x,CRE.y,CRE.w,CRE.h)){ click=null; return; } const bs=pauseBtns(); { const d0=diffGet(); let d=d0; if(pressed.left) d=Math.max(0,d-1); if(pressed.right) d=Math.min(2,d+1); if(click) diffBtns().forEach((b,i)=>{ if(hit(b.x,b.y,b.w,b.h)){ d=i; click=null; } }); if(d!==d0){ save.diff=d; persist(); Sfx.play('select'); } } if(pressed.up) pauseSel=(pauseSel+bs.length-1)%bs.length; if(pressed.down) pauseSel=(pauseSel+1)%bs.length; let go=null; if(pressed.pause) go=bs[0]; if(pressed.act||pressed.jump) go=bs[pauseSel%bs.length]; if(click) for(const b of bs) if(hit(470,b.y,340,56)) go=b; if(go){ Sfx.play('select'); pauseSel=0; go.act(); } return; }
   if(scene==='results'){ if(pressed.spin||(click&&hit(240,596,390,72))){ openReview(run.result.world); } else if(pressed.act||pressed.jump||(click&&hit(650,596,390,72))){ startLevel('hub'); } return; }
   if(scene==='ending'){ updateEnding(dt); return; }
   if(scene!=='play') return;
@@ -1682,14 +1682,14 @@ function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se jueg
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
 /* Aviso de licencia en la portada: Creative Commons Reconocimiento-NoComercial 4.0 (CC BY-NC 4.0) */
 const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn', AUTOR_URL='https://www.linkedin.com/in/jerogarciasanchez/'; let licOpen=0;
-const CRE={x:W-124-10-148-10-132-10-292,y:18,w:292,h:40};   /* botón azul de la portada: creado por, abre el perfil del autor */
+const CRE={x:72,y:664,w:364,h:40};   /* botón azul del menú de pausa: creado por, abre el perfil del autor (en la portada tapaba el dibujo) */
 function drawCre(){ const b=CRE; g.fillStyle='#0b3a8c'; rr(b.x-3,b.y-3,b.w+6,b.h+6,23); g.fill(); g.fillStyle='#2D7FF9'; rr(b.x,b.y,b.w,b.h,20); g.fill(); text('Creado por '+LIC_AUTOR+'  ↗',b.x+b.w/2,b.y+b.h/2+1,17,'#fff','center',FONT_T); }
 function autBtn(){ return {x:W/2-200,y:(licOpen===2?636:586)+14,w:400,h:46}; }   /* botón pinchable con el perfil del autor, bajo los dos cuadros */
 function drawAutBtn(){ const b=autBtn(); g.fillStyle='#0b3a8c'; rr(b.x-3,b.y-3,b.w+6,b.h+6,26); g.fill(); g.fillStyle='#2D7FF9'; rr(b.x,b.y,b.w,b.h,23); g.fill(); text('Conoce a '+LIC_AUTOR+' en LinkedIn  ↗',b.x+b.w/2,b.y+b.h/2+1,18,'#fff','center',FONT_T); }
-cv.addEventListener('click',e=>{ if(scene!=='title') return; const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, b=licOpen?autBtn():CRE; if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ try{ window.open(AUTOR_URL,'_blank','noopener'); }catch(_){} } });   /* 0 cerrado, 1 licencia, 2 hecho con */
+cv.addEventListener('click',e=>{ if(scene!=='pause' && !(scene==='title'&&licOpen)) return; const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, b=scene==='pause'?CRE:autBtn(); if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ try{ window.open(AUTOR_URL,'_blank','noopener'); }catch(_){} } });   /* 0 cerrado, 1 licencia, 2 hecho con */
 const HEC={x:W-124-10-148-10-132,y:18,w:132,h:40};
 const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['Canva','Apoyo en la generación de imágenes'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','AI Builder y generación de juego']];
-function drawLic(){ drawCre(); g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
+function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
   g.fillStyle='#1F1B5Cdd'; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.stroke(); text('Hecho con',HEC.x+HEC.w/2,HEC.y+HEC.h/2+1,17,'#FFF6DE','center',FONT_T);
   if(!licOpen) return; if(licOpen===2){ drawHecho(); return; } g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=452, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
   outlined('Licencia de uso',W/2,py+50,32,C.sun,C.ink,'center',6); text('Creative Commons Reconocimiento-NoComercial 4.0  (CC BY-NC 4.0)',W/2,py+92,17,'#d9d3f5','center',FONT_B,800);
@@ -1991,7 +1991,7 @@ function render(){
   if(scene==='dialog' && dialog) drawDialogBox(dialog.lines[Math.min(dialog.i,dialog.lines.length-1)]);
   if(scene==='album') drawAlbum();
   if(scene==='shop') drawShop();
-  if(scene==='pause') drawPause();
+  if(scene==='pause'){ drawPause(); drawCre(); }
   if(scene==='play' && L.id==='hub' && gt<4 && !banner) {}
 }
 // pausa del pulsador de pausa en la esquina en táctil: el botón ▤ abre el álbum
