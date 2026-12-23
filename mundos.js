@@ -606,7 +606,7 @@ function makeLago(){
 function drawTragon(ch){ const cy=L.ground-175-cam.y;
   if(ch.active){ const x=ch.x-cam.x-70, bob=Math.sin(gt*7)*8; if(!spr(IMG.tragon_atk&&IMG.tragon_atk.naturalWidth?IMG.tragon_atk:IMG.tragon,x,cy+170+bob,340,false,1+Math.sin(gt*9)*0.03,1)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy+bob,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); g.fillStyle='#7a1430'; g.beginPath(); g.ellipse(x+110,cy+20+bob,70,90+Math.sin(gt*9)*20,0,0,7); g.fill(); g.fillStyle='#fff'; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(x+70+i*20,cy-60+bob); g.lineTo(x+80+i*20,cy-30+bob); g.lineTo(x+90+i*20,cy-60+bob); g.fill(); } g.beginPath(); g.arc(x+40,cy-80+bob,26,0,7); g.fill(); g.fillStyle=C.ink; g.beginPath(); g.arc(x+50,cy-78+bob,11,0,7); g.fill(); }
     if(Math.random()<0.5) bubbles(ch.x+rnd(-100,60),L.ground-rnd(40,320),1); }
-  if(ch.fall){ const x=ch.end-70-cam.x; if(!spr(IMG.tragon_ko,x,cy+170,330,false,1,1,Math.sin(gt*2)*0.04)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); } for(let i=0;i<3;i++){ const a=gt*4+i*2.1; drawStar(x+60+Math.cos(a)*70,cy-170+Math.sin(a)*16,10); } }
+  if(ch.fall){ const x=ch.end-70-cam.x; if(!spr(IMG.tragon_ko,x,cy+170,330,true,1,1,Math.sin(gt*2)*0.04)){ g.fillStyle='#2f6f8a'; g.beginPath(); g.ellipse(x,cy,190,160,0,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=5; g.stroke(); } for(let i=0;i<3;i++){ const a=gt*4+i*2.1; drawStar(x+60+Math.cos(a)*70,cy-170+Math.sin(a)*16,10); } }
 }
 BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el farol con el torpedo (tecla R) o el giro (X).',
   intro:[{who:'chispa',t:'¡Es Farolón! El Sr. Aburrido le ha apagado la imaginación y ahora solo sabe embestir.'},{who:'chispa',t:'Apártate de su carril cuando cargue. Cuando se estrelle y se maree, ¡torpedo a su farol!'}],
@@ -926,7 +926,7 @@ SPEAKERS.castillo=['Sr. Aburrido','#b9bccb'];
 EDEF.ficha={ai:'flutter',w:40,h:44,dh:58,col:'#d9dbe6',col2:'#9aa0b5',pose:e=>({rot:Math.sin(e.t*4)*0.25}),foot:6,sp:60};
 EDEF.reloj={ai:'bud',w:46,h:44,vx:-70,dh:62,col:'#9aa0b5',col2:'#E0245E',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,foot:4};
 
-const CAST_D=3400;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
+const CAST_D=4600;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
 function makeCastillo(){
   const lv=baseLevel('castillo',7900+CAST_D), b=LB(lv), G=600;
   lv.camTop=-500; lv.music='castillo'; lv.bossMusic='boss'; lv.dirt=['#7d8091','#34363f']; lv.rock=['#7b7f90','#3f4250','#b9bccb']; lv.edge='#23252e'; lv.gfilt='grayscale(1) brightness(0.9)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40; lv.platTop=0.3;
