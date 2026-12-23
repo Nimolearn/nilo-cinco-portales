@@ -33,6 +33,7 @@ function castilloExtra(lv,b,G){ const X=C2.x0;
   b.sign(3730,'Los bloques miedosos se sueltan del gancho: pasa cuando acaben de caer');
   lv.falls=[[3940,480,0],[4140,360,1.1],[4330,240,2.2]].map(d=>({x:d[0],gy:d[1],ph:d[2],t:0,y:0,vy:0,st:'hang',a:1}));
   const pt=lv.tick; lv.tick=(dt,pb,pc)=>{ if(pt) pt(dt,pb,pc); castillo2Tick(lv,dt,G); };
+  if(typeof momiasBuild==='function') momiasBuild(lv,b,G,X+5340);   /* 6) la cripta de las momias, entre la reja y el salón del trono */
   const df=lv.drawFront; lv.drawFront=()=>{ if(df) df(); castillo2Draw(lv,G); };
   const orr=lv.onReset; lv.onReset=(soft)=>{ if(orr) orr(soft); lv.bar.on=false; lv.wall.on=false; lv.wall.x=lv.wall.x0; if(lv.gate2.open<1){ lv.lever.on=false; lv.gate2.open=0; lv.gate2.solid.y=G-330; } lv.locks.forEach(k=>{ k.t=0; k.boom=0; }); };
 }

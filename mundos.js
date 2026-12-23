@@ -231,7 +231,7 @@ function hazardHit(z,cause){ hurtPlayer(z.x+z.w/2,cause); }
 function updateExtras(dt,pb,pc){
   P.gliding=false;
   if(P.onGround||P.swim) P.glideT=0;
-  { const sup=!!save.up.cape, cap=sup?120:170, maxT=sup?4:0.9; if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && L.id!=='hub' && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.gliding=true; P.capeSup=sup; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
+  { const sup=!!save.up.cape, cap=sup?130:170, maxT=sup?1.7:0.8;   /* planeo con aguante: no sirve para saltarse tramos enteros */ if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && L.id!=='hub' && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.vx=clamp(P.vx,-270,270); P.gliding=true; P.capeSup=sup; P.glideMax=maxT; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
   if(P.gliding && Math.random()<0.3) parts.push({x:P.x+P.w/2-P.face*18,y:P.y+14,vx:-P.face*40,vy:-30,life:0.35,max:0.35,color:'#8FD3FFcc',size:4,grav:0});
   if(!L.movers) return false;
   const pbx = P.crouch ? {x:P.x,y:P.y+26,w:P.w,h:P.h-26} : pb;
@@ -940,7 +940,7 @@ SPEAKERS.castillo=['Sr. Aburrido','#b9bccb'];
 EDEF.ficha={ai:'flutter',w:40,h:44,dh:58,col:'#d9dbe6',col2:'#9aa0b5',pose:e=>({rot:Math.sin(e.t*4)*0.25}),foot:6,sp:60};
 EDEF.reloj={ai:'bud',w:46,h:44,vx:-70,dh:62,col:'#9aa0b5',col2:'#E0245E',guard:e=>(e.mode==='alert'||e.mode==='charge')?1:0,foot:4};
 
-const CAST_D=5300;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
+const CAST_D=8300;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
 function makeCastillo(){
   const lv=baseLevel('castillo',7900+CAST_D), b=LB(lv), G=600;
   lv.camTop=-500; lv.music='castillo'; lv.bossMusic='boss_final'; lv.dirt=['#7d8091','#34363f']; lv.rock=['#7b7f90','#3f4250','#b9bccb']; lv.edge='#23252e'; lv.gfilt='grayscale(1) brightness(0.9)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40; lv.platTop=0.3;

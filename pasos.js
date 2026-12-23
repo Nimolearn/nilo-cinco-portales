@@ -31,4 +31,6 @@ const PASO_H=[];
   startLevel=function(id){ sl(id); placePasos(); };
   updateWorld=function(dt){ uw(dt); updatePasos(dt); };
   drawExtrasBack=function(){ deb(); drawPasos(); };
-  drawExtrasFront=function(){ df(); for(const h of PASO_H) hint(h[0],h[1],h[2]); PASO_H.length=0; }; }
+  drawExtrasFront=function(){ df(); for(const h of PASO_H) hint(h[0],h[1],h[2]); PASO_H.length=0;
+    /* aguante de la capa: barrita sobre Nilo mientras planea */
+    if(P.gliding && P.glideMax && !(L.bar&&L.bar.on)){ const k=clamp(1-(P.glideT||0)/P.glideMax,0,1), x=P.x+P.w/2-cam.x, y=P.y-cam.y-64; g.fillStyle='#23252ecc'; rr(x-32,y,64,10,5); g.fill(); g.fillStyle=k>0.35?'#7BD88F':'#FF7A5A'; rr(x-30,y+2,60*k,6,3); g.fill(); } }; }
