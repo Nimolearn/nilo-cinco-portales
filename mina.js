@@ -47,7 +47,7 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
   if(m.arrow){ m.arrow.t+=dt*3.4; if(m.arrow.t>=1){ const f=m.arrow.f; f.choice=m.arrow.s; m.arrow=null; Sfx.play('check'); m.flashC=f.choice===f.safe?'#8DE08A':'#FF8A7A'; m.msg={t:f.choice===f.safe?'¡Vía libre!':'Esa vía está cortada... ¡cambia!',life:1.2}; } }
   if(m.end<=0) for(const o of MINA_COURSE.obs){ const d=o.z-m.z;
     if(o.kind==='fork'){ if(o.done) continue; if(d<95 && d>7 && !m.arrow){ const s=pressed.left?-1:(pressed.right?1:0); if(s && s!==o.choice){ m.arrow={f:o,s,t:0}; Sfx.play('jump'); } }
-      if(d<=0){ o.done=true; const ch=o.choice===null?-o.safe:o.choice; m.swerve=ch*1.6; if(ch!==o.safe){ minaHurt(o.choice===null?'¡Vía cortada! Dispara a la diana de la vía libre':'¡Vía cortada!'); for(let i=0;i<24;i++) m.parts.push({x:rnd(-160,160),y:rnd(-200,0),vx:rnd(-300,300),vy:rnd(-400,-60),life:0.7,c:'#8d7bd6',s:rnd(4,9)}); if(mina&&m.dead>0) return; } else { Sfx.play('ok'); } }
+      if(d<=0){ o.done=true; const ch=o.choice===null?-o.safe:o.choice; m.swerve=ch*1.6; if(ch!==o.safe){ minaHurt(o.choice===null?'¡Vía cortada! En la bifurcación pulsa ← o → hacia el túnel azul':'¡Vía cortada!'); for(let i=0;i<24;i++) m.parts.push({x:rnd(-160,160),y:rnd(-200,0),vx:rnd(-300,300),vy:rnd(-400,-60),life:0.7,c:'#8d7bd6',s:rnd(4,9)}); if(mina&&m.dead>0) return; } else { Sfx.play('ok'); } }
       continue; }
     if(d>1.6||d<-1.6||o.hit===m) continue;
     const touch = o.kind==='beam' ? (m.duck<0.6 && m.y<1.3) : (o.kind==='gap' ? m.y<0.12 : (o.s<0 ? m.lean<0.4 : m.lean>-0.4));
@@ -99,7 +99,7 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   { const vg=g.createRadialGradient(W/2,H*0.52,H*0.34,W/2,H*0.52,H*0.95); vg.addColorStop(0,'rgba(8,5,22,0)'); vg.addColorStop(1,'rgba(8,5,22,0.78)'); g.fillStyle=vg; g.fillRect(-40,-40,W+80,H+80); }
   g.restore();
   drawHUD(); drawBanner();
-  if(fork && !fork.done){ const dd=fork.z-m.z; if(dd<95 && dd>7 && fork.choice!==fork.safe){ g.globalAlpha=0.75+0.25*Math.sin(gt*10); outlined(isTouch?'ELIGE VÍA  ◀  ▶':'ELIGE VÍA: dispara con ← o →',W/2,150,30,'#FFE9A6','#2a1450','center',7); g.globalAlpha=1; } }
+  if(fork && !fork.done){ const dd=fork.z-m.z; if(dd<95 && dd>7 && fork.choice!==fork.safe){ g.globalAlpha=0.75+0.25*Math.sin(gt*10); outlined(isTouch?'¡BIFURCACIÓN! Toca ◀ o ▶ para elegir túnel':'¡BIFURCACIÓN! Pulsa ← o → para elegir túnel',W/2,150,30,'#FFE9A6','#2a1450','center',7); g.globalAlpha=1; outlined('El túnel de luz azul está libre. El de luz roja está cortado',W/2,186,19,'#FFF6DE','#2a1450','center',5); } }
   if(m.msg){ g.globalAlpha=clamp(m.msg.life*3,0,1); outlined(m.msg.t,W/2,208,26,'#fff','#2a1450','center',6); g.globalAlpha=1; }
   if(m.end>0){ g.fillStyle='rgba(255,250,235,'+clamp((m.end-0.5)/0.9,0,1)+')'; g.fillRect(0,0,W,H); }
   if(m.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  E para volver a la plaza',W/2,H/2+30,22,C.cream,'center'); }
