@@ -1,3 +1,4 @@
+const WJ_VX=560;   /* velocidad del cruce de pared a pared */
 // Movimientos nuevos. Garras de pared (forja): Nilo se agarra a la pared al caer, resbala despacio y salta desde ella.
 // No se puede saltar dos veces seguidas desde el mismo lado: hay que alternar paredes o tocar el suelo.
 /* Ya no se compra en la forja (Jero, 23/12): es una habilidad de Nilo desde el principio. A quien la compró se le devuelven sus 100 gemas. */
@@ -12,14 +13,14 @@
     if(P._wjC && !P.onGround && pressed.jump && !(atWall && P._wallLast!==P._wall.dir)){ P._wjBuf=gt; delete pressed.jump; }
     if(P._wjC && atWall && P._wallLast!==P._wall.dir && gt-(P._wjBuf||-9)<0.45){ pressed.jump=true; P._wjBuf=-9; }
     if(claw && P._wall && gt-P._wall.t<0.2 && !P.onGround && (P.coyote||0)<=0 && pressed.jump && P._wallLast!==P._wall.dir && !P.pound && !(P.rolling>0)){ const d=P._wall.dir;
-      P._wallLast=d; P._wjT=0.2; P._wjC=true; P._wjS=gt; P._wjH=0; P._wjDir=-d; P.vy=-PHYS.jump*0.96; P.vx=-d*440; P.face=-d; P.sx=0.72; P.sy=1.32; P.flipT=0; P.jumpBuf=0; delete pressed.jump; P._wall=null;
+      P._wallLast=d; P._wjT=0.2; P._wjC=true; P._wjS=gt; P._wjH=0; P._wjDir=-d; P.vy=-PHYS.jump*0.96; P.vx=-d*WJ_VX; P.face=-d; P.sx=0.72; P.sy=1.32; P.flipT=0; P.jumpBuf=0; delete pressed.jump; P._wall=null;
       Sfx.play('jump'); burst(P.x+P.w/2+d*P.w/2,P.y+P.h*0.6,10,'#FFF6DE',200,0.3,4,0); floatText(P.x+P.w/2,P.y-26,'¡Salto de pared!',C.cream); }
     if(P._wjT>0){ P._wjT-=dt; lock=[keys.left,keys.right]; keys.left=keys.right=false; }
     const kj=keys.jump; if(P._wjC && !P.onGround && P.vy<0) keys.jump=true;   /* un toque basta: el salto de pared no se acorta al soltar */
     up(dt); keys.jump=kj;
     if(P._wjC && !P.onGround && !P.swim && P.vy<0) P.vy-=PHYS.grav*0.22*dt;   /* vuelo más flotante: cada salto gana altura de sobra */
-    if(lock){ keys.left=lock[0]; keys.right=lock[1]; if(P._wjT>0 && !P.onGround) P.vx=P._wjDir*440; }
-    if(P._wjC && !(P._wjT>0)){ const hit=P._wall && P._wall.dir===P._wjDir && gt-P._wall.t<0.06; if(P.onGround || P.swim || (!hit && gt-P._wjS>1.1) || (P._wjDir>0?keys.left:keys.right)) P._wjC=false; else { P.vx=P._wjDir*440; P.face=P._wjDir; if(hit){ if(!P._wjH) P._wjH=gt; if(P.vy>0 && gt-P._wjH<1.1){ P.vy=0; P.wallSlide=0.1; }   /* se agarra un instante; si no saltas, cae con su peso normal (Jero, 23/12) */ } } }
+    if(lock){ keys.left=lock[0]; keys.right=lock[1]; if(P._wjT>0 && !P.onGround) P.vx=P._wjDir*WJ_VX; }
+    if(P._wjC && !(P._wjT>0)){ const hit=P._wall && P._wall.dir===P._wjDir && gt-P._wall.t<0.06; if(P.onGround || P.swim || (!hit && gt-P._wjS>1.1) || (P._wjDir>0?keys.left:keys.right)) P._wjC=false; else { P.vx=P._wjDir*WJ_VX; P.face=P._wjDir; if(hit){ if(!P._wjH) P._wjH=gt; if(P.vy>0){ P.vy=Math.min(P.vy,(gt-P._wjH<1.6)?70:520); P.wallSlide=0.1; P.face=-P._wjDir; }   /* agarrado resbala despacio, mirando hacia fuera, listo para el siguiente salto */   /* se agarra un instante; si no saltas, cae con su peso normal (Jero, 23/12) */ } } }
     if(claw && P._wall && gt-P._wall.t<0.05 && !P.onGround && P.vy>170 && !P.pound && ((P._wall.dir>0&&keys.right)||(P._wall.dir<0&&keys.left))){ P.vy=170; P.face=P._wall.dir; P.wallSlide=0.1;
       if(Math.random()<0.5) parts.push({x:P.x+P.w/2+P._wall.dir*P.w/2,y:P.y+P.h*0.3+rnd(-8,8),vx:-P._wall.dir*rnd(10,50),vy:rnd(-60,-10),life:0.3,max:0.3,color:'#e9dfd0',size:rnd(2,4),grav:300}); }
     if(P.wallSlide>0) P.wallSlide-=dt; };
