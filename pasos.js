@@ -10,12 +10,12 @@ function placePasos(){ const T=L&&PASOS[L.world]; L.pasos=[]; if(!T||!L.solids) 
     for(let k=0;k<4;k++){ L.gems.push({x:x+34+k*44,y:G-20,got:false,t:k}); extra++; }
     for(let k=0;k<4;k++){ L.gems.push({x:x+PASO.lowW+34+(k%2)*44,y:G-34-Math.floor(k/2)*36,got:false,t:k}); extra++; }
     L.secretZones.push({x:x+PASO.lowW+20,y:G-100,w:PASO.chW-40,h:100,id:'paso'+i});
-    hidChestAdd(x+PASO.lowW+PASO.chW-74,G,'paso'+i);
-    L.pasos.push({x,G,gate,lever:{x:x+(d[2]||-190),on:false,near:false},open:0}); });
+    const hc=hidChestAdd(x+PASO.lowW+PASO.chW-74,G,'paso'+i); hc.hide=true;   /* el cofre no existe hasta tirar de la palanca */
+    L.pasos.push({x,G,gate,hc,lever:{x:x+(d[2]||-190),on:false,near:false},open:0}); });
   L.totalGems=(L.totalGems||0)+extra; }
 function updatePasos(dt){ if(!L||!L.pasos) return; const px=P.x+P.w/2;
   for(const p of L.pasos){ const lv=p.lever; lv.near=Math.abs(px-lv.x)<60 && Math.abs((P.y+P.h)-p.G)<60;
-    if(lv.near && !lv.on && pressed.act){ lv.on=true; Sfx.play('open'); addShake(3); banner={title:'¡La reja se levanta!',sub:'Agáchate (↓) y entra gateando',t:3.2}; }
+    if(lv.near && !lv.on && pressed.act){ lv.on=true; if(p.hc){ p.hc.hide=false; burst(p.hc.x+32,p.hc.y+20,18,'#FFD86B',240,0.6,4,300); } Sfx.play('open'); addShake(3); banner={title:'¡La reja se levanta!',sub:'Agáchate (↓) y entra gateando',t:3.2}; }
     if(lv.on && p.open<1){ p.open=Math.min(1,p.open+dt*1.6); if(p.open>=1){ const i=L.solids.indexOf(p.gate); if(i>=0) L.solids.splice(i,1); } } } }
 function drawPasos(){ if(!L||!L.pasos) return;
   for(const p of L.pasos){ const x=p.x-cam.x, gy=p.G-cam.y; if(x<-400||x>W+700) continue;
@@ -32,12 +32,12 @@ function drawPasosLever(){ if(!L||!L.pasos) return;
       if(lv.near && !lv.on) PASO_H.push([lx,gy-128,'Tecla E: tirar de la palanca']); else if(!lv.on && Math.abs((P.x+P.w/2)-p.x)<70 && Math.abs(P.y+P.h-p.G)<40) PASO_H.push([x+10,gy-150,'Reja cerrada: busca una palanca cerca']); else if(lv.on && p.open>=1 && Math.abs((P.x+P.w/2)-(p.x-30))<90 && !P.tun) PASO_H.push([x+20,gy-190,'Mantén ↓ y camina para gatear por el hueco']); }  } }
 /* Cofre del tesoro de las zonas escondidas (pasos y bajos): el premio de llegar al fondo. */
 const HID_PREMIO=40;
-function hidChestAdd(x,fy,id){ (L.hidChests=L.hidChests||[]).push({x,y:fy-52,w:64,h:52,fy,id,open:false,t:0}); }
+function hidChestAdd(x,fy,id){ const c={x,y:fy-52,w:64,h:52,fy,id,open:false,t:0}; (L.hidChests=L.hidChests||[]).push(c); return c; }
 function hidChestUpdate(dt){ if(!L||!L.hidChests||scene!=='play') return; const pb={x:P.x,y:P.y,w:P.w,h:P.h};
-  for(const c of L.hidChests){ c.t+=dt; if(c.open||!ov(pb,c)) continue; c.open=true; c.t=0; const key=(L.world||L.id)+'_cofre_'+c.id, had=!!(save.secrets&&save.secrets[key]), n=had?10:HID_PREMIO; (save.secrets=save.secrets||{})[key]=true; run.bonus=(run.bonus||0)+n; run.gemPulse=1; run.secret=true; persist();
+  for(const c of L.hidChests){ c.t+=dt; if(c.hide||c.open||!ov(pb,c)) continue; c.open=true; c.t=0; const key=(L.world||L.id)+'_cofre_'+c.id, had=!!(save.secrets&&save.secrets[key]), n=had?10:HID_PREMIO; (save.secrets=save.secrets||{})[key]=true; run.bonus=(run.bonus||0)+n; run.gemPulse=1; run.secret=true; persist();
     const cx=c.x+c.w/2; Sfx.play('open'); Sfx.play('win'); addShake(6); flash=0.2; burst(cx,c.y,30,'#FFD86B',340,0.7,5,500); floatText(cx,c.y-40,'+'+n+' gemas',C.sun);
     if(!had) banner={title:'¡TESORO ESCONDIDO!',sub:'El cofre del túnel guardaba '+n+' gemas',t:3}; } }
-function hidChestDraw(){ if(!L||!L.hidChests) return; for(const c of L.hidChests){ const cx=c.x+c.w/2-cam.x, fy=c.fy-cam.y; if(cx<-100||cx>W+100) continue; const im=c.open&&ok(IMG.chest_open)?IMG.chest_open:IMG.chest;
+function hidChestDraw(){ if(!L||!L.hidChests) return; for(const c of L.hidChests){ const cx=c.x+c.w/2-cam.x, fy=c.fy-cam.y; if(c.hide||cx<-100||cx>W+100) continue; const im=c.open&&ok(IMG.chest_open)?IMG.chest_open:IMG.chest;
     const gl=g.createRadialGradient(cx,fy-30,4,cx,fy-30,90); gl.addColorStop(0,'rgba(255,216,107,0.38)'); gl.addColorStop(1,'rgba(255,216,107,0)'); g.fillStyle=gl; g.fillRect(cx-90,fy-110,180,120);
     spr(im,cx,fy+4,c.open?78:66,false,1,1+(c.open?0:Math.sin(gt*3)*0.02)); if(!c.open){ for(let i=0;i<3;i++){ const t=(gt*0.8+i/3)%1; g.globalAlpha=1-t; drawStar(cx+Math.sin(i*2.1+gt)*28,fy-56-t*40,4); } g.globalAlpha=1; } } }
 const PASO_H=[];

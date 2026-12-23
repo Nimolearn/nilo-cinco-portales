@@ -711,7 +711,11 @@ function updateWorld(dt){ if(typeof updateCages==='function') updateCages(dt);
     if(Math.hypot(sh.x-(P.x+P.w/2),sh.y-(P.y+P.h/2))<28){ L.shots.splice(i,1); if(P.rolling>0) burst(sh.x,sh.y,8,C.cream,200); else hurtPlayer(sh.x,'seed'); } }
   if(updateExtras(dt,pb,pc)) return;
   // cofres
-  for(const ch of L.chests){ ch.t+=dt; if(ch.state==='closed' && ov(pb,ch)){ if(ch.hidden && !run.secret){ run.secret=true; floatText(ch.x+30,ch.y-60,'¡Zona secreta!',C.mint); }
+  for(const ch of L.chests){ ch.t+=dt; const ck=(L.world||L.id)+'_'+ch.qid;
+    if(ch.state==='open' && !ch.savedOk){ ch.savedOk=true; (save.chok=save.chok||{})[ck]=true; persist(); }
+    /* pregunta ya acertada otra vez: no salta sola, se repite solo si pulsas E */
+    if(ch.state==='closed' && ov(pb,ch) && save.chok && save.chok[ck] && !ch.again){ if(pressed.act){ delete pressed.act; ch.again=true; } else { if(typeof PASO_H!=='undefined') PASO_H.push([ch.x+30-cam.x,ch.y-cam.y-78,isTouch?'Ya la acertaste. Pulsa acción para repetirla':'Ya la acertaste. Tecla E: repetir la pregunta']); continue; } }
+    if(ch.state==='closed' && ov(pb,ch)){ if(ch.hidden && !run.secret){ run.secret=true; floatText(ch.x+30,ch.y-60,'¡Zona secreta!',C.mint); }
       openQuestion(ch.qid,{type:'chest',chest:ch}); return; } }
   // zona secreta
   if(L.secretZones) for(const z of L.secretZones){ if(!L.secretFound[z.id] && ov(pb,z)){ L.secretFound[z.id]=true; run.secret=true; (save.secrets=save.secrets||{})[(L.world||L.id)+'_'+z.id]=true; persist(); floatText(P.x,P.y-40,'¡Zona secreta!',C.mint); Sfx.play('check'); } }

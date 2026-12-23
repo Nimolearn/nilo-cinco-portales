@@ -15,13 +15,13 @@ function bajoPlace(){ const D=L&&BAJOS[L.world]; L.bajo=null; if(!D||!L.solids) 
   const B=L.bajo={G,x0,x1,sx,fy,lid,open:false,k:0,ghost:{x:S.x,y:S.y,w:S.w,h:S.h},lever:{x:x0+(D.lever||-110),on:false,near:false},off:0,camK:0}; let extra=0;
   for(let i=0;i<4;i++){ L.gems.push({x:x0+BJ.RW+34+i*50,y:fy-20,got:false,t:i*0.3}); extra++; }
   for(let i=0;i<4;i++){ L.gems.push({x:x0+BJ.RW+BJ.TW+34+(i%2)*46,y:fy-30-Math.floor(i/2)*38,got:false,t:i*0.3}); extra++; }
-  if(typeof hidChestAdd==='function') hidChestAdd(x1-84,fy,'bajo');
+  if(typeof hidChestAdd==='function'){ B.hc=hidChestAdd(x1-84,fy,'bajo'); B.hc.hide=true; }
   L.totalGems=(L.totalGems||0)+extra;
   L.secretZones.push({x:x0+BJ.RW+BJ.TW+20,y:fy-BJ.CH,w:BJ.CW-40,h:BJ.CH,id:'bajo'});
   if(L.dark && L.lights){ const r=(L.lights[0]&&L.lights[0].r)||230; L.lights.push({x:x0+130,y:fy-60,r,on:false,t:0,bajo:true}); L.lights.push({x:x0+BJ.RW+BJ.TW+100,y:fy-50,r,on:false,t:0,bajo:true}); } }
 function bajoUpdate(dt){ const B=L&&L.bajo; if(!B||scene!=='play') return; const lv=B.lever, px=P.x+P.w/2;
   lv.near=Math.abs(px-lv.x)<60 && Math.abs((P.y+P.h)-B.G)<60;
-  if(lv.near && !lv.on && pressed.act){ delete pressed.act; lv.on=true; B.open=true; const i=L.solids.indexOf(B.lid); if(i>=0) L.solids.splice(i,1); if(L.lights) for(const l of L.lights) if(l.bajo) l.on=true;
+  if(lv.near && !lv.on && pressed.act){ delete pressed.act; lv.on=true; B.open=true; if(B.hc) B.hc.hide=false; const i=L.solids.indexOf(B.lid); if(i>=0) L.solids.splice(i,1); if(L.lights) for(const l of L.lights) if(l.bajo) l.on=true;
     const cx=B.sx+BJ.SH/2; Sfx.play('open'); Sfx.play('slam'); addShake(8); burst(cx,B.G+6,22,'#b9a58f',300,0.6,5,800); banner={title:'¡Se abre una trampilla!',sub:'Baja y gatea por el túnel: mantén ↓ y camina',t:3.4}; }
   if(B.open && B.k<1) B.k=Math.min(1,B.k+dt*3); }
 function bajoCarve(x,yt){ g.beginPath(); g.rect(x,yt,BJ.RW,BJ.RH+2); g.rect(x+BJ.RW-1,yt+BJ.RH-BJ.TH,BJ.TW+2,BJ.TH+2); g.rect(x+BJ.RW+BJ.TW,yt+BJ.RH-BJ.CH,BJ.CW,BJ.CH+2); }
