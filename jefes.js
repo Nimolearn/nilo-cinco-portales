@@ -35,7 +35,7 @@ function jfSpawn(b){ const X=jfX(b), kd=jfKind(b), D=JF[kd], gy=jfGy(b); const m
 function jfHelpers(b,dt){ const X=jfX(b), kd=jfKind(b);
   for(let i=X.hl.length-1;i>=0;i--){ const e=X.hl[i];
     if(e.alive && (e.y>jfGy(b)+500 || e.x<b.arenaL-260 || e.x>b.arenaR+260)){ const k=L.enemies.indexOf(e); if(k>=0) L.enemies.splice(k,1); X.hl.splice(i,1); continue; }
-    if(!e.alive){ if(!e._paid){ e._paid=true; if(P.hearts<P.maxHearts){ P.hearts++; floatText(e.x+e.w/2,e.y-46,'+1 corazón',C.coral); Sfx.play('check'); } else { run.bonus=(run.bonus||0)+2; run.gemPulse=1; floatText(e.x+e.w/2,e.y-46,'+2 gemas','#9fe6ff'); } }
+    if(!e.alive){ if(!e._paid){ e._paid=true; if(P.hearts<P.maxHearts){ P.hearts++; floatText(e.x+e.w/2,e.y-46,'+1 corazón',C.coral); Sfx.play('heart'); } else { run.bonus=(run.bonus||0)+2; run.gemPulse=1; floatText(e.x+e.w/2,e.y-46,'+2 gemas','#9fe6ff'); } }
       if(e.squash>2.6){ const k=L.enemies.indexOf(e); if(k>=0) L.enemies.splice(k,1); X.hl.splice(i,1); } } }
   const lv=jfLv(b); if(b.phase<(lv===0?3:2) || !b.asked || !jfFighting(b)) return;
   const max=(b.phase>=3&&lv>=2)?2:1, alive=X.hl.filter(e=>e.alive).length; X.callT-=dt;

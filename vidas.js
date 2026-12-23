@@ -6,7 +6,7 @@ function vidasPlace(){ if(!L||L.id==='hub'||!L.checkpoints) return; L.vidas=[]; 
   for(const i of idx){ const c=cps[i]; const gy=(c.gy!==undefined?c.gy:(c.y!==undefined?c.y+90:L.ground)); L.vidas.push({x:c.x+95,y:gy-120,t:i,got:false}); } }
 function vidasUpdate(dt){ if(!L||!L.vidas) return; const pb={x:P.x,y:P.y,w:P.w,h:P.h};
   for(const v of L.vidas){ if(v.got) continue; v.t+=dt; if(v.vy!==undefined){ v.vy+=900*dt; v.y+=v.vy*dt; if(v.y>=v.fy){ v.y=v.fy; delete v.vy; } }
-    if(ov(pb,{x:v.x-24,y:v.y-24,w:48,h:48})){ v.got=true; Sfx.play('check'); burst(v.x,v.y,22,'#FF6B7A',280,0.6,5,300);
+    if(ov(pb,{x:v.x-24,y:v.y-24,w:48,h:48})){ v.got=true; Sfx.play('heart'); burst(v.x,v.y,22,'#FF6B7A',280,0.6,5,300);
       if(P.hearts<P.maxHearts && !window.NILO_PRUEBA){ P.hearts++; floatText(v.x,v.y-40,'+1 corazón',C.coral); } else { for(let i=0;i<3;i++) spawnGemPop(v.x+rnd(-20,20),v.y,true); floatText(v.x,v.y-40,'Vida llena: +3 gemas',C.sun); } } } }
 function vidasDraw(){ if(!L||!L.vidas) return; const im=IMG.hud_heart;
   for(const v of L.vidas){ if(v.got) continue; const x=v.x-cam.x, y=v.y-cam.y+Math.sin(v.t*3)*6; if(x<-60||x>W+60) continue; const s=44*(1+Math.sin(v.t*6)*0.06);
