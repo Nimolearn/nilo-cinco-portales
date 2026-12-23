@@ -1168,7 +1168,7 @@ function drawPlayer(){
       if(P._cw!==fi){ P._cw=fi; if(fi%2===0) dust(P.x+P.w/2-P.face*22,P.y+P.h,-P.face); } } }
   else if(Math.abs(P.vx)>40 && !P.cartOn){ const fi=Math.floor(P.runPh)%8; if(ok(IMG['nilo_r'+fi])){ fr='nilo_r'+fi; runF=true; } else fr='nilo_run'; if(fi%4===0 && P.lastStep!==fi){ P.lastStep=fi; dust(P.x+P.w/2-P.face*14,P.y+P.h,P.face); } }
   else bob=Math.sin(gt*3)*1.5;
-  const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?(P.tun?46:54):(fr.startsWith('nilo_crawl')?(P.tun?48:60):(fr.startsWith('nilo_swim')?[70,71,81,71][P.swF||0]:(fr==='nilo_dive'?122:(runF?100:88)))));
+  const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?54:(fr.startsWith('nilo_crawl')?60:(fr.startsWith('nilo_swim')?[70,71,81,71][P.swF||0]:(fr==='nilo_dive'?122:(runF?100:88)))));
   if(P.spin>0){ fr='nilo_roll'; rot=gt*30; g.strokeStyle='#BFF3FFaa'; g.lineWidth=4; for(let k=0;k<3;k++){ g.beginPath(); g.arc(cx,foot-44,52+k*8,gt*12+k*2,gt*12+k*2+2.2); g.stroke(); } }
   P.capeK=lerp(P.capeK||0,P.gliding?1:0,0.25);
   let hh2=0; const plain=!P.swim && P.rolling<=0 && !(P.spin>0) && !P.pound && !(P.inv>1.0);
