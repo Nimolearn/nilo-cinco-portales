@@ -66,7 +66,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   if(m.archNear && !m.npc.some(n=>n.near)) hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris');
   drawHUD();   /* las mismas barras de la plaza: orbes, cartas y gemas */
   { const title='Mercado de la plaza'; g.font=`800 22px ${FONT_T}`; const tw=g.measureText(title).width+56; if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,W-tw-18,50,tw,50); else { g.fillStyle='#1F1B5Cdd'; rr(W-tw-18,50,tw,50,18); g.fill(); } outlined(title,W-18-tw/2,75,22,'#FFF6DE','#3B2416','center',6); }
-  text('ESC  ·  volver a la plaza',W/2,H-16,15,'#ffffffcc','center');
+  hint(W/2,H-20,'ESC  ·  Volver a la plaza');
   drawSoundBtns();
   if(m.fade>0){ g.fillStyle=`rgba(255,246,222,${clamp(m.fade,0,1)})`; g.fillRect(0,0,W,H); } }
 { const u0=extrasUpdate, r0=extrasRender;
