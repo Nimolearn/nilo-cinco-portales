@@ -22,7 +22,9 @@ function freeCage(c){ c.open=true; c.pop=1; cagesOf(L.world)[c.i]=1; const n=cag
   Sfx.play('crate'); Sfx.play('card'); addShake(8); const cx=c.x+c.w/2, cy=c.y+c.h/2; burst(cx,cy,22,'#FFF3A6',320,0.7,5,500); burst(cx,cy,10,'#8a6a4a',260,0.6,5,900);
   floatText(cx,c.y-34,'¡Chispita libre!  '+n+' de 3',C.sun); floatText(cx,c.y-8,'+10 gemas','#9fe6ff');
   L.freed.push({k:c.i,x:cx,y:cy,vx:0,vy:-260,t:0,ph:Math.random()*6});
-  if(n>=3){ P.dance=6.0; P.danceMus=true; Sfx.music('dance'); run.cagesAll=true; Sfx.play('win'); banner={title:'¡Las tres chispitas!',sub:'Nilo no puede evitarlo: ¡a bailar!',t:3}; save.wallet+=30; persist(); } }
+  if(n>=3){ P.danceWait=true; run.cagesAll=true; Sfx.play('win'); save.wallet+=30; persist(); } }
+/* El baile espera a que Nilo esté a salvo: nunca en una persecución, una pelea, con la lava subiendo o con un bicho cerca */
+function danceSafe(){ if(!P.onGround || P.inv>0 || P.swim) return false; if(L.chase && (L.chase.active || L.chase.restart>0)) return false; if(L.chase && L.chase.roll && Math.abs((L.chase.x||-1e9)-P.x)<1000) return false; if(L.boss && L.boss.state!=='sleep' && !L.boss.dead) return false; if(L.rise && L.rise.active) return false; if(L.wall && L.wall.on) return false; const px=P.x+P.w/2; for(const e of L.enemies||[]) if(e.alive && Math.abs(e.x+e.w/2-px)<360 && Math.abs(e.y-P.y)<260) return false; for(const z of L.hazards||[]) if(Math.abs(z.x+z.w/2-px)<z.w/2+200 && Math.abs(z.y-P.y)<360) return false; if(typeof L.momias!=='undefined' && L.momias && L.momias.some && L.momias.some(m=>Math.abs(m.x-px)<700)) return false; return true; }
 function updateCages(dt){ if(!L.cages) return; const pcx=P.x+P.w/2, pcy=P.y+P.h/2;
   for(const c of L.cages){ c.t+=dt; if(c.pop>0) c.pop=Math.max(0,c.pop-dt*2.4); if(c.shake>0) c.shake-=dt; if(c.open) continue;
     const d=Math.hypot(c.x+c.w/2-pcx,c.y+c.h/2-pcy); c.near=d<300; if(c.near && !c.said){ c.said=true; c.cry=2.4; c.line=CAGE_HELP[(c.i+Math.floor(gt))%CAGE_HELP.length]; Sfx.play('select'); } if(!c.near && d>520) c.said=false; if(c.cry>0) c.cry-=dt;
@@ -32,6 +34,7 @@ function updateCages(dt){ if(!L.cages) return; const pcx=P.x+P.w/2, pcy=P.y+P.h/
   // las chispitas libres siguen a Nilo en fila, revoloteando
   L.freed.forEach((f,i)=>{ f.t+=dt; const tx=pcx-P.face*(46+i*34), ty=P.y-26-i*10+Math.sin(gt*4+f.ph)*10; const k=Math.min(1,dt*(f.t<0.5?2:4.2)); if(f.t<0.35){ f.y+=f.vy*dt; f.vy+=600*dt; } else { f.x=lerp(f.x,tx,k); f.y=lerp(f.y,ty,k); }
     if(Math.random()<dt*7) parts.push({x:f.x,y:f.y+8,vx:rnd(-20,20),vy:rnd(10,50),life:0.5,max:0.5,color:['#FFF3A6','#FFC1D6','#BFE9FF'][f.k%3],size:rnd(2,4),grav:0}); });
+  if(P.danceWait && scene==='play' && danceSafe()){ P.danceWait=false; P.dance=6.0; P.danceMus=true; Sfx.music('dance'); banner={title:'¡Las tres chispitas!',sub:'Nilo no puede evitarlo: ¡a bailar!',t:3}; }
   if(P.danceMus && P.dance<=0.05){ P.danceMus=false; if(scene==='play') Sfx.music(L.music||'forest'); }
   if(P.dance>0){ P.dance-=dt; P.vx=0; keys.left=keys.right=false; if(Math.random()<dt*14) burst(pcx+rnd(-60,60),P.y-rnd(0,60),1,['#FFC93C','#5BD6A0','#FF7A7E','#6CC4FF','#C9A2FF'][Math.floor(Math.random()*5)],160,0.8,5,300); } }
 function drawCages(){ if(!L.cages) return;

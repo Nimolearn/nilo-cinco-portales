@@ -374,7 +374,7 @@ function startLevel(id){
   parts=[]; rings=[]; floaters=[];
   cam.x = clamp(P.x-W*0.35,0,L.w-W); cam.y=0;
   if(WD){
-    run = {gems:0, cards:0, time:0, falls:0, secret:false, cardsGot:{}, answered:{}}; P.ammo=AMMO_MAX; P.charge=0; P.dance=0; if(typeof placeCages==='function') placeCages();
+    run = {gems:0, cards:0, time:0, falls:0, secret:false, cardsGot:{}, answered:{}}; P.ammo=AMMO_MAX; P.charge=0; P.dance=0; P.danceWait=false; if(typeof placeCages==='function') placeCages();
     banner = {title:'Mundo '+WD.n, sub:WD.name, t:3.2};
     Sfx.music(L.music||'forest');
     worldIntro(id);
