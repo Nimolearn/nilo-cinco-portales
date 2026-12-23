@@ -119,7 +119,7 @@ function puzGrid(){ const D=PZ.D; if(D.type==='rueda') return {T:1,x0:0,y0:0,col
   const n=D.set.length, T=150; return {T,x0:640-n*T/2,y0:372,cols:n,rows:1}; }
 function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=dx; if(PZ.wall.includes(tx+','+ty)) return false;
   const s=PZ.st.find(s=>s.x===tx&&s.y===ty);
-  if(s){ const bx=tx+dx, by=ty+dy; if(PZ.wall.includes(bx+','+by) || PZ.st.some(o=>o.x===bx&&o.y===by)){ Sfx.play('ko'); return false; } s.x=bx; s.y=by; Sfx.play('crate'); if(PZ.pl.some(p=>p.x===bx&&p.y===by)) Sfx.play('check'); }
+  if(s){ const bx=tx+dx, by=ty+dy; if(PZ.wall.includes(bx+','+by) || PZ.st.some(o=>o.x===bx&&o.y===by)){ Sfx.play('ko'); return false; } s.x=bx; s.y=by; Sfx.play('stone'); if(PZ.pl.some(p=>p.x===bx&&p.y===by)) Sfx.play('check'); }
   n.x=tx; n.y=ty; PZ.moves++; return true; }
 function puzAct(i){ const D=PZ.D;
   if(D.type==='tubos'){ if(PZ.linked) return; const c=PZ.tub[i]; c.r=(c.r+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); puzTubosFlow(); if(PZ.linked) Sfx.play('power'); return; }

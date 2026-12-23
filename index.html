@@ -234,7 +234,7 @@ const Sfx = (()=>{
   const MON_AS={fbat:'bat',gbat:'bat',sbat:'bat',sala:'ember',hop:'bolin',mole:'topo',slide:'pingu',flutter:'bat',hang:'bat'};
   const BOSSV={bosque:[150,'sawtooth',900,9],lago:[125,'sine',1400,7],volcan:[82,'sawtooth',520,15],cumbre:[105,'triangle',1100,6],gruta:[135,'sawtooth',600,22],castillo:[175,'square',700,5]};
   /* Sonidos grabados: assets/sfx/lista.json nombra los mp3 que hay. El que exista sustituye (o acompaña) al de código; el que falte, suena el de código. */
-  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',liana:'liana',crate:'caja',fall:'nilo_caida'};
+  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',liana:'liana',crate:'caja',stone:'piedra_golpe',fall:'nilo_caida'};
   try{ fetch('assets/sfx/lista.json').then(r=>r.ok?r.json():[]).then(l=>{ for(const n of l){ const a=new Audio('assets/sfx/'+n+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ REC[n]=a; },{once:true}); } }).catch(()=>{}); }catch(e){}
   function rec(n,vol=1){ const a=REC[n]; if(!a) return false; if(muted) return true; try{ const c=a.cloneNode(); c.volume=Math.max(0,Math.min(1,0.75*sVol*vol)); c.play().catch(()=>{}); }catch(e){} return true; }
   const monT={};
@@ -264,6 +264,7 @@ const Sfx = (()=>{
     spring:()=>{ v(170,0.32,0.2,0,'sine',680,0.006); v(340,0.2,0.06,0,'triangle',900); },
     boss:()=>{ v(82,0.7,0.26,0,'sine',-26,0.03); v(123,0.6,0.1,0,'triangle',-30,0.03); nz(0.55,0.16,0,'lowpass',240); },
     slam:()=>{ thud(78,0.34,0.4); nz(0.26,0.2,0,'lowpass',900); },
+    stone:()=>{ thud(78,0.34,0.4); nz(0.26,0.2,0,'lowpass',900); },
     win:()=>{ [523,659,784,659,784,1047].forEach((f,i)=>{ mar(f,0.36,0.18,i*0.12); }); bell(1047,1.2,0.12,0.72); bell(1568,1.2,0.08,0.72); },
     portal:()=>{ v(180,0.7,0.16,0,'sine',900,0.05); bell(880,0.9,0.07,0.25); },
     crack:()=>{ nz(0.012+Math.random()*0.02,0.16+Math.random()*0.2,0,'highpass',1800+Math.random()*2500,0.7); },

@@ -43,7 +43,7 @@ function c2Falls(lv,dt){ const pb={x:P.x,y:P.y,w:P.w,h:P.h};
   for(const f of lv.falls){ f.t+=dt; const top=f.gy-FALL.drop-FALL.s;
     if(f.st==='hang'){ f.y=top; f.a=Math.min(1,f.a+dt*2.5); if((f.t+f.ph)%FALL.per>FALL.per-0.9){ f.st='warn'; f.w=0.9; } }
     else if(f.st==='warn'){ f.w-=dt; if(f.w<=0){ f.st='fall'; f.vy=0; } }
-    else if(f.st==='fall'){ f.vy+=PHYS.grav*dt; f.y+=f.vy*dt; if(f.y>=f.gy-FALL.s){ f.y=f.gy-FALL.s; f.st='land'; f.w=0.7; if(Math.abs(f.x-(P.x+P.w/2))<700){ Sfx.play('slam'); addShake(5); } burst(f.x,f.gy,12,'#b9bccb',220,0.5,5,700); }
+    else if(f.st==='fall'){ f.vy+=PHYS.grav*dt; f.y+=f.vy*dt; if(f.y>=f.gy-FALL.s){ f.y=f.gy-FALL.s; f.st='land'; f.w=0.7; if(Math.abs(f.x-(P.x+P.w/2))<700){ Sfx.play('stone'); addShake(5); } burst(f.x,f.gy,12,'#b9bccb',220,0.5,5,700); }
       else if(P.inv<=0 && ov(pb,{x:f.x-FALL.s/2+8,y:f.y+8,w:FALL.s-16,h:FALL.s-8})) hurtPlayer(f.x,'enemy'); }
     else if(f.st==='land'){ f.w-=dt; if(f.w<0.35) f.a=Math.max(0,f.w/0.35); if(f.w<=0){ f.st='hang'; f.a=0; burst(f.x,f.gy-30,10,'#8d91a3',180,0.5,5,500); } } } }
 function c2DrawFalls(lv){ const im=IMG.c2_fall, hk=IMG.gancho; if(!ok(im)) return;
@@ -73,15 +73,15 @@ function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2; if(lv.falls) c2Falls(lv,dt)
     const cyc=k.n*k.iv+0.62+0.5; k.t+=dt; const c=k.t%cyc; const step=c<k.n*k.iv?Math.floor(c/k.iv):(c<k.n*k.iv+0.62?k.n:k.n+1);
     if(step!==k.step){ k.step=step; if(step<k.n) c2Beep(420); else if(step===k.n) c2Beep(880); }
     k.green=step===k.n; k.lit=step<k.n && (c%k.iv)<k.iv*0.55;
-    if(pressed.up){ if(k.green){ k.done=true; Sfx.play('ok'); Sfx.play('slam'); addShake(6); floatText(k.x,G-200,'¡Cerrojo abierto!','#8DE08A'); burst(k.x+22,G-170,18,'#8DE08A',260); }
-      else { k.boom=0.9; k.t=0; k.step=-1; Sfx.play('slam'); addShake(10); burst(k.x-10,G-150,22,'#FF5A4A',320); hurtPlayer(k.x+40,'enemy'); floatText(k.x-40,G-210,'¡En rojo no! Espera al verde',C.cream); } } }
+    if(pressed.up){ if(k.green){ k.done=true; Sfx.play('ok'); Sfx.play('stone'); addShake(6); floatText(k.x,G-200,'¡Cerrojo abierto!','#8DE08A'); burst(k.x+22,G-170,18,'#8DE08A',260); }
+      else { k.boom=0.9; k.t=0; k.step=-1; Sfx.play('stone'); addShake(10); burst(k.x-10,G-150,22,'#FF5A4A',320); hurtPlayer(k.x+40,'enemy'); floatText(k.x-40,G-210,'¡En rojo no! Espera al verde',C.cream); } } }
   // ---- palanca, reja y muro ----
   const lev=lv.lever, w=lv.wall, gt2=lv.gate2; w.solid.x=w.x-120; lev.near=Math.abs(px-lev.x)<60 && Math.abs((P.y+P.h)-G)<60;
-  if(lev.near && pressed.act && !lev.on){ lev.on=true; w.on=true; w.x=w.x0; Sfx.play('slam'); addShake(8); banner={title:'¡CORRE!',sub:'El muro avanza y las prensas no esperan',t:1.6}; }
+  if(lev.near && pressed.act && !lev.on){ lev.on=true; w.on=true; w.x=w.x0; Sfx.play('stone'); addShake(8); banner={title:'¡CORRE!',sub:'El muro avanza y las prensas no esperan',t:1.6}; }
   if(lev.on && gt2.open<1){ gt2.open=Math.min(1,gt2.open+dt*1.4); gt2.solid.y=G-330+gt2.open*340; if(gt2.open>=1) gt2.solid.h=0; }
   if(w.on){ w.x+=w.v*dt; if(Math.random()<0.5) parts.push({x:w.x+70,y:G-rnd(0,20),vx:rnd(20,120),vy:rnd(-160,-40),life:0.5,max:0.5,color:'#b9bccb',size:rnd(3,7),grav:500});
-    if(px<w.x+78 && P.x>w.x0-200){ w.on=false; w.x=w.x0; lev.on=false; gt2.open=0; gt2.solid.y=G-330; gt2.solid.h=330; addShake(14); Sfx.play('slam'); hurtPlayer(px+60,'enemy'); if(scene==='play'){ P.reset(lev.x-120,G-60); P.inv=1.2; floatText(P.x,P.y-40,'El muro te alcanzó. Otra vez',C.cream); } }
-    else if(w.x>gt2.x-90){ w.on=false; addShake(10); Sfx.play('slam'); } }
+    if(px<w.x+78 && P.x>w.x0-200){ w.on=false; w.x=w.x0; lev.on=false; gt2.open=0; gt2.solid.y=G-330; gt2.solid.h=330; addShake(14); Sfx.play('stone'); hurtPlayer(px+60,'enemy'); if(scene==='play'){ P.reset(lev.x-120,G-60); P.inv=1.2; floatText(P.x,P.y-40,'El muro te alcanzó. Otra vez',C.cream); } }
+    else if(w.x>gt2.x-90){ w.on=false; addShake(10); Sfx.play('stone'); } }
 }
 function c2Stone(x,y,w,h,r){ const gr=g.createLinearGradient(x,y,x+w,y+h); gr.addColorStop(0,'#b9bccb'); gr.addColorStop(0.5,'#8d91a3'); gr.addColorStop(1,'#5e6172'); g.fillStyle=gr; g.strokeStyle='#23252e'; g.lineWidth=5; rr(x,y,w,h,r); g.fill(); g.stroke();
   g.save(); rr(x,y,w,h,r); g.clip(); g.strokeStyle='#23252e55'; g.lineWidth=2.5; const bh=46; for(let yy=y+bh,row=0; yy<y+h; yy+=bh,row++){ g.beginPath(); g.moveTo(x,yy+((row*7)%5)); g.lineTo(x+w,yy+((row*3)%4)); g.stroke(); for(let xx=x+(row%2?24:50); xx<x+w; xx+=58){ g.beginPath(); g.moveTo(xx,yy-bh); g.lineTo(xx+3,yy); g.stroke(); } }
