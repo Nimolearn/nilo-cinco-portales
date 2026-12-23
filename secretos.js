@@ -48,21 +48,31 @@ function secUpdate(pound0){ const S=L&&L.sec; if(!S||scene!=='play') return; con
 // ---- dibujo ----
 function secRoom(x,y,w,h){ const n=14; g.beginPath(); for(let i=0;i<=n;i++){ const k=i/n; g.lineTo(x+k*w, y+Math.sin(i*2.7)*5+ (i%2?4:0)); } for(let i=0;i<=5;i++){ const k=i/5; g.lineTo(x+w-Math.sin(i*1.9)*5-(i%2?4:0), y+k*h); } g.lineTo(x+w,y+h); g.lineTo(x,y+h); for(let i=5;i>=0;i--){ const k=i/5; g.lineTo(x+Math.sin(i*2.3)*5+(i%2?4:0), y+k*h); } g.closePath(); }
 // Mapa de secretos (se compra a Piskis en el Mercado): señal que lleva a la cueva escondida del mundo
-function secMapDraw(){ const S=L&&L.sec; if(!S || !(save.up&&save.up.mapa) || S.open || (save.secrets&&save.secrets[L.world+'_cueva'])) return; const wx=S.sx+SEC_SH/2, sx=wx-cam.x, sy=S.G-cam.y, pu=1+Math.sin(gt*5)*0.08;
+function secMapDraw(){ const S=L&&L.sec; if(!S || !(typeof mapaHas==='function'?mapaHas(L.world):(save.up&&save.up.mapa)) || S.open || (save.secrets&&save.secrets[L.world+'_cueva'])) return; const wx=S.sx+SEC_SH/2, sx=wx-cam.x, sy=S.G-cam.y, pu=1+Math.sin(gt*5)*0.08;
   if(sx>60 && sx<W-60 && sy>80 && sy<H-20){ g.save(); const gl=g.createRadialGradient(sx,sy-10,2,sx,sy-10,70); gl.addColorStop(0,'rgba(255,224,138,0.75)'); gl.addColorStop(1,'rgba(255,224,138,0)'); g.fillStyle=gl; g.fillRect(sx-70,sy-80,140,140); g.restore(); const by=sy-96+Math.sin(gt*4)*6; if(ok(IMG.hud_chest)) spr(IMG.hud_chest,sx,by+18,40*pu); hint(sx,sy-210,L.world==='lago'?'Secreto del mapa: lanza el torpedo (R) contra esta losa':'Secreto del mapa: rompe esta losa con un culetazo (salta y ↓)'); }
   else { const left=sx<W/2, x=left?86:W-86, y=250, d=Math.round(Math.abs(wx-(P.x+P.w/2))/40); drawPlank(x-78,y-22,156,44); if(ok(IMG.hud_chest)) spr(IMG.hud_chest,x+(left?44:-44),y+14,28); outlined((left?'← ':'')+'Secreto'+(left?'':' →'),x+(left?-12:12),y-5,15,'#FFF6DE','#3B2416','center',4); outlined('a '+d+' pasos',x+(left?-12:12),y+11,12,'#FFE9A8','#3B2416','center',3); } }
 function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.palette);
   const x=S.x0-cam.x, yt=S.G+SEC_CR-cam.y, w=SEC_W, sx=S.sx-cam.x, gy=S.G-cam.y; if(x>W+80||x+w<-80) return;
   g.save(); g.lineJoin='round';
   if(S.open || P.y+P.h>S.G+20){ // la cueva
-    secRoom(x,yt,w,SEC_H+2); const gr=g.createLinearGradient(0,yt,0,yt+SEC_H); gr.addColorStop(0,'#17101f'); gr.addColorStop(1,'#2a1f33'); g.fillStyle=gr; g.fill(); g.strokeStyle='#0c0812'; g.lineWidth=7; g.stroke();
+    secRoom(x,yt,w,SEC_H+2); const gr=g.createLinearGradient(0,yt,0,yt+SEC_H); gr.addColorStop(0,'#17101f'); gr.addColorStop(1,'#2a1f33'); g.fillStyle=gr; g.fill();
+    /* pared de roca pintada (la de la Gruta), oscurecida, y suelo de cueva pintado */
+    { g.save(); secRoom(x,yt,w,SEC_H+2); g.clip(); const bt=IMG.gruta_block; if(ok(bt)){ const bw=bt.naturalWidth, bh=bt.naturalHeight; for(let yy=yt-10;yy<yt+SEC_H+10;yy+=bh-1) for(let xx=x-10;xx<x+w+10;xx+=bw-1) g.drawImage(bt,Math.round(xx),Math.round(yy)); g.fillStyle='rgba(16,10,24,0.62)'; g.fillRect(x-10,yt-10,w+20,SEC_H+20); }
+      const sd=g.createLinearGradient(0,yt,0,yt+60); sd.addColorStop(0,'rgba(0,0,0,0.55)'); sd.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=sd; g.fillRect(x,yt,w,60);
+      for(const [ex,d] of [[x,1],[x+w,-1]]){ const eg=g.createLinearGradient(ex,0,ex+d*50,0); eg.addColorStop(0,'rgba(0,0,0,0.6)'); eg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=eg; g.fillRect(d>0?ex:ex-50,yt,50,SEC_H); }
+      const gf=IMG.gruta_ground; if(ok(gf)){ const k=0.5, fw=gf.naturalWidth*k, fh=gf.naturalHeight*k, fy0=S.fy-cam.y-30; for(let xx=x-20;xx<x+w+20;xx+=fw-1) g.drawImage(gf,Math.round(xx),Math.round(fy0),fw,fh); }
+      g.restore(); }
     g.save(); secRoom(x,yt,w,SEC_H+2); g.clip();
     g.fillStyle='rgba(255,255,255,0.035)'; for(let i=0;i<9;i++){ const bx=x+((i*97)%w), by=yt+20+((i*53)%(SEC_H-50)); g.beginPath(); g.ellipse(bx,by,26+(i*7)%18,12+(i*5)%8,0.3*i,0,7); g.fill(); }
     const cl=g.createRadialGradient(S.chest.x+39-cam.x,S.fy-40-cam.y,6,S.chest.x+39-cam.x,S.fy-40-cam.y,170); cl.addColorStop(0,'rgba(255,216,107,0.42)'); cl.addColorStop(1,'rgba(255,216,107,0)'); g.fillStyle=cl; g.fillRect(x,yt,w,SEC_H);
     if(S.open){ const lg=g.createLinearGradient(0,yt,0,yt+SEC_H); lg.addColorStop(0,'rgba(255,246,222,0.30)'); lg.addColorStop(1,'rgba(255,246,222,0)'); g.fillStyle=lg; g.beginPath(); g.moveTo(sx+6,yt); g.lineTo(sx+SEC_SH-6,yt); g.lineTo(sx+SEC_SH+50,yt+SEC_H); g.lineTo(sx-50,yt+SEC_H); g.fill(); }
     const cr=IMG.gruta_crystal; if(ok(cr)){ for(const [ox,hh,fl] of [[150,54,false],[248,40,true],[402,48,false]]){ const cx=x+ox, cy=S.fy-cam.y+4; const gl=g.createRadialGradient(cx,cy-hh*0.5,3,cx,cy-hh*0.5,60); gl.addColorStop(0,'rgba(201,178,255,0.35)'); gl.addColorStop(1,'rgba(201,178,255,0)'); g.fillStyle=gl; g.fillRect(cx-60,cy-hh-40,120,hh+60); spr(cr,cx,cy,hh,fl); } }
     g.restore();
-    if(S.open){ g.fillStyle='#17101f'; g.beginPath(); g.moveTo(sx-4,gy-4); g.lineTo(sx+14,gy+3); g.lineTo(sx+30,gy-5); g.lineTo(sx+52,gy+2); g.lineTo(sx+70,gy-6); g.lineTo(sx+SEC_SH+4,gy-3); g.lineTo(sx+SEC_SH-3,gy+SEC_CR+6); g.lineTo(sx+3,gy+SEC_CR+6); g.closePath(); g.fill(); g.strokeStyle='#0c0812'; g.lineWidth=4; g.stroke(); }
+    if(S.open){ /* boca de la caída: hueco irregular en la tierra, sin contorno, con sombra y raíces */
+      const hb=gy+SEC_CR+8, hp=()=>{ g.beginPath(); g.moveTo(sx-2,gy-2); g.lineTo(sx+6,gy+12); g.lineTo(sx+1,gy+24); g.lineTo(sx+8,gy+36); g.lineTo(sx+3,hb); g.lineTo(sx+SEC_SH-3,hb); g.lineTo(sx+SEC_SH-9,gy+38); g.lineTo(sx+SEC_SH-2,gy+26); g.lineTo(sx+SEC_SH-7,gy+13); g.lineTo(sx+SEC_SH+2,gy-2); g.closePath(); };
+      const hg=g.createLinearGradient(0,gy-4,0,hb); hg.addColorStop(0,'#3a2418'); hg.addColorStop(0.45,'#20141a'); hg.addColorStop(1,'#17101f'); g.fillStyle=hg; hp(); g.fill();
+      g.save(); hp(); g.clip(); for(const [ex,d] of [[sx,1],[sx+SEC_SH,-1]]){ const eg=g.createLinearGradient(ex,0,ex+d*22,0); eg.addColorStop(0,'rgba(0,0,0,0.55)'); eg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=eg; g.fillRect(d>0?ex:ex-22,gy-6,22,SEC_CR+20); } g.restore();
+      g.lineCap='round'; g.strokeStyle='#5b3a22'; g.lineWidth=3; g.beginPath(); g.moveTo(sx+5,gy+6); g.quadraticCurveTo(sx+20,gy+16,sx+14,gy+32); g.moveTo(sx+SEC_SH-6,gy+8); g.quadraticCurveTo(sx+SEC_SH-22,gy+20,sx+SEC_SH-16,gy+40); g.stroke(); g.lineWidth=2; g.beginPath(); g.moveTo(sx+12,gy+18); g.quadraticCurveTo(sx+26,gy+22,sx+24,gy+34); g.stroke(); }
     // cofre del tesoro
     const C2=S.chest, im=C2.open&&ok(IMG.chest_open)?IMG.chest_open:IMG.chest, bob=C2.open?0:Math.sin(gt*3)*2; if(!spr(im,C2.x+C2.w/2-cam.x,S.fy-cam.y+4,C2.open?92:76,false,1,1+(C2.open?0:Math.sin(gt*3)*0.02))){ g.fillStyle='#C98A3C'; rr(C2.x-cam.x,C2.y-cam.y+bob,C2.w,C2.h,8); g.fill(); }
     if(!C2.open){ for(let i=0;i<3;i++){ const t=(gt*0.8+i/3)%1; g.globalAlpha=1-t; drawStar(C2.x+C2.w/2-cam.x+Math.sin(i*2.1+gt)*34,C2.y-cam.y-t*46,5); } g.globalAlpha=1; } }
@@ -78,3 +88,5 @@ function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.pa
   drawExtrasBack=function(){ secDrawBack(); deb(); }; }
 
 { const dh=drawHUD; drawHUD=function(){ dh(); if(scene==='play') secMapDraw(); }; }
+
+loadImgs(['bosque_deep']);
