@@ -39,7 +39,8 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
   m.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts; if(m.msg){ m.msg.life-=dt; if(m.msg.life<=0) m.msg=null; }
   if(m.dead>0){ m.dead-=dt; if(m.fall>0){ m.fall=Math.max(0.02,m.fall-dt); m.speed=0; } m.speed=lerp(m.speed,0,dt*4); m.z+=m.speed*dt; if(m.dead<=0) endMina(false); return; }
   /* caída al foso: el vagón se queda en el agujero y se hunde; luego Chispa lo saca al otro lado */
-  if(m.fall>0){ m.fall-=dt; m.speed=0; m.lean=lerp(m.lean,0,dt*6); if(m.fall<=0){ m.fall=0; m.z+=9; m.speed=10; m.inv=1.6; m.msg={t:'¡Chispa te saca del foso!',life:1.4}; Sfx.play('check'); } return; }
+  if(m.fall>0){ m.fall-=dt; m.speed=0; m.lean=lerp(m.lean,0,dt*6); if(m.fall<=0){ m.fall=0; m.rise=0.5; m.z+=9; m.speed=10; m.inv=1.6; m.msg={t:'¡Chispa te saca del foso!',life:1.4}; Sfx.play('check'); } return; }
+  if(m.rise>0) m.rise-=dt;
   const vmax=30+9*clamp(m.z/MINA_LEN,0,1); m.speed=Math.min(vmax,m.speed+dt*(m.speed<vmax*0.7?14:4)); m.z+=m.speed*dt; m.bob+=dt*m.speed*0.5;
   const dir=(keys.right?1:0)-(keys.left?1:0); m.lean=lerp(m.lean,dir,Math.min(1,dt*9)); m.duck=lerp(m.duck,keys.down?1:0,Math.min(1,dt*14));
   if(pressed.jump && m.y<=0 && m.end<=0){ m.vy=10.5; m.y=0.01; Sfx.play('jump'); }
@@ -62,8 +63,8 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
   if(m.end>0){ m.end+=dt; if(m.end>1.5) endMina(true); } }
 
 function minaFrameWood(x1,y1,x2,y2,w){ g.lineCap='round'; g.strokeStyle='#22140c'; g.lineWidth=w+5; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); const gr=g.createLinearGradient(x1,y1,x1+w,y1+w); gr.addColorStop(0,'#b07a46'); gr.addColorStop(1,'#6f4423'); g.strokeStyle=gr; g.lineWidth=w; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.strokeStyle='#d9a86a55'; g.lineWidth=Math.max(1,w*0.22); g.beginPath(); g.moveTo(x1-w*0.2,y1); g.lineTo(x2-w*0.2,y2); g.stroke(); g.lineCap='butt'; }
-function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save(); g.translate(sh,m.shake?rnd(-m.shake,m.shake)*0.6:0);
-  g.fillStyle='#0d0920'; g.fillRect(-40,-40,W+80,H+80);
+function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save(); g.translate(sh,(m.shake?rnd(-m.shake,m.shake)*0.6:0)-minaFallOff());
+  g.fillStyle='#0d0920'; g.fillRect(-40,-40,W+80,H+80); if(m.fall>0){ g.fillStyle='#05030c'; g.fillRect(-40,H-2,W+80,900); }
   // hasta dónde se ve: la siguiente bifurcación tapa el túnel
   const fork=MINA_COURSE.obs.find(o=>o.kind==='fork' && !o.done && o.z-m.z<118 && o.z-m.z>-2); const far=fork?Math.max(1,fork.z-m.z):(m.end>0?Math.max(4,60-m.end*45):118);
   // luz del fondo
@@ -114,6 +115,7 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   if(m.gotCh!=null){ const ci=IMG['chispita'+(m.gotCh%3)]; if(ok(ci)) spr(ci,W/2+m.lean*110+150+Math.sin(gt*3)*10,MINA_GY-170+Math.sin(gt*5)*12,54,true); }
   { const left=3-(m.hits||0); outlined('Vagón',W/2-74,112,17,'#FFF6DE','#2a1450','center',5); for(let i=0;i<3;i++){ const on=i<left, im=on?IMG.hud_heart:IMG.hud_heart_empty; if(ok(im)) g.drawImage(im,W/2-34+i*36,97,30,28); } }
   if(m.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  Q para salir a la plaza',W/2,H/2+30,22,C.cream,'center'); }
+  { const a=minaDark(); if(a>0){ g.fillStyle='rgba(5,3,12,'+a.toFixed(3)+')'; g.fillRect(-80,-900,W+160,H+1800); } }
   drawSoundBtns(); }
 function drawMinaFork(o,dd,p,cx,y,w,h){ // pared con dos bocas; la vía libre brilla, la cortada tiene barrera y farol rojo
   const gr=g.createLinearGradient(0,y-h,0,y); gr.addColorStop(0,'#2a2050'); gr.addColorStop(1,'#3d2f6e'); g.fillStyle=gr; g.strokeStyle='#120c26'; g.lineWidth=Math.max(1,6*p); g.fillRect(cx-w,y-h,w*2,h); g.strokeRect(cx-w,y-h,w*2,h);
@@ -175,11 +177,13 @@ function minaUpdateHook(dt){ if(scene==='mina'){ if(!mina){ scene='play'; return
 function minaRenderHook(){ if(scene==='mina' && mina){ drawMina(); return true; } return false; }
 window.__mina={get m(){return mina;}, startMina, MINA_COURSE, MINA_LEN};
 
-/* Caída al foso: se abre el agujero bajo el vagón y este se hunde, se encoge y se inclina hacia delante. */
+/* Caída al foso: toda la vista se hunde (el túnel sube y se queda atrás), el vagón se inclina hacia delante y la pantalla se va a negro.
+   Al volver, se abre desde negro ya al otro lado del foso. */
+function minaFallK(){ const m=mina; return m && m.fall>0 ? clamp(1-m.fall/0.85,0,1) : 0; }
+function minaFallOff(){ const k=minaFallK(); return k*k*560; }
+function minaDark(){ const m=mina; if(!m) return 0; if(m.fall>0){ const k=minaFallK(); return clamp(k*k*1.25,0,1); } return m.rise>0?clamp(m.rise/0.5,0,1):0; }
 function drawMinaCart(){ const m=mina; if(!(m.fall>0)) return drawMinaCart0();
-  const k=1-m.fall/0.85, x=W/2+m.lean*110, hy=MINA_GY+14; const gr=g.createRadialGradient(x,hy,10,x,hy,230); gr.addColorStop(0,'#05030c'); gr.addColorStop(1,'#1a1238'); g.fillStyle=gr; g.beginPath(); g.ellipse(x,hy,230,54,0,0,7); g.fill(); g.strokeStyle='#17122a'; g.lineWidth=5; g.stroke();
-  const inv=m.inv; m.inv=0; g.save(); g.beginPath(); g.rect(0,0,W,hy); g.ellipse(x,hy,226,52,0,0,7); g.clip(); g.translate(x,MINA_GY+6+k*k*330); g.rotate(0.45*k); g.scale(1-k*0.45,1-k*0.45); g.translate(-x,-(MINA_GY+6)); drawMinaCart0(); g.restore(); m.inv=inv; }
-
+  const k=minaFallK(), x=W/2+m.lean*110, cy=MINA_GY-60; const inv=m.inv; m.inv=0; g.save(); g.translate(0,minaFallOff()*0.78); g.translate(x,cy); g.rotate(0.38*k); g.translate(-x,-cy); drawMinaCart0(); g.restore(); m.inv=inv; }
 /* Roca pintada en el túnel: la imagen del bloque de la Gruta, cortada en tiras para seguir la perspectiva. */
 function minaTexV(im,xa,ta,ba,xb,tb,bb,ua,ub){ const iw=im.naturalWidth, ih=im.naturalHeight, n=Math.max(1,Math.min(28,Math.ceil(Math.abs(xb-xa)/8))), sw=Math.abs(xb-xa)/n;
   for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(xa,xb,i/n), x2=lerp(xa,xb,(i+1)/n), top=lerp(ta,tb,t), bot=lerp(ba,bb,t); let u=lerp(ua,ub,t)%1; if(u<0) u+=1; g.drawImage(im,Math.min(iw-2,u*iw),0,2,ih,Math.min(x,x2)-0.5,top,sw+1,bot-top); } }
