@@ -1660,7 +1660,7 @@ function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se jueg
 /* Aviso de licencia en la portada: Creative Commons Reconocimiento-NoComercial 4.0 (CC BY-NC 4.0) */
 const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn'; let licOpen=0;   /* 0 cerrado, 1 licencia, 2 hecho con */
 const HEC={x:W-124-10-148-10-132,y:18,w:132,h:40};
-const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','AI Builder y generación de juego']];
+const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['Canva','Apoyo en la generación de imágenes'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','AI Builder y generación de juego']];
 function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
   g.fillStyle='#1F1B5Cdd'; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.stroke(); text('Hecho con',HEC.x+HEC.w/2,HEC.y+HEC.h/2+1,17,'#FFF6DE','center',FONT_T);
   if(!licOpen) return; if(licOpen===2){ drawHecho(); return; } g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=452, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
@@ -1670,7 +1670,7 @@ function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.f
   text('El logotipo de Nimolearn queda fuera de esta licencia: todos los derechos reservados.',W/2,py+ph-94,15,C.cream,'center',FONT_B,800);
   text('Texto completo: creativecommons.org/licenses/by-nc/4.0/deed.es',W/2,py+ph-66,15,'#d9d3f5','center',FONT_B,700);
   text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-32,15,'#ffffffaa','center'); }
-function drawHecho(){ g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=500, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
+function drawHecho(){ g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=552, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
   outlined('Hecho con',W/2,py+48,32,C.sun,C.ink,'center',6); text('Las herramientas con las que se ha creado este juego',W/2,py+88,17,'#d9d3f5','center',FONT_B,800);
   HECHO.forEach(([a,b],i)=>{ const y=py+118+i*52; g.fillStyle='#ffffff12'; rr(px+36,y,pw-72,44,14); g.fill(); text(a,px+60,y+23,20,C.sun,'left',FONT_T); text(b,px+330,y+23,17,C.cream,'left',FONT_B,700); });
   text('Idea, diseño y dirección: '+LIC_AUTOR+'  ·  Música, sonidos y voces, con la licencia de su plataforma.',W/2,py+ph-58,15,'#d9d3f5','center',FONT_B,800);
