@@ -877,9 +877,9 @@ function makeGruta(){
   b.gnd(-400,1500); b.gnd(1280,1000); b.gnd(2460,1140); b.gnd(3760,640); b.gnd(4580,500); b.gnd(5240,400); b.gnd(5800,2500);
   stash(b,lv,G,false);
   b.sign(170,'Toca las luciérnagas: se encienden y ya no se apagan');
-  b.light(330,470); b.light(720,440); b.light(1010,470); b.gemRow(380,G-60,6,46); b.enemy('babosa',620,G-32);
+  b.light(330,470); b.light(1010,470); b.gemRow(380,G-60,6,46); b.enemy('babosa',620,G-32);
   b.block(480,20,320,150); b.haz('drop',540,170,40,76); b.haz('drop',700,170,40,76);
-  b.gemRow(1120,440,3,50,30); b.light(1400,460); b.enemy('topo',1500,G-44);
+  b.gemRow(1120,440,3,50,30); b.enemy('topo',1500,G-44);
   b.block(1620,500,180,100); b.block(1800,410,200,190); b.light(1900,290); b.gemRow(1640,440,3,50); b.gemRow(1820,350,3,56); b.chest(2040,G,'g1');
   b.block(1880,20,330,120); b.enemy('gbat',2100,140); b.enemy('topo',2180,G-44); b.gemRow(2300,440,3,50,30);
   b.check(2540); b.light(2640,460); b.chest(2760,G,'g2'); b.enemy('gbat',2860,20); b.enemy('babosa',2920,G-32); b.sign(3020,'Vagoneta: ESPACIO salta, ↓ agacha y F dispara a las dianas');
@@ -888,7 +888,7 @@ function makeGruta(){
   const low=(x,w=120)=>{ b.haz('low',x,G-150,w,114); b.gemRow(x+10,G-22,3,44); };
   b.gemRow(3200,G-60,6,54); b.gemRow(3560,G-150,5,56,60); low(4000); b.gemRow(4160,G-60,4,54); b.gemRow(4380,G-150,5,56,60);
   low(4790); b.gemRow(5060,G-150,5,56,60); low(5400,100); b.gemRow(5620,G-150,5,56,60);
-  for(const x of [3160,3500,3900,4250,4700,4950,5320,5560,5850]) b.light(x,400,170);
+  for(const x of [3160,3900,4700,5320,5850]) b.light(x,400,170);   /* luciérnagas espaciadas: la oscuridad solo llega si te entretienes */
   // después del trayecto
   b.check(6000); b.light(6100,460); b.chest(6200,G,'g3'); b.enemy('topo',6380,G-44); b.chest(6520,G,'g5'); b.sign(6620,'Don Topo asoma por cinco agujeros. Písale antes de que se esconda');
   // secreto: repisa alta a oscuras

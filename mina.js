@@ -72,7 +72,7 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   const stepOf=d=>d<10?1:(d<36?2:4); let d=Math.ceil(far); const segs=[]; while(d>-3){ const d2=Math.max(-3,d-stepOf(d)); segs.push([d,d2]); d=d2; }
   for(const [d1,d2] of segs){ const p1=minaP(d1), p2=minaP(d2), c1=minaCX(d1), c2=minaCX(d2), y1=minaY(d1), y2=minaY(d2), w1=MINA_TW*p1, w2=MINA_TW*p2, h1=MINA_TH*p1, h2=MINA_TH*p2; const band=Math.floor((m.z+d1)/6)%2===0, fog=clamp(d1/110,0,1), lit=0.5+0.5*Math.sin((m.z+d1)*0.09);
     const col=(r,gg,b,k)=>{ const f=(1-fog*0.86)*(k||1); return `rgb(${Math.round(r*f+13*(1-f))},${Math.round(gg*f+9*(1-f))},${Math.round(b*f+32*(1-f))})`; };
-    const TX=IMG.gruta_block, tok=ok(TX)&&!window.NOTEX, fa=tok?clamp(0.42+fog*0.56,0,1):1, u1=(m.z+d1)/9, u2=(m.z+d2)/9;
+    const TX=IMG.gruta_block, tok=false && ok(TX)   /* roca pintada desactivada: al moverse parpadeaba (Jero, 23/12) */, fa=tok?clamp(0.42+fog*0.56,0,1):1, u1=(m.z+d1)/9, u2=(m.z+d2)/9;
     // suelo
     if(tok) minaTexH(TX,c1,w1,y1,c2,w2,y2+1,u1,u2); g.globalAlpha=fa; g.fillStyle=band?col(70,58,104):col(60,49,92); g.beginPath(); g.moveTo(c1-w1,y1); g.lineTo(c1+w1,y1); g.lineTo(c2+w2,y2+1); g.lineTo(c2-w2,y2+1); g.fill(); g.globalAlpha=1;
     // paredes
