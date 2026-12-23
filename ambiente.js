@@ -15,10 +15,11 @@
 // suenan al saltar o embestir, al lanzar cosas y sueltan su "ay" de monstruo cuando reciben.
 { const k0=killEnemy; killEnemy=function(e){ const was=e&&e.alive; k0(e); if(was && !e.alive) Sfx.mon(e.skin||e.type||'def','die'); };
   const up2=update; const MOVE=['leap','up','crash','slam','charge','roll','curl','down','crouch'], THROW=['throw','rain','ink','snow','aim','peek'], DIZZY=['dizzy','stun','tired','yawn'];
-  update=function(dt){ up2(dt); if(scene!=='play' || !L) return;
+  update=function(dt){ up2(dt); if(!L) return; { const b=L.boss; if(b && b.state){ const h=(b.hitT||0)>0; if(h && !b._h) Sfx.mon('boss:'+L.id,'hit'); b._h=h; } }   /* el quejido suena aunque el golpe abra una pregunta */
+    if(scene!=='play') return;
     if(L.enemies) for(const e of L.enemies){ if(!e.alive){ e._w=false; continue; } const w=!!e.warn; if(w && !e._w && Math.abs(e.x-P.x)<640 && Math.abs(e.y-P.y)<420) Sfx.mon(e.skin||e.type||'def','atk'); e._w=w; }
     const b=L.boss; if(b && b.state){ const id='boss:'+L.id; if(b.state!==b._s){ const s=b.state, was=b._s; b._s=s; if(was==='sleep'||s==='intro') Sfx.mon(id,'roar'); else if(MOVE.includes(s)) Sfx.mon(id,'move'); else if(THROW.includes(s)) Sfx.mon(id,'throw'); else if(DIZZY.includes(s)) Sfx.mon(id,'dizzy'); }
-      const h=(b.hitT||0)>0; if(h && !b._h) Sfx.mon(id,'hit'); b._h=h; } }; }
+      } }; }
 
 // Volumen: dos barras en la pausa (música y efectos), de 0 a 10. Se guardan con la partida.
 const VOLB=[{k:'volM',t:'Música',y:472},{k:'volS',t:'Efectos de sonido',y:556}];
