@@ -27,7 +27,7 @@ function fichaDraw(x,y,a){ const w=L&&L.id; if(!w||!WORLD_ORDER.includes(w)) ret
 { const sl=startLevel, dh=drawHUD, dp=drawPause, up=update;
   /* la ficha se queda hasta que el jugador la cierra con la X (Jero, 23/12); al reintentar el mismo mundo no vuelve a salir */
   const FX=W-372-26, FY=150, XB={x:FX+372-22,y:FY-22,w:44,h:44};
-  startLevel=function(id){ sl(id); const w=L&&WORLD_ORDER.includes(L.id)?L.id:null; FICHA.t=(w && FICHA.shut!==w)?1:0; if(!w) FICHA.shut=null; FICHA.a=0; FICHA.n=0; };
+  startLevel=function(id){ sl(id); const w=L&&WORLD_ORDER.includes(L.id)?L.id:null; FICHA.t=0;   /* la ficha pequeña ya no sale al entrar: la sustituye el panel grande de retos.js */ if(!w) FICHA.shut=null; FICHA.a=0; FICHA.n=0; };
   update=function(dt){ if(FICHA.t>0 && scene==='play' && click && hit(XB.x-6,XB.y-6,XB.w+12,XB.h+12)){ FICHA.t=0; FICHA.shut=L&&L.id; click=null; Sfx.play('select'); } up(dt); };
   drawHUD=function(){ dh(); if(FICHA.t>0 && scene==='play' && L && WORLD_ORDER.includes(L.id)){ if(L.boss&&L.boss.active){ FICHA.t=0; return; } { const n=performance.now(); FICHA.a=Math.min(1,(FICHA.a||0)+Math.min(0.25,Math.max(1/60,(n-(FICHA.n||n))/1000))*3); FICHA.n=n; } const a=FICHA.a; fichaDraw(FX,FY-(1-a)*14,a);
       g.save(); g.globalAlpha=a; const cx=XB.x+22, cy=XB.y+22-(1-a)*14; g.fillStyle='#3B2416'; g.beginPath(); g.arc(cx,cy,21,0,7); g.fill(); g.fillStyle='#E2574C'; g.beginPath(); g.arc(cx,cy,17,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(cx-6,cy-6); g.lineTo(cx+6,cy+6); g.moveTo(cx+6,cy-6); g.lineTo(cx-6,cy+6); g.stroke(); g.restore();
