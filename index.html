@@ -238,7 +238,7 @@ const Sfx = (()=>{
   try{ fetch('assets/sfx/lista.json').then(r=>r.ok?r.json():[]).then(l=>{ for(const n of l){ const a=new Audio('assets/sfx/'+n+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ REC[n]=a; },{once:true}); } }).catch(()=>{}); }catch(e){}
   function rec(n,vol=1){ const a=REC[n]; if(!a) return false; if(muted) return true; try{ const c=a.cloneNode(); c.volume=Math.max(0,Math.min(1,0.75*sVol*vol)); c.play().catch(()=>{}); }catch(e){} return true; }
   const monT={};
-  function mon(kind,ev){ if(!ac||muted) return; const now=ac.currentTime; if(monT[kind+ev] && now-monT[kind+ev]<0.14) return; monT[kind+ev]=now;
+  function mon(kind,ev){ if(!ac||muted) return; const now=ac.currentTime; if(monT[kind+ev] && now-monT[kind+ev]<(ev==='roar'?1:0.14)) return; monT[kind+ev]=now;
     if(kind.startsWith('boss:')){ const id=kind.slice(5), B=BOSSV[id]||BOSSV.gruta, f=B[0];
       if((ev==='roar'||ev==='hit') && rec('boss_'+id+'_'+ev)) return;
       if(REC['boss_'+id+'_roar']){   /* con grabaciones no se mezcla ninguna voz hecha por código */
@@ -319,7 +319,7 @@ const Sfx = (()=>{
       const src=ac.createBufferSource(); src.buffer=b; src.loop=true; const f=ac.createBiquadFilter(); const K={wind:['bandpass',620,0.9],sea:['lowpass',520,0.4],fire:['lowpass',340,0.9],lava:['lowpass',170,1.2]}[kind]||['lowpass',500,0.5]; f.type=K[0]; f.frequency.value=K[1]; f.Q.value=K[2];
       const gn=ac.createGain(); gn.gain.value=0; src.connect(f); f.connect(gn); gn.connect(master); src.start(); A=AMB[kind]={f,gn}; }
     const t=ac.currentTime; A.gn.gain.setTargetAtTime(muted?0:Math.max(0,level),t,kind==='fire'?0.06:0.25); if(kind==='wind') A.f.frequency.setTargetAtTime(480+level*2600,t,0.4); if(kind==='fire') A.f.frequency.setTargetAtTime(260+level*420,t,0.05); }
-  return {unlock, amb, setVol, mon, addFile:(n,f)=>{FILES[n]=f;}, tone, noise, play:(n)=>{ if(n==='boss' && L && REC['boss_'+L.id+'_roar']) return; if(REC_SWAP[n] && rec(REC_SWAP[n])) return; if(REC_ON[n]) rec(REC_ON[n]); if(S[n]) S[n](); }, recs:()=>Object.keys(REC), music:startMusic, stop:stopMusic, quiet:()=>{ stopMusic(); if(curAud){ fadeOut(curAud); curAud=null; } track=null; }, toggle:()=>{muted=!muted; for(const k in AUD) AUD[k].muted=muted||musicOff; return muted;}, toggleMusic:(v)=>{musicOff = v===undefined? !musicOff : v; for(const k in AUD) AUD[k].muted=muted||musicOff; return musicOff;}, get muted(){return muted;}, get musicOff(){return musicOff;}};
+  return {unlock, amb, setVol, mon, addFile:(n,f)=>{FILES[n]=f;}, tone, noise, play:(n)=>{ if(n==='boss' && L && REC['boss_'+L.id+'_roar']){ mon('boss:'+L.id,'roar'); return; } if(REC_SWAP[n] && rec(REC_SWAP[n])) return; if(REC_ON[n]) rec(REC_ON[n]); if(S[n]) S[n](); }, recs:()=>Object.keys(REC), music:startMusic, stop:stopMusic, quiet:()=>{ stopMusic(); if(curAud){ fadeOut(curAud); curAud=null; } track=null; }, toggle:()=>{muted=!muted; for(const k in AUD) AUD[k].muted=muted||musicOff; return muted;}, toggleMusic:(v)=>{musicOff = v===undefined? !musicOff : v; for(const k in AUD) AUD[k].muted=muted||musicOff; return musicOff;}, get muted(){return muted;}, get musicOff(){return musicOff;}};
 })();
 
 // ---------------- partículas y efectos ----------------
