@@ -162,7 +162,6 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
       if(PZ.hold===i) puzGlow(cx-T/2+2,cy-T/2+2+lift,T-4,T-4,'#8DE08A'); }
     if(!PZ.won){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-26,y+34+Math.sin(gt*6)*4,54); }
     outlined(D.help+'  ·  E',640,624,19,C.cream,'#2a2233','center',5); }
-  if(D.type==='eco' && (Sfx.muted||save.sfxOff)) outlined('Cada cristal tiene su nota: activa el sonido con el botón de abajo a la derecha',640,96,16,'#FFE9A8','#2a2233','center',4);
   else if(D.type==='hielo'){ const T=G.T, wi=IMG.cumbre_block, n=PZ.n;
     for(let y=0;y<G.rows;y++) for(let x=0;x<G.cols;x++){ const px=G.x0+x*T, py=G.y0+y*T, q=ok(wi)?Math.min(wi.naturalWidth,wi.naturalHeight):0; if(q) g.drawImage(wi,0,0,q,q,px,py,T,T); else if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T);
       if(PZ.wall.includes(x+','+y) && ok(IMG.puz_wall)){ g.drawImage(IMG.puz_wall,px,py,T,T); g.fillStyle='rgba(120,170,230,0.28)'; g.fillRect(px,py,T,T); } }
@@ -215,6 +214,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
       text(PUZ_NAME[PZ.ord[i]],cx,by+18,17,'#FFE9A8','center',FONT_T); }
     if(!PZ.won){ const cx=G.x0+PZ.sel*T+T/2; if(ok(IMG.puz_mano)) spr(IMG.puz_mano,cx,G.y0-8+Math.sin(gt*6)*5,58); }
     outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
+  if(D.type==='eco' && (Sfx.muted||save.sfxOff)) outlined('Cada cristal tiene su nota: activa el sonido con el botón de abajo a la derecha',640,150,16,'#FFE9A8','#2a2233','center',4);
   if(PZ.base.rounds) outlined('Nivel '+((PZ.rd||0)+1)+' de '+PZ.base.rounds.length,196,134,18,'#FFF6DE','#2a2233','center',5);
   if(PZ.next>0){ PZ.next-=1/60; g.globalAlpha=clamp(PZ.next*2,0,1); g.fillStyle='rgba(18,15,51,0.5)'; g.fillRect(0,268,W,64); outlined('¡Nivel superado! Vamos con el siguiente.',640,300,30,'#8DE08A','#17181f','center',7); g.globalAlpha=1; }
   if(PZ.max){ const left=PZ.max-PZ.moves; outlined('Movimientos: '+PZ.moves+' de '+PZ.max,196,108,20,left<=2?'#FF9A8A':'#FFE9A8','#2a2233','center',6); }
