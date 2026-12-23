@@ -411,6 +411,7 @@ function moveBody(b, dt, opts={}){
 
 function hurtPlayer(fromX,cause='enemy'){
   if(P.inv>0 || P.rolling>0 && fromX===undefined) return;
+  if(run) run.hits=(run.hits||0)+1;
   noteDeath(cause);
   P.hearts--; P.inv=1.4; Sfx.play('hurt'); addShake(10); flash=0.25;
   P.vx = (P.x+P.w/2 < fromX ? -1 : 1) * 380; P.vy=-520;
@@ -784,6 +785,9 @@ function finishWorld(){
   const res = {gems:run.gems,total:L.totalGems,cards:Object.keys(run.cardsGot).length,time:run.time,falls:run.falls,secret:run.secret,cages:(typeof cagesCount==='function'?cagesCount(L.world||'bosque'):0)};
   res.power=grantPower(wk); res.powerNew=!!res.power; if(!res.power && typeof POWERS!=='undefined') res.power=POWERS[wk]||null; save.orbs[wk]=true; save.wallet=(save.wallet||0)+run.gems; res.banked=run.gems;
   if(!prevBest || res.gems>prevBest.gems || (res.gems===prevBest.gems && res.time<prevBest.time)) save.best[wk]={gems:res.gems,time:res.time,cards:res.cards};
+  { const R=save.retos||(save.retos={}), now=[!(run.hits>0)&&!(run.falls>0), run.gems>=L.totalGems, !!run.secret], old=R[wk]||[0,0,0];
+    res.retosNow=now; R[wk]=old.map((v,i)=>(v||now[i])?1:0); res.retos=R[wk]; res.retosNew=now.map((v,i)=>v&&!old[i]); const nn=res.retosNew.filter(Boolean).length; if(nn){ save.wallet+=nn*25; res.banked+=nn*25; }
+    const PT=save.party||(save.party={}); if(R[wk].every(Boolean) && res.cages>=3 && !PT[wk]){ PT[wk]=1; res.party=true; save.wallet+=100; res.banked+=100; Sfx.play('power'); } res.partyDone=!!PT[wk]; }
   persist();
   run.result=res; res.world=wk; scene='results'; socOnFinish(res);
   if(wk==='castillo') startEnding();
@@ -1391,7 +1395,7 @@ function drawWorld(){
     else { g.fillStyle=C.cream; rr(ax,ay,a.w,a.h,12); g.fill(); text('ÁLBUM',cx,ay+a.h-14,16,C.ink,'center',FONT_T); }
     drawHubExtra();
     if(L.storyBook && ok(IMG.ui_book)){ const bk=L.storyBook, bx=bk.x-cam.x, by=L.ground-cam.y-74+Math.sin(gt*2.2)*5; const gl=g.createRadialGradient(bx,by,4,bx,by,70); gl.addColorStop(0,'#FFE9A6'+(bk.near?'aa':'55')); gl.addColorStop(1,'#FFE9A600'); g.fillStyle=gl; g.fillRect(bx-70,by-70,140,140); g.drawImage(IMG.ui_book,bx-46,by-33,92,66); g.font=`800 14px ${FONT_B}`; const tw=g.measureText('Historia e ideas').width+20; g.fillStyle='#1F1B5Cdd'; rr(bx-tw/2,by+38,tw,24,12); g.fill(); text('Historia e ideas',bx,by+50,14,C.cream,'center'); if(bk.near) hint(bx,by-58,'Tecla E: historia y manual de ideas'); }
-    for(const n of L.npcs){ const nx=n.x-cam.x, fs=n.fs===undefined?(n.who==='vera'?1:-1):n.fs, ny=n.y-cam.y-(n.hop>0?Math.sin((0.45-n.hop)/0.45*Math.PI)*22:0); const pose=n.hop>0||(n.close&&n.say>0)?'hi':(n.close?'happy':null), sx=Math.max(0.12,Math.abs(fs));
+    for(const n of L.npcs){ const nx=n.x-cam.x, fs=n.fs===undefined?(n.who==='vera'?1:-1):n.fs, ny=n.y-cam.y-(n.hop>0?Math.sin((0.45-n.hop)/0.45*Math.PI)*22:0); const pose=n.hop>0||(n.close&&n.say>0)?'hi':(n.close?'happy':null), sx=1-0.08*(1-Math.abs(fs));
       if(n.who==='vera' && L.id==='hub'){ const py=n.y-cam.y-4, px=n.x-cam.x; // percha de madera: Vera se posa en algo
         const wg=g.createLinearGradient(0,py-9,0,py+9); wg.addColorStop(0,'#b98a55'); wg.addColorStop(0.5,'#8a5e34'); wg.addColorStop(1,'#5a3a1e'); g.lineCap='round';
         g.strokeStyle='#2a1a0e'; g.lineWidth=20; g.beginPath(); g.moveTo(px-58,py+2); g.quadraticCurveTo(px,py-5,px+62,py+3); g.stroke();
@@ -1622,16 +1626,17 @@ function drawAlbum(){
 function drawResults(){
   const r=run.result; g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); { const bi=IMG[r.world+'_bg']||IMG.bg; if(ok(bi)){ const sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight); g.drawImage(bi,(W-bi.naturalWidth*sc)/2,(H-bi.naturalHeight*sc)/2,bi.naturalWidth*sc,bi.naturalHeight*sc); const og=g.createLinearGradient(0,0,0,H); og.addColorStop(0,'rgba(22,18,70,0.80)'); og.addColorStop(1,'rgba(22,18,70,0.93)'); g.fillStyle=og; g.fillRect(0,0,W,H); } }
   drawConfetti();
-  if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
+  if(r.partyDone && ok(IMG.nilo_party)) spr(IMG.nilo_party,150,470-Math.abs(Math.sin(gt*6))*30,220,Math.sin(gt*3)>0); else if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
+  if(r.party){ outlined('¡Fiesta!',150,510,30,C.sun,C.ink,'center',6); outlined('+100 gemas',150,542,20,C.cream,C.ink,'center',5); }
   outlined(WORLDS[r.world].done||'¡Bosque Brote recuperado!',W/2,90,54,C.sun,C.ink);
   text(WORLDS[r.world].doneSub||'La Gran Zarza vuelve a florecer y el primer Orbe de idea ilumina la plaza.',W/2,150,20,C.cream,'center'); if(r.power) drawPowerNote(r.power);
   const rows=[['Gemas',`${r.gems} / ${r.total}`,r.gems/r.total],['Cartas del álbum',`${r.cards} / 8`,r.cards/8],['Tiempo',fmtTime(r.time),null],['Caídas',String(r.falls),null],['Zona secreta',r.secret?'Encontrada':'Sin descubrir',r.secret?1:0],['Chispitas liberadas',`${r.cages||0} / 3`,(r.cages||0)/3]];
   rows.forEach((row,i)=>{ const y=184+i*54; g.fillStyle='#2B2680'; rr(300,y,680,48,14); g.fill(); text(row[0],330,y+24,22,C.cream,'left',FONT_T); text(row[1],950,y+24,24,C.sun,'right',FONT_T);
     if(row[2]!==null){ g.fillStyle='#ffffff22'; rr(590,y+18,200,12,6); g.fill(); g.fillStyle=C.mint; rr(590,y+18,200*row[2],12,6); g.fill(); } });
-  const stars = (r.gems/r.total>=0.8?1:0) + (r.cards>=6?1:0) + (r.secret?1:0);
-  for(let i=0;i<3;i++){ drawStar(560+i*80,548+(i<stars?Math.sin(gt*3+i)*3:0),30,i>=stars); }
+  { const N=['Sin un rasguño','Todas las gemas','Zona secreta'], R=r.retos||[0,0,0], NW=r.retosNew||[];
+    N.forEach((n,i)=>{ const x=250+i*270, y=512+(NW[i]?Math.sin(gt*5+i)*3:0); g.save(); if(!R[i]) g.globalAlpha=0.55; drawPlank(x,y,240,62); g.restore(); drawStar(x+36,y+31,19,!R[i]); outlined(n,x+138,y+(NW[i]?24:31),17,R[i]?'#FFF6DE':'#d9c7a8','#3B2416','center',4); if(NW[i]) outlined('¡Nuevo! +25',x+138,y+45,14,C.sun,'#3B2416','center',4); }); }
   socBtn(240,600,390,64,'Repaso jugable (opcional) ★',false,false); socBtn(650,600,390,64,'Volver a la plaza ▸',true,true);
-  text(`+${r.banked||0} gemas a la forja de Bombo (tienes ${save.wallet||0}). Reto: 3 estrellas = 80 % de gemas, 6 cartas y la zona secreta.`,W/2,690,16,'#ffffffcc','center');
+  text(`+${r.banked||0} gemas a la forja de Bombo (tienes ${save.wallet||0}). Con los tres retos y las tres chispitas de un mundo, ¡fiesta!`,W/2,690,16,'#ffffffcc','center');
 }
 
 function drawTitle(){
