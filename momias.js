@@ -12,7 +12,7 @@ function momiasBuild(lv,b,G,M0){ /* M0 = inicio del tramo (suelo propio, con fos
   const orr=lv.onReset; lv.onReset=(soft)=>{ if(orr) orr(soft); const m=lv.momias; if(!m.done){ m.on=false; m.list=[]; m.hits=0; m.sarc.forEach(s=>s.open=false); } }; }
 function momiasSpawn(m,x,z){ m.list.push({x,v:MOM.base,st:'walk',t:Math.random()*3,a:0,look:0,l:z.l+26,r:z.r-26,h:0}); }
 function momiasH(m,x){ for(const k of m.blocks) if(x>k.x-22 && x<k.x+k.w+22) return k.h; return 0; }
-function momiasTick(lv,dt){ const m=lv.momias; if(!m) return; m.dk+=clamp((m.on&&!m.done?1:0)-m.dk,-dt*0.8,dt*0.7); if(m.done) return; const px=P.x+P.w/2, G=m.G; m.t+=dt; if(m.inv>0) m.inv-=dt;
+function momiasTick(lv,dt){ const m=lv.momias; if(!m) return; m.dk+=clamp((m.on&&!m.done?1:0)-m.dk,-dt*0.8,dt*0.7); { const nt=m.on&&!m.done; if(MOM_MUS && nt!==!!m.mus && !(L.boss&&L.boss.state!=='sleep')){ m.mus=nt; Sfx.music(nt?'momias':(L.music||'castillo')); } }   /* música tétrica mientras dura la noche */ if(m.done) return; const px=P.x+P.w/2, G=m.G; m.t+=dt; if(m.inv>0) m.inv-=dt;
   if(!m.on){ if(px>m.x0 && px<m.x1){ m.on=true; m.hits=0; m.list=[]; m.sarc[0].open=true; momiasSpawn(m,m.sarc[0].x,m.sarc[0]); momiasSpawn(m,m.sarc[0].x-150,m.sarc[0]); Sfx.play('slam'); addShake(6); banner={title:'¡Las momias despiertan!',sub:'Se hace de noche. Mira hacia ellas para pararlas',t:2.8}; } return; }
   /* sarcófagos del camino */
   for(let i=1;i<m.sarc.length;i++){ const s=m.sarc[i]; if(!s.open && px>s.x+150 && px<s.r+60){ s.open=true; momiasSpawn(m,s.x,s); Sfx.play('ko'); floatText(s.x,G-190,'¡Otra momia!','#FFE9A8'); }   /* salen SIEMPRE por detrás, cuando ya has pasado su sarcófago */ }
@@ -43,3 +43,5 @@ function momiasDraw(lv){ const m=lv.momias; if(!m) return; const G=m.G, gy=G-cam
     g.save(); g.globalAlpha=m.dk; g.beginPath(); g.ellipse(x-2*dir,fy-h*0.765,h*0.2,h*0.062,0,0,7); g.clip(); spr(im,x,fy,h,dir<0); g.restore(); }
   if(m.on && !m.done && scene==='play' && !(L.boss && L.boss.state!=='sleep')){ drawPlank(W/2-110,92,220,44); outlined('Momias',W/2-70,115,17,'#FFF6DE','#3B2416','left',4); for(let i=0;i<3;i++){ const im=i<3-m.hits?IMG.hud_heart:IMG.hud_heart_empty; if(ok(im)) g.drawImage(im,W/2+4+i*32,100,28,28); } } }
 loadImgs(['mom_w0','mom_w1','mom_shy','mom_dust','mom_sarc']);
+
+let MOM_MUS=false; try{ fetch('assets/music_momias.mp3',{method:'HEAD'}).then(r=>{ if(r.ok){ Sfx.addFile('momias','assets/music_momias.mp3'); MOM_MUS=true; } }).catch(()=>{}); }catch(e){}
