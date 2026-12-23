@@ -35,7 +35,7 @@ function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.crouc
 
 function updateSala(dt){ const s=sala; s.t+=dt; if(s.flash>0) s.flash-=dt; if(s.shake>0) s.shake=Math.max(0,s.shake-dt*24); if(s.msg){ s.msg.life-=dt; if(s.msg.life<=0) s.msg=null; }
   for(const p of s.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.life-=dt; } s.parts=s.parts.filter(p=>p.life>0); parts.length=0;
-  if(pressed.pause && sala.phase==='nubes'){ startSala('hall'); Sfx.play('check'); return; }   /* de las nubes se vuelve con los guardianes, no al mercado */
+  if(pressed.pause && sala.phase==='nubes'){ startSala('hall'); P.reset(SALA_DX-P.w/2,SALA_FY-P.h); cam.x=clamp(SALA_DX-W/2,0,Math.max(0,(typeof SALA_W!=='undefined'?SALA_W:W)-W)); sala.flash=0; Sfx.play('check'); return; }   /* de las nubes se vuelve con los guardianes, no al mercado */
   if(pressed.pause){ sala=null; if(typeof startMercado==='function') startMercado('arch'); else { startLevel('hub'); P.x=GATE.x-P.w/2; } return; }
   if(s.fade>0){ s.fade+=dt; if(s.fly){ P.y-=(260+900*s.fade)*dt; P.gliding=true; P.onGround=false; if(Math.random()<0.6) s.parts.push({x:P.x+P.w/2+(Math.random()-0.5)*30,y:P.y+P.h,vx:(Math.random()-0.5)*60,vy:120,life:0.6,max:0.6,col:'#FFF3A6',s:3+Math.random()*4}); } if(s.fade>1.1){ sala=null; flash=0.6; startLevel('castillo'); } return; }
   if(salaCanFly() && pressed.act && (s.phase==='nubes' || (s.atDoor && s.door>=1))){ s.fade=0.01; s.fly=true; Sfx.play('portal'); Sfx.play('spring'); return; }
