@@ -218,6 +218,10 @@ function updateSwim(dt){
 function bubbles(x,y,n){ for(let i=0;i<n;i++) parts.push({x:x+rnd(-10,10),y:y+rnd(-10,10),vx:rnd(-30,30),vy:rnd(-90,-30),life:rnd(0.6,1.3),max:1.3,color:'#DDF6FFcc',size:rnd(3,7),grav:-60,bub:true}); }
 
 // ---------------- peligros, zonas y extras por fotograma ----------------
+HINTS.boss_lago=['Esquiva sus embestidas. Cuando se estrelle y se maree, nada hasta su farol y usa el torpedo (R) o el giro (X).','Quédate cerca de la pared donde va a chocar: así llegas al farol a tiempo.'];
+HINTS.boss_volcan=['Espera a que Magmo se canse y salta sobre su cabeza.','Sus bolas de fuego avisan antes de caer: muévete y vuelve cuando resople.'];
+HINTS.boss_cumbre=['Cuando Ventisco se maree, salta sobre su cabeza.','Sus bolas de nieve ruedan por el suelo: sáltalas.'];
+HINTS.boss_gruta=['Don Topo solo es vulnerable cuando asoma: salta sobre él en ese momento.','Fíjate en la tierra que se mueve: por ahí va a salir.'];
 HINTS.air=['Busca las conchas que sueltan burbujas: ahí recuperas todo el aire.','Si vas justo de aire, usa el torpedo (tecla R) para llegar antes a las burbujas.'];
 HINTS.lava=['La lava te lanza hacia arriba: aprovecha el rebote para volver a una plataforma.','Espera a que el chorro de fuego se apague y pasa justo después.'];
 HINTS.ice=['En el hielo se frena tarde: suelta la dirección antes del borde.','Los carámbanos tiemblan antes de caer. Pasa cuando ya hayan caído.'];
@@ -615,9 +619,9 @@ BOSS.lago={ hit:'dash', barCol:'#2bb5d8', tip:'Esquiva la embestida y dale en el
     else if(b.state==='ink'){ if(b.t<=0){ const n=2+b.phase; for(let i=0;i<n;i++){ const a=Math.atan2(P.y+P.h/2-b.y,P.x+P.w/2-(b.x+b.face*120))+(i-(n-1)/2)*0.3; b.shots.push({x:b.x+b.face*120,y:b.y,vx:Math.cos(a)*220*speed,vy:Math.sin(a)*220*speed,t:0,r:17,life:5,col:'#3a2a5c'}); } Sfx.play('jump'); b.state='idle'; b.t=1.6/speed; } }
     else if(b.state==='aim'){ if(b.t>0.3) b.y=lerp(b.y,py,dt*3.5); if(b.t<=0){ b.state='charge'; Sfx.play('slam'); } }
     else if(b.state==='charge'){ b.x+=b.dir*800*speed*dt; if(Math.random()<0.8) bubbles(b.x-b.dir*150,b.y+rnd(-60,60),1);
-      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; if(b.n>0){ b.state='aim'; b.t=0.7/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=2.6; b.face=b.dir; } } }
+      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*150,b.y,24,'#DDF6FF',340,0.5,5,0); b.n--; if(b.n>0){ b.state='aim'; b.t=0.7/speed; b.dir=-b.dir; b.face=b.dir; } else { b.state='crash'; b.t=5.5; b.face=b.dir; } } }
     else if(b.state==='crash'){ b.y=lerp(b.y,bot-30,dt*0.5); if(b.t<=0){ b.state='idle'; b.t=0.7/speed; } } },
-  weak(b){ return b.state==='crash' ? {x:b.x+b.face*150-55,y:b.y-165,w:110,h:110} : null; },
+  weak(b){ return b.state==='crash' ? {x:b.x+b.face*150-80,y:b.y-190,w:160,h:160} : null; },
   body(b){ return b.state==='crash'?null:(b.state==='charge'?{x:b.x-150,y:b.y-80,w:300,h:160}:{x:b.x-115,y:b.y-65,w:230,h:130}); },
   head(b){ return {x:b.x,y:b.y-170}; },
   draw(b,x,y){ const mood=b.dead?'happy':(b.hitT>0?'hurt':(b.state==='crash'||b.state==='stun'?'dizzy':(b.state==='charge'||b.state==='aim'||b.state==='ink'||b.state==='intro'?'atk':'')));
@@ -708,9 +712,9 @@ BOSS.volcan={ barCol:'#FF7A3C', tip:'Salta sus ondas. Cuando se enfríe y se que
     else if(b.state==='throw'){ if(b.t<=0){ const n=1+b.phase; for(let i=0;i<n;i++){ const tt=0.95+i*0.28, tx=px+(i-(n-1)/2)*150; b.shots.push({x:b.x+b.face*50,y:b.y-170,vx:(tx-b.x)/tt,vy:-760,g:1600,t:0,r:18,land:gy-10,col:'#FF7A3C',onLand:s=>{ burst(s.x,gy,10,'#FFD166',220,0.4,4,500); }}); } Sfx.play('jump'); b.state='idle'; b.t=1.5/speed; } }
     else if(b.state==='crouch'){ if(b.t<=0){ b.state='leap'; b.jt=0; b.jx=b.x; b.tx=clamp(px,b.arenaL+110,b.arenaR-110); b.jd=0.95/speed; Sfx.play('spring'); } }
     else if(b.state==='leap'){ b.jt+=dt; const k=Math.min(1,b.jt/b.jd); b.x=lerp(b.jx,b.tx,k); b.y=gy-Math.sin(k*Math.PI)*400;
-      if(k>=1){ b.y=gy; addShake(18); Sfx.play('slam'); burst(b.x,gy,26,'#FF9F43',360,0.5,6,600); for(const d of [-1,1]) b.shots.push({x:b.x+d*70,y:gy-18,vx:d*390*speed,vy:0,t:0,r:20,life:1.5,col:'#FFD166',wave:true}); b.n--; if(b.n>0){ b.state='crouch'; b.t=0.5/speed; } else { b.state='tired'; b.t=2.5; } } }
+      if(k>=1){ b.y=gy; addShake(18); Sfx.play('slam'); burst(b.x,gy,26,'#FF9F43',360,0.5,6,600); for(const d of [-1,1]) b.shots.push({x:b.x+d*70,y:gy-18,vx:d*390*speed,vy:0,t:0,r:20,life:1.5,col:'#FFD166',wave:true}); b.n--; if(b.n>0){ b.state='crouch'; b.t=0.5/speed; } else { b.state='tired'; b.t=3.6; } } }
     else if(b.state==='tired'){ if(b.t<=0){ b.state='idle'; b.t=0.6/speed; } } },
-  weak(b){ return b.state==='tired' ? {x:b.x-62,y:b.y-196,w:124,h:76} : null; },
+  weak(b){ return b.state==='tired' ? {x:b.x-82,y:b.y-206,w:164,h:92} : null; },
   body(b){ return b.state==='tired' ? null : {x:b.x-66,y:b.y-150,w:132,h:150}; },
   head(b){ return {x:b.x,y:b.y-220}; },
   draw(b,x,y){ const cold=b.state==='tired'||b.state==='stun'; const mood=b.dead?'happy':(b.hitT>0?'hurt':(cold?'dizzy':(b.state==='idle'?'':'atk')));
@@ -802,9 +806,9 @@ BOSS.cumbre={ barCol:'#7FC8FF', tip:'Salta por encima cuando ruede. Cuando choqu
     else if(b.state==='snow'){ if(b.t<=0){ const tt=0.9; b.shots.push({x:b.x+b.face*50,y:b.y-150,vx:(px-b.x)/tt,vy:-700,g:1600,t:0,r:17,land:gy-8,col:'#EAF6FF',onLand:s=>burst(s.x,gy,10,'#fff',200,0.4,4,500)}); Sfx.play('jump'); b.n--; if(b.n>0) b.t=0.5/speed; else { b.state='idle'; b.t=1.2/speed; } } }
     else if(b.state==='curl'){ if(b.t<=0){ b.state='roll'; Sfx.play('roll'); } }
     else if(b.state==='roll'){ b.x+=b.dir*(470+b.phase*40)*speed*dt; b.rot=(b.rot||0)+b.dir*dt*12; if(Math.random()<0.6) parts.push({x:b.x-b.dir*40,y:gy-6,vx:-b.dir*80,vy:-80,life:0.35,max:0.35,color:'#fff',size:5,grav:300});
-      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*60,gy-60,24,'#fff',320,0.5,6,500); b.n--; if(b.n>0){ b.dir=-b.dir; b.state='curl'; b.t=0.55/speed; } else { b.state='dizzy'; b.t=2.5; b.face=-b.dir; } } }
+      if((b.dir>0&&b.x>=aR)||(b.dir<0&&b.x<=aL)){ b.x=clamp(b.x,aL,aR); addShake(16); Sfx.play('slam'); burst(b.x+b.dir*60,gy-60,24,'#fff',320,0.5,6,500); b.n--; if(b.n>0){ b.dir=-b.dir; b.state='curl'; b.t=0.55/speed; } else { b.state='dizzy'; b.t=3.6; b.face=-b.dir; } } }
     else if(b.state==='dizzy'){ if(b.t<=0){ b.state='idle'; b.t=0.6/speed; } } },
-  weak(b){ return b.state==='dizzy' ? {x:b.x-60,y:b.y-200,w:120,h:76} : null; },
+  weak(b){ return b.state==='dizzy' ? {x:b.x-80,y:b.y-210,w:160,h:92} : null; },
   body(b){ return b.state==='dizzy' ? null : (b.state==='roll'?{x:b.x-56,y:b.y-108,w:112,h:108}:{x:b.x-62,y:b.y-150,w:124,h:150}); },
   head(b){ return {x:b.x,y:b.y-225}; },
   draw(b,x,y){ const ball=b.state==='roll'||b.state==='curl'; const mood=b.dead?'happy':(b.hitT>0?'hurt':(b.state==='dizzy'||b.state==='stun'?'dizzy':(b.state==='idle'?'':'atk')));
@@ -886,9 +890,9 @@ BOSS.gruta={ barCol:'#B48CFF', tip:'Mira dónde tiembla la tierra y písale la c
   think(b,dt,speed){ const gy=b.gy, H2=L.holes, px=P.x+P.w/2;
     if(b.state==='idle'){ b.state='hide'; b.t=0.8; }
     if(b.state==='hide'){ if(b.t<=0){ let h; do{ h=Math.floor(Math.random()*5); }while(h===b.hole); b.hole=h; b.x=H2[h]; b.decoy=b.phase>=2?((h+2+Math.floor(Math.random()*2))%5):-1; b.state='peek'; b.t=0.75/speed; Sfx.play('roll'); } }
-    else if(b.state==='peek'){ for(const hx of [H2[b.hole]].concat(b.decoy>=0?[H2[b.decoy]]:[])) if(Math.random()<0.6) parts.push({x:hx+rnd(-40,40),y:gy-2,vx:rnd(-60,60),vy:rnd(-220,-80),life:0.4,max:0.4,color:'#8b6a4a',size:rnd(3,6),grav:700}); if(b.t<=0){ b.state='up'; b.t=(1.55-b.phase*0.2); b.thrown=false; b.face=px<b.x?-1:1; Sfx.play('spring'); } }
+    else if(b.state==='peek'){ for(const hx of [H2[b.hole]].concat(b.decoy>=0?[H2[b.decoy]]:[])) if(Math.random()<0.6) parts.push({x:hx+rnd(-40,40),y:gy-2,vx:rnd(-60,60),vy:rnd(-220,-80),life:0.4,max:0.4,color:'#8b6a4a',size:rnd(3,6),grav:700}); if(b.t<=0){ b.state='up'; b.t=(2.5-b.phase*0.2); b.thrown=false; b.face=px<b.x?-1:1; Sfx.play('spring'); } }
     else if(b.state==='up'){ b.face=px<b.x?-1:1; if(!b.thrown && b.t<(1.2-b.phase*0.2)){ b.thrown=true; const n=b.phase>=3?2:1; for(let i=0;i<n;i++){ const tt=0.85+i*0.3; b.shots.push({x:b.x,y:gy-120,vx:(px-b.x)/tt,vy:-720,g:1700,t:0,r:15,land:gy-8,col:'#8b7a6a',onLand:s=>burst(s.x,gy,8,'#8b7a6a',200,0.4,4,500)}); } Sfx.play('jump'); } if(b.t<=0){ b.state='hide'; b.t=0.7/speed; } } },
-  weak(b){ return b.state==='up' ? {x:b.x-52,y:b.y-128,w:104,h:70} : null; },
+  weak(b){ return b.state==='up' ? {x:b.x-70,y:b.y-138,w:140,h:86} : null; },
   body(){ return null; },
   head(b){ return {x:b.x,y:b.y-170}; },
   onHit(b){ b.state='hide'; b.t=0.9; },
@@ -963,9 +967,9 @@ BOSS.castillo={ barCol:'#9aa0b5', tip:'Esquiva los deberes y salta sus bostezos.
       if(b.t<=0){ b.k=(b.k||0)+1; if(b.k%(b.phase>=3?3:2)!==0){ b.state='rain'; b.t=1.5/speed; const n=3+b.phase; for(let i=0;i<n;i++) b.marks.push({x:clamp(px+(i-(n-1)/2)*150+rnd(-30,30),b.arenaL+40,b.arenaR-40),t:0.75+i*0.16}); Sfx.play('ko'); } else { b.state='down'; b.t=0.9; } } }
     else if(b.state==='rain'){ b.y=lerp(b.y,top,dt*3); if(b.t<=0){ b.state='idle'; b.t=0.7/speed; } }
     else if(b.state==='down'){ b.y=lerp(b.y,gy-150,dt*4); if(b.t<=0){ b.state='yawn'; b.t=0.7/speed; Sfx.play('boss'); } }
-    else if(b.state==='yawn'){ if(b.t<=0){ for(const d of [-1,1]) b.shots.push({x:b.x+d*80,y:gy-20,vx:d*360*speed,vy:0,t:0,r:20,life:2.2,col:'#b9bccb',wave:true}); if(b.phase>=2) for(const d of [-1,1]) b.shots.push({x:b.x+d*80,y:gy-20,vx:d*230*speed,vy:0,t:0,r:20,life:2.6,col:'#b9bccb',wave:true}); addShake(10); Sfx.play('slam'); b.state='sleep2'; b.t=2.7; } }
+    else if(b.state==='yawn'){ if(b.t<=0){ for(const d of [-1,1]) b.shots.push({x:b.x+d*80,y:gy-20,vx:d*360*speed,vy:0,t:0,r:20,life:2.2,col:'#b9bccb',wave:true}); if(b.phase>=2) for(const d of [-1,1]) b.shots.push({x:b.x+d*80,y:gy-20,vx:d*230*speed,vy:0,t:0,r:20,life:2.6,col:'#b9bccb',wave:true}); addShake(10); Sfx.play('slam'); b.state='sleep2'; b.t=3.8; } }
     else if(b.state==='sleep2'){ b.y=lerp(b.y,gy-112,dt*3); if(b.t<=0){ b.state='idle'; b.t=0.8/speed; } } },
-  weak(b){ return b.state==='sleep2' ? {x:b.x-58,y:b.y-118,w:116,h:70} : null; },
+  weak(b){ return b.state==='sleep2' ? {x:b.x-76,y:b.y-128,w:152,h:86} : null; },
   body(b){ return (b.state==='down'||b.state==='yawn') ? {x:b.x-80,y:b.y-50,w:160,h:110} : null; },
   head(b){ return {x:b.x,y:b.y-150}; },
   draw(b,x,y){ for(const m of b.marks){ const mx=m.x-cam.x; g.fillStyle=`rgba(224,36,94,${0.12+0.1*Math.sin(gt*20)})`; g.fillRect(mx-22,0,44,b.gy-cam.y); hintBubble(mx,b.gy-cam.y-30); }

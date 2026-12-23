@@ -429,7 +429,7 @@ const SHOPTIP={pit:'dj',enemy:'spin',seed:'fire',thorns:'dj',chase:'heart',boss:
 let tip=null;
 function noteDeath(cause){ if(!run||!L||L.id==='hub') return; run.deaths=run.deaths||[]; run.deaths.push({x:P.x,cause});
   const near=run.deaths.filter(d=>d.cause===cause && Math.abs(d.x-P.x)<700).length;
-  if(near>=3 && (!tip||tip.t<=0)){ const list=HINTS[cause]||HINTS.enemy; let t=list[(near-3)%list.length];
+  if(near>=3 && (!tip||tip.t<=0)){ const list=(cause==='boss' && L && HINTS['boss_'+L.id])||HINTS[cause]||HINTS.enemy; let t=list[(near-3)%list.length];
     const it=SHOP.find(i=>i.id===SHOPTIP[cause]); if(it && !save.up[it.id] && near>=4) t+=` Truco: con "${it.name}" de la forja de Bombo será más fácil.`;
     tip={t:7,text:t}; Sfx.play('select'); } }
 function drawHint(){ if(!tip||tip.t<=0) return; const a=clamp(Math.min(tip.t,7-tip.t)*3,0,1); g.globalAlpha=a;
