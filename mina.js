@@ -37,7 +37,7 @@ function minaY(d){ return MINA_HY+(MINA_GY-MINA_HY)*minaP(d); }
 function minaHurt(txt){ const m=mina; if(m.inv>0) return; m.hits=(m.hits||0)+1; m.inv=1.3; m.speed*=0.5; m.shake=14; Sfx.play('hurt'); flash=0.2; noteDeath('dark'); if(txt) m.msg={t:txt,life:1.6}; if(m.hits>=3){ m.dead=0.9; Sfx.play('slam'); banner={title:'¡El vagón se ha roto!',sub:'Tres golpes son demasiados: a empezar el trayecto',t:1.8}; } }   /* el vagón aguanta tres golpes */
 function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0){ m.paused=!m.paused; Sfx.play('check'); } if(m.paused){ if(pressed.album){ mina=null; scene='play'; Sfx.music(L.music||'gruta'); startLevel('hub'); } return; }
   m.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts; if(m.msg){ m.msg.life-=dt; if(m.msg.life<=0) m.msg=null; }
-  if(m.dead>0){ m.dead-=dt; m.speed=lerp(m.speed,0,dt*4); m.z+=m.speed*dt; if(m.dead<=0) endMina(false); return; }
+  if(m.dead>0){ m.dead-=dt; if(m.fall>0){ m.fall=Math.max(0.02,m.fall-dt); m.speed=0; } m.speed=lerp(m.speed,0,dt*4); m.z+=m.speed*dt; if(m.dead<=0) endMina(false); return; }
   /* caída al foso: el vagón se queda en el agujero y se hunde; luego Chispa lo saca al otro lado */
   if(m.fall>0){ m.fall-=dt; m.speed=0; m.lean=lerp(m.lean,0,dt*6); if(m.fall<=0){ m.fall=0; m.z+=9; m.speed=10; m.inv=1.6; m.msg={t:'¡Chispa te saca del foso!',life:1.4}; Sfx.play('check'); } return; }
   const vmax=30+9*clamp(m.z/MINA_LEN,0,1); m.speed=Math.min(vmax,m.speed+dt*(m.speed<vmax*0.7?14:4)); m.z+=m.speed*dt; m.bob+=dt*m.speed*0.5;
@@ -57,7 +57,7 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
       continue; }
     if(d>1.6||d<-1.6||o.hit===m) continue;
     const touch = o.kind==='beam' ? (m.duck<0.6 && m.y<1.3) : (o.kind==='gap' ? m.y<0.12 : (o.s<0 ? m.lean<0.4 : m.lean>-0.4));
-    if(touch && m.inv<=0){ o.hit=m; minaHurt(o.kind==='beam'?'¡Agáchate con ↓!':(o.kind==='gap'?'¡Salta con ESPACIO!':'¡Inclínate al otro lado!')); if(m.dead>0) return; if(o.kind==='gap'){ m.fall=0.85; m.y=0; m.vy=0; Sfx.play('roll'); } } }
+    if(touch && m.inv<=0){ o.hit=m; minaHurt(o.kind==='beam'?'¡Agáchate con ↓!':(o.kind==='gap'?'¡Salta con ESPACIO!':'¡Inclínate al otro lado!')); if(o.kind==='gap'){ m.fall=0.85; m.y=0; m.vy=0; Sfx.play('roll'); } if(m.dead>0) return; } }
   if(m.z>=MINA_LEN && m.end<=0){ m.end=0.01; banner={title:'¡LUZ AL FONDO!',sub:'La sala de Don Topo está cerca',t:1.6}; Sfx.play('check'); }
   if(m.end>0){ m.end+=dt; if(m.end>1.5) endMina(true); } }
 
@@ -72,12 +72,13 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   const stepOf=d=>d<10?1:(d<36?2:4); let d=Math.ceil(far); const segs=[]; while(d>-3){ const d2=Math.max(-3,d-stepOf(d)); segs.push([d,d2]); d=d2; }
   for(const [d1,d2] of segs){ const p1=minaP(d1), p2=minaP(d2), c1=minaCX(d1), c2=minaCX(d2), y1=minaY(d1), y2=minaY(d2), w1=MINA_TW*p1, w2=MINA_TW*p2, h1=MINA_TH*p1, h2=MINA_TH*p2; const band=Math.floor((m.z+d1)/6)%2===0, fog=clamp(d1/110,0,1), lit=0.5+0.5*Math.sin((m.z+d1)*0.09);
     const col=(r,gg,b,k)=>{ const f=(1-fog*0.86)*(k||1); return `rgb(${Math.round(r*f+13*(1-f))},${Math.round(gg*f+9*(1-f))},${Math.round(b*f+32*(1-f))})`; };
+    const TX=IMG.gruta_block, tok=ok(TX)&&!window.NOTEX, fa=tok?clamp(0.42+fog*0.56,0,1):1, u1=(m.z+d1)/9, u2=(m.z+d2)/9;
     // suelo
-    g.fillStyle=band?col(70,58,104):col(60,49,92); g.beginPath(); g.moveTo(c1-w1,y1); g.lineTo(c1+w1,y1); g.lineTo(c2+w2,y2+1); g.lineTo(c2-w2,y2+1); g.fill();
+    if(tok) minaTexH(TX,c1,w1,y1,c2,w2,y2+1,u1,u2); g.globalAlpha=fa; g.fillStyle=band?col(70,58,104):col(60,49,92); g.beginPath(); g.moveTo(c1-w1,y1); g.lineTo(c1+w1,y1); g.lineTo(c2+w2,y2+1); g.lineTo(c2-w2,y2+1); g.fill(); g.globalAlpha=1;
     // paredes
-    g.fillStyle=band?col(58,44,98,0.9+lit*0.2):col(48,36,84,0.9+lit*0.2); g.beginPath(); g.moveTo(c1-w1,y1); g.lineTo(c1-w1,y1-h1); g.lineTo(c2-w2,y2-h2); g.lineTo(c2-w2,y2+1); g.fill(); g.beginPath(); g.moveTo(c1+w1,y1); g.lineTo(c1+w1,y1-h1); g.lineTo(c2+w2,y2-h2); g.lineTo(c2+w2,y2+1); g.fill();
+    if(tok){ minaTexV(TX,c1-w1,y1-h1,y1,c2-w2,y2-h2,y2+1,u1,u2); minaTexV(TX,c1+w1,y1-h1,y1,c2+w2,y2-h2,y2+1,u1,u2); } g.globalAlpha=fa; g.fillStyle=band?col(58,44,98,0.9+lit*0.2):col(48,36,84,0.9+lit*0.2); g.beginPath(); g.moveTo(c1-w1,y1); g.lineTo(c1-w1,y1-h1); g.lineTo(c2-w2,y2-h2); g.lineTo(c2-w2,y2+1); g.fill(); g.beginPath(); g.moveTo(c1+w1,y1); g.lineTo(c1+w1,y1-h1); g.lineTo(c2+w2,y2-h2); g.lineTo(c2+w2,y2+1); g.fill(); g.globalAlpha=1;
     // techo
-    g.fillStyle=band?col(40,30,72):col(33,24,62); g.beginPath(); g.moveTo(c1-w1,y1-h1); g.lineTo(c1+w1,y1-h1); g.lineTo(c2+w2,y2-h2); g.lineTo(c2-w2,y2-h2); g.fill();
+    if(tok) minaTexH(TX,c1,w1,y1-h1,c2,w2,y2-h2,u1,u2); g.globalAlpha=tok?clamp(fa+0.12,0,1):1; g.fillStyle=band?col(40,30,72):col(33,24,62); g.beginPath(); g.moveTo(c1-w1,y1-h1); g.lineTo(c1+w1,y1-h1); g.lineTo(c2+w2,y2-h2); g.lineTo(c2-w2,y2-h2); g.fill(); g.globalAlpha=1;
     // traviesas y raíles
     const gz=Math.floor((m.z+d1)/2); if(gz%1===0 && d1<70){ const gapHere=MINA_COURSE.obs.some(o=>o.kind==='gap' && Math.abs(o.z-(m.z+(d1+d2)/2))<5); if(!gapHere){ const ym=(y1+y2)/2, cm=(c1+c2)/2, pm=(p1+p2)/2; if(Math.floor((m.z+d1)/3)%2===0){ g.fillStyle=col(120,80,46); g.strokeStyle=col(34,20,12); g.lineWidth=Math.max(1,3*pm); const tw=170*pm, th=Math.max(2,(y2-y1)*0.5); g.fillRect(cm-tw,ym-th/2,tw*2,th); g.strokeRect(cm-tw,ym-th/2,tw*2,th); }
         for(const sd of [-1,1]){ g.strokeStyle=col(30,26,44); g.lineWidth=Math.max(1.5,13*pm); g.beginPath(); g.moveTo(c1+sd*120*p1,y1); g.lineTo(c2+sd*120*p2,y2+1); g.stroke(); g.strokeStyle=col(176,170,196); g.lineWidth=Math.max(1,6*pm); g.beginPath(); g.moveTo(c1+sd*120*p1,y1-2*p1); g.lineTo(c2+sd*120*p2,y2+1-2*p2); g.stroke(); } } } }
@@ -132,7 +133,7 @@ function drawMinaFork(o,dd,p,cx,y,w,h){ // pared con dos bocas; la vía libre br
     if(dd<95 && dd>7 && !chosen){ const kx=mx, ky=y-h*0.98+230*p*1.55+18; const pu=1+Math.sin(gt*10)*0.08, ks=Math.max(26,54*p); g.fillStyle='#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(kx-ks/2*pu,ky-ks/2*pu,ks*pu,ks*pu,8); g.fill(); g.stroke(); text(sd<0?'←':'→',kx,ky,ks*0.6,'#1F1B5C','center',FONT_T); } }
   // raíles que se abren hacia la vía elegida
   const ch=o.choice===null?0:o.choice; g.strokeStyle='#b0aac4'; g.lineWidth=Math.max(1,6*p); for(const s2 of [-1,1]){ g.beginPath(); g.moveTo(cx+s2*120*p,y+2); g.quadraticCurveTo(cx+s2*120*p+ch*w*0.2,y-10*p,cx+ch*w*0.5+s2*60*p,y-2); g.stroke(); } }
-function drawMinaCart0(){ const m=mina, x=W/2+m.lean*110, y=MINA_GY+6-m.y*112+(m.y>0?0:Math.abs(Math.sin(m.bob))*-5), rot=m.lean*0.2+(m.dead>0?(0.9-m.dead)*1.4:0);
+function drawMinaCart0(){ const m=mina, x=W/2+m.lean*110, y=MINA_GY+6-m.y*112+(m.y>0?0:Math.abs(Math.sin(m.bob))*-5), rot=m.lean*0.2+(m.dead>0&&!(m.fall>0)?(0.9-m.dead)*1.4:0);
   if(!(m.fall>0)){ g.fillStyle='rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(x,MINA_GY+10,150*(1-clamp(m.y/3,0,0.5)),20,0,0,7); g.fill(); }
   for(const p of m.parts){ g.globalAlpha=clamp(p.life*3,0,1); g.fillStyle=p.c; g.beginPath(); g.arc(x+p.x,MINA_GY+p.y,p.s,0,7); g.fill(); } g.globalAlpha=1;
   if(m.inv>0 && Math.floor(gt*18)%2===0 && m.dead<=0) return;
@@ -178,3 +179,9 @@ window.__mina={get m(){return mina;}, startMina, MINA_COURSE, MINA_LEN};
 function drawMinaCart(){ const m=mina; if(!(m.fall>0)) return drawMinaCart0();
   const k=1-m.fall/0.85, x=W/2+m.lean*110, hy=MINA_GY+14; const gr=g.createRadialGradient(x,hy,10,x,hy,230); gr.addColorStop(0,'#05030c'); gr.addColorStop(1,'#1a1238'); g.fillStyle=gr; g.beginPath(); g.ellipse(x,hy,230,54,0,0,7); g.fill(); g.strokeStyle='#17122a'; g.lineWidth=5; g.stroke();
   const inv=m.inv; m.inv=0; g.save(); g.beginPath(); g.rect(0,0,W,hy); g.ellipse(x,hy,226,52,0,0,7); g.clip(); g.translate(x,MINA_GY+6+k*k*330); g.rotate(0.45*k); g.scale(1-k*0.45,1-k*0.45); g.translate(-x,-(MINA_GY+6)); drawMinaCart0(); g.restore(); m.inv=inv; }
+
+/* Roca pintada en el túnel: la imagen del bloque de la Gruta, cortada en tiras para seguir la perspectiva. */
+function minaTexV(im,xa,ta,ba,xb,tb,bb,ua,ub){ const iw=im.naturalWidth, ih=im.naturalHeight, n=Math.max(1,Math.min(28,Math.ceil(Math.abs(xb-xa)/8))), sw=Math.abs(xb-xa)/n;
+  for(let i=0;i<n;i++){ const t=(i+0.5)/n, x=lerp(xa,xb,i/n), x2=lerp(xa,xb,(i+1)/n), top=lerp(ta,tb,t), bot=lerp(ba,bb,t); let u=lerp(ua,ub,t)%1; if(u<0) u+=1; g.drawImage(im,Math.min(iw-2,u*iw),0,2,ih,Math.min(x,x2)-0.5,top,sw+1,bot-top); } }
+function minaTexH(im,ca,wa,ya,cb,wb,yb,ua,ub){ const iw=im.naturalWidth, ih=im.naturalHeight, n=Math.max(1,Math.min(28,Math.ceil(Math.abs(yb-ya)/7))), sh=Math.abs(yb-ya)/n;
+  for(let i=0;i<n;i++){ const t=(i+0.5)/n, y=lerp(ya,yb,i/n), y2=lerp(ya,yb,(i+1)/n), c=lerp(ca,cb,t), w=lerp(wa,wb,t); let u=lerp(ua,ub,t)%1; if(u<0) u+=1; g.drawImage(im,0,Math.min(ih-2,u*ih),iw,2,c-w,Math.min(y,y2)-0.5,w*2,sh+1); } }

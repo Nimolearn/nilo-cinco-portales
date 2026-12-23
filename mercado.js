@@ -61,7 +61,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   if(typeof pescaDrawBack==='function') pescaDrawBack();
   drawPlayer(); drawChispaFollow();
   if(typeof pescaDrawFront==='function') pescaDrawFront();
-  for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':'E  ·  Hablar con '+n.name); }
+  for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':(n.id==='ardilla'?(isTouch?'Toca a Piskis: tienda de mapas':'E  ·  Hablar con Piskis      C  ·  Tienda de mapas'):'E  ·  Hablar con '+n.name)); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
   if(m.archNear && !m.npc.some(n=>n.near)) hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris');
   drawHUD();   /* las mismas barras de la plaza: orbes, cartas y gemas */
@@ -80,7 +80,9 @@ window.__merc={get m(){return merc;}, startMercado, MER_NPC, MER_ARCH};
 /* Tienda de mapas de Piskis: cuadro propio (C junto a Piskis). Un mapa por mundo. */
 const MAPA_AYUDA='Tus mapas funcionan solos: en ese mundo sale un cartel "Secreto" con los pasos que faltan y la losa brilla. Rómpela con un culetazo (salta y ↓). En el Lago, con el torpedo (R). Pulsa C para ver mi tienda.';
 const MER_DEAL={x:300,y:70,w:680,h:580};
-function merDealRows(){ const D=MER_DEAL; return Object.keys(SEC).map((w,i)=>({w,x:D.x+70,y:D.y+128+i*52,w2:D.w-140,h:46})); }
+const MAPA_ART={bosque:'del ',lago:'del ',volcan:'del ',cumbre:'de la ',gruta:'de la ',castillo:'del '};
+function mapaNombre(w){ return 'Mapa '+(MAPA_ART[w]||'de ')+WORLDS[w].name; }
+function merDealRows(){ const D=MER_DEAL; return Object.keys(SEC).map((w,i)=>({w,x:D.x+70,y:D.y+124+i*47,w2:D.w-140,h:42})); }
 function merDealUpdate(dt){ const m=merc, d=m.deal; d.t+=dt; const R=merDealRows(); let buy=-1;
   if(click){ R.forEach((r,i)=>{ if(hit(r.x,r.y,r.w2,r.h)){ d.sel=i; buy=i; } }); const D=MER_DEAL; if(hit(D.x+D.w/2-110,D.y+D.h-92,220,50)){ m.deal=null; Sfx.play('select'); click=null; return; } click=null; }
   if(pressed.up){ d.sel=(d.sel+R.length-1)%R.length; Sfx.play('select'); } if(pressed.down){ d.sel=(d.sel+1)%R.length; Sfx.play('select'); }
@@ -89,22 +91,21 @@ function merDealUpdate(dt){ const m=merc, d=m.deal; d.t+=dt; const R=merDealRows
   if(out){ m.deal=null; Sfx.play('select'); return; }
   if(buy>=0){ const w=R[buy].w, have=save.wallet||0; d.msgT=d.t;
     if(mapaHas(w)){ d.msg='Ese mapa ya es tuyo.'; d.ok=true; Sfx.play('select'); }
-    else if(have>=MAPA_PRECIO){ save.wallet=have-MAPA_PRECIO; (save.mapas=save.mapas||{})[w]=true; persist(); Sfx.play('win'); d.msg='¡Mapa de '+WORLDS[w].name+' comprado!'; d.ok=true; }
+    else if(have>=MAPA_PRECIO){ save.wallet=have-MAPA_PRECIO; (save.mapas=save.mapas||{})[w]=true; persist(); Sfx.play('win'); d.msg='¡'+mapaNombre(w)+' comprado!'; d.ok=true; }
     else { Sfx.play('ko'); d.msg='Te faltan '+(MAPA_PRECIO-have)+' gemas para ese mapa.'; d.ok=false; } } }
 function merDealDraw(){ const m=merc, d=m.deal, D=MER_DEAL, have=save.wallet||0; g.save(); g.fillStyle='rgba(20,12,8,0.55)'; g.fillRect(0,0,W,H);
   const sc=IMG.ui_scroll; if(ok(sc)) g.drawImage(sc,D.x-80,D.y-84,D.w+160,D.h+146); else { g.fillStyle='#FFF6DE'; rr(D.x,D.y,D.w,D.h,24); g.fill(); }
   const cx=D.x+D.w/2; text('Tienda de mapas de Piskis',cx,D.y+70,26,'#8A3B2A','center',FONT_T,800);
-  text('Cada mapa te lleva a la cueva secreta de su mundo. Tienes '+have+' gemas.',cx,D.y+102,15,'#3B2414','center',FONT_B,800);
+  text('Te llevan a la cueva secreta de cada mundo. Tienes '+have+' gemas.',cx,D.y+102,15,'#3B2414','center',FONT_B,800);
   merDealRows().forEach((r,i)=>{ const own=mapaHas(r.w), found=!!(save.secrets&&save.secrets[r.w+'_cueva']), sel=i===d.sel;
     g.fillStyle=sel?'rgba(138,59,42,0.20)':'rgba(138,59,42,0.07)'; rr(r.x,r.y,r.w2,r.h,12); g.fill(); if(sel){ g.strokeStyle='#8A3B2A'; g.lineWidth=3; rr(r.x,r.y,r.w2,r.h,12); g.stroke(); }
     if(ok(IMG.hud_chest)) spr(IMG.hud_chest,r.x+30,r.y+r.h-6,30);
-    text('Mapa de '+WORLDS[r.w].name,r.x+62,r.y+r.h/2+1,18,'#3B2414','left',FONT_B,800);
+    text(mapaNombre(r.w),r.x+62,r.y+r.h/2+1,18,'#3B2414','left',FONT_B,800);
     text(found?'Secreto ya encontrado':own?'Ya es tuyo':MAPA_PRECIO+' gemas',r.x+r.w2-16,r.y+r.h/2+1,16,found||own?'#2E7D4F':(have>=MAPA_PRECIO?'#8A3B2A':'#B23A2E'),'right',FONT_B,800); });
-  const fy=D.y+128+6*52+14; if(d.msg && d.t-d.msgT<3.5) text(d.msg,cx,fy,16,d.ok?'#2E7D4F':'#B23A2E','center',FONT_B,800);
+  const fy=D.y+124+6*47+14; if(d.msg && d.t-d.msgT<3.5) text(d.msg,cx,fy,16,d.ok?'#2E7D4F':'#B23A2E','center',FONT_B,800);
   else text(isTouch?'Toca un mapa para comprarlo.':'↑ ↓ para elegir · E para comprar · X o ESC para salir',cx,fy,14,'#6b4a36','center',FONT_B,800);
   const b={x:cx-110,y:D.y+D.h-92,w:220,h:50}; drawPlank(b.x,b.y,b.w,b.h); outlined(isTouch?'Cerrar':'Cerrar · X',cx,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4);
   g.restore(); }
 { const dm=drawMercado; drawMercado=function(){ dm(); const m=merc; if(!m) return;
     if(m.deal){ merDealDraw(); return; }
-    /* cartelito sobre Piskis: se ve de lejos que vende algo y con qué tecla */
-    { const n=m.npc.find(q=>q.id==='ardilla'); if(n && !(m.say&&m.say.n===n)){ const y=n.y-n.h-34+Math.sin(gt*3)*3, t=n.near&&!isTouch?'C: tienda de mapas':'Tienda de mapas'; drawPlank(n.x-90,y-20,180,40); outlined(t,n.x,y,14,'#FFF6DE','#3B2416','center',4); } } }; }
+    /* Piskis ya no lleva cartel de madera: la etiqueta azul de siempre dice las dos teclas */ }; }
