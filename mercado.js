@@ -48,7 +48,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
     const hop=n.hop>0?Math.sin((0.3-n.hop)/0.3*Math.PI)*16:0, bob=Math.sin(gt*2.2+n.x)*2, flip=(n.fs<0)!==(pose==='ardilla_happy');
     g.save(); g.fillStyle='rgba(30,18,10,0.28)'; g.beginPath(); g.ellipse(n.x,n.y+2,n.h*0.3,9,0,0,7); g.fill(); g.restore();
     sprPose(n,im,n.x,n.y-hop+bob,n.h*im.naturalHeight/(ok(IMG[n.id])?IMG[n.id].naturalHeight:im.naturalHeight),flip); }
-  drawPlayer();
+  drawPlayer(); drawChispaFollow();
   for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':'E  ·  Hablar con '+n.name); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
   if(m.archNear && !m.npc.some(n=>n.near)) hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris');

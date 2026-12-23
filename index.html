@@ -1108,14 +1108,14 @@ function drawPlayer(){
   if(!ok(IMG.nilo_idle) && P.rolling<=0){ g.strokeStyle=C.sky; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(cx,cy+6); for(const s of P.scarf) g.lineTo(s.x-cam.x,s.y-cam.y); g.stroke(); g.lineCap='butt'; }
   const a = P.inv>0 ? (Math.floor(P.inv*14)%2?0.35:1) : 1;
   g.fillStyle='#00000030'; g.beginPath(); g.ellipse(cx,P.y+P.h-cam.y+2,20,5,0,0,7); g.fill();
-  const foot=P.y+P.h-cam.y+6; let fr='nilo_idle', rot=0, bob=0, runF=false;
+  const foot=P.y+P.h-cam.y+6; let fr='nilo_idle', rot=0, bob=0, runF=false, cwx=1, cwy=1;
   if(P.rolling>0){ fr='nilo_roll'; rot=P.face*gt*16; }
   else if(P.inv>1.0) fr='nilo_hurt';
   else if(P.swim){ const sp=Math.hypot(P.vx,P.vy); const fi=Math.floor(P.swPh||0)%4; if(ok(IMG['nilo_swim'+fi])){ fr='nilo_swim'+fi; P.swF=fi; rot=(P.swRot||0)*P.face; } else { fr = sp>60 ? 'nilo_r'+(Math.floor(P.runPh*0.5)%8) : 'nilo_fall'; runF=sp>60; rot=(sp>60?0.75:0)*P.face + clamp(P.vy/500,-0.5,0.5)*P.face; } bob=Math.sin(gt*3)*3; }
   else if(P.pound){ if(P.mega){ if(ok(IMG.nilo_dive)) fr='nilo_dive'; else { fr='nilo_fall'; rot=P.face*2.75; } } else { fr='nilo_roll'; rot=P.face*gt*24; } }
   else if(!P.onGround && P.flipT>0){ fr=ok(IMG.nilo_dj)?'nilo_dj':'nilo_jump'; rot=P.face*(1-P.flipT/0.42)*Math.PI*2; }
   else if(!P.onGround) fr = P.vy<0?'nilo_jump':'nilo_fall';
-  else if(P.crouch && ok(IMG.nilo_crouch)){ fr='nilo_crouch'; if(Math.abs(P.vx)>20) bob=Math.abs(Math.sin(P.runPh*1.2))*3; }
+  else if(P.crouch && ok(IMG.nilo_crouch)){ fr='nilo_crouch'; if(Math.abs(P.vx)>20){ const ph=gt*11, sn=Math.sin(ph); cwx=1+0.13*sn; cwy=1-0.09*sn; rot=P.face*0.05*Math.cos(ph); bob=Math.max(0,-sn)*2.5; if(sn>0.96 && P.onGround && P._cw!==Math.floor(ph/6.283)){ P._cw=Math.floor(ph/6.283); dust(P.x+P.w/2-P.face*22,P.y+P.h,P.face); } } }
   else if(Math.abs(P.vx)>40 && !P.cartOn){ const fi=Math.floor(P.runPh)%8; if(ok(IMG['nilo_r'+fi])){ fr='nilo_r'+fi; runF=true; } else fr='nilo_run'; if(fi%4===0 && P.lastStep!==fi){ P.lastStep=fi; dust(P.x+P.w/2-P.face*14,P.y+P.h,P.face); } }
   else bob=Math.sin(gt*3)*1.5;
   const hh = fr==='nilo_roll'?70:(fr==='nilo_crouch'?54:(fr.startsWith('nilo_swim')?[70,71,81,71][P.swF||0]:(fr==='nilo_dive'?122:(runF?100:88))));
@@ -1133,9 +1133,11 @@ function drawPlayer(){
     g.strokeStyle='#ffffffaa'; g.lineWidth=2; for(let i=0;i<3;i++){ const yy=foot-20-i*22+Math.sin(gt*12+i)*3; g.beginPath(); g.moveTo(cx-f*(40+i*6),yy+44); g.lineTo(cx-f*(40+i*6),yy+62); g.stroke(); } g.restore(); rot+=f*0.12*k; }
   if(!hh2 && !P.swim && P.rolling<=0 && !(P.spin>0)){ if(P.charge>0.15) rot-=P.face*(0.10+Math.min(0.12,P.charge*0.15)); else if(P.fireT>0) rot+=P.face*0.22*(P.fireT/0.3); }
   g.save(); g.filter=SKINF[save.skin]||'none';
-  const drawn=spr(IMG[fr],cx,foot-bob+(fr==='nilo_fire'&&P.charge>0.15?Math.sin(gt*40)*1.2:0),hh2||hh,P.face<0,P.sx,P.sy,rot,a); g.restore();
+  const drawn=spr(IMG[fr],cx,foot-bob+(fr==='nilo_fire'&&P.charge>0.15?Math.sin(gt*40)*1.2:0),hh2||hh,P.face<0,P.sx*cwx,P.sy*cwy,rot,a); g.restore();
   if(!drawn){ drawNilo(cx,cy,P.face,P.sx,P.sy,P.rolling,a,P.anim); }
 }
+// Chispa sigue a Nilo con un poco de retraso, en todas las pantallas
+function drawChispaFollow(){ const tx=P.x+P.w/2-P.face*42, ty=P.y-30; const c=P._ch||(P._ch={x:tx,y:ty}); if(Math.abs(c.x-tx)>500||Math.abs(c.y-ty)>400){ c.x=tx; c.y=ty; } c.x+=(tx-c.x)*0.14; c.y+=(ty-c.y)*0.14; drawChispa(c.x-cam.x,c.y-cam.y+Math.sin(gt*3)*8,0.8); }
 function drawChispa(x,y,s=1){ if(ok(IMG.chispa)){ const h=46*s; const gl=g.createRadialGradient(x,y,2,x,y,h); gl.addColorStop(0,'#FFF6C966'); gl.addColorStop(1,'#FFC93C00'); g.fillStyle=gl; g.fillRect(x-h,y-h,h*2,h*2); spr(IMG.chispa,x,y+h/2,h,P&&P.face<0,1,1,Math.sin(gt*4)*0.08); return; }
   const t=gt; g.save(); g.translate(x,y); g.scale(s,s);
   const gl=g.createRadialGradient(0,0,2,0,0,34); gl.addColorStop(0,'#FFF6C9'); gl.addColorStop(1,'#FFC93C00'); g.fillStyle=gl; g.fillRect(-36,-36,72,72);
@@ -1411,7 +1413,7 @@ function drawWorld(){
   if(L.orb){ const ox=L.orb.x-cam.x, oy=L.orb.y-cam.y; const gl=g.createRadialGradient(ox,oy,4,ox,oy,90); gl.addColorStop(0,'#FFFFFF'); gl.addColorStop(0.3,'#FFE58A'); gl.addColorStop(1,'#FFE58A00'); g.fillStyle=gl; g.fillRect(ox-90,oy-90,180,180); if(ok(IMG.orb)) g.drawImage(IMG.orb,ox-40,oy-40+Math.sin(gt*3)*4,80,80); else { g.fillStyle=C.sun; g.beginPath(); g.arc(ox,oy,24,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); } hint(ox,oy-60,'¡Coge el Orbe de idea!'); }
   drawPlayerExtra(); drawPlayer();
   // Chispa sigue al jugador
-  const chx=P.x+P.w/2-cam.x-P.face*40, chy=P.y-cam.y-30+Math.sin(gt*3)*8; drawChispa(chx,chy,0.8);
+  drawChispaFollow();
   for(const r of rings){ r.t+=1/60; if(r.t<0) continue; const k=r.t/r.max; g.globalAlpha=clamp(1-k,0,1); g.strokeStyle=r.c; g.lineWidth=10*(1-k)+2; g.beginPath(); g.ellipse(r.x-cam.x,r.y-cam.y-6,r.r*(1-Math.pow(1-k,2.2)),r.r*0.34*(1-Math.pow(1-k,2.2)),0,0,7); g.stroke(); } rings=rings.filter(r=>r.t<r.max); g.globalAlpha=1;
   for(const p of parts){ g.globalAlpha=clamp(p.life/p.max,0,1); g.fillStyle=p.color; g.fillRect(p.x-cam.x-p.size/2,p.y-cam.y-p.size/2,p.size,p.size); }
   g.globalAlpha=1;

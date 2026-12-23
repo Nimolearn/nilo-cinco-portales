@@ -118,7 +118,7 @@ function drawHall(){ const s=sala, bg=IMG.sala_bg; if(ok(bg)){ g.drawImage(bg,-c
     if(k.st===1){ const t=clamp(k.t/1.1,0,1), e=t*t*(3-2*t), ox=lerp(k.ox-cam.x,x-2,e), oy=lerp(k.oy,SALA_FY-112,e)-Math.sin(e*Math.PI)*120; salaOrb(ox,oy,15,col,true); for(let q=0;q<3;q++) salaOrb(ox-(x-2-(k.ox-cam.x))*0.03*q,oy+q*3,5-q,col,true); }
     // nombre del orbe en la peana
     g.font=`800 14px ${FONT_B}`; const nm=WORLDS[SALA_KEYS[i]].orb, tw=g.measureText(nm).width+24; g.fillStyle=on?'#1F1B5Cee':'#1F1B5C99'; rr(x-tw/2,SALA_FY+22,tw,24,12); g.fill(); text(nm,x,SALA_FY+34,14,on?col:'#b8b3cf','center'); });
-  drawPlayer();
+  drawPlayer(); drawChispaFollow();
   // los orbes que llevas te siguen
   const px=P.x+P.w/2-cam.x, py=P.y+10-cam.y; SALA_KEYS.forEach((k,i)=>{ if(!salaHas(i)||sala.g[i].st!==0) return; const a=gt*1.6+i*1.2566; salaOrb(px+Math.cos(a)*46,py-36+Math.sin(a)*14,8,SALA_COLS[i],true); }); }
 function drawNubes(){ const s=sala, cy=cam.y, top=s.topY, k=clamp(-cy/Math.max(1,-top+300),0,1);
@@ -137,7 +137,7 @@ function drawNubes(){ const s=sala, cy=cam.y, top=s.topY, k=clamp(-cy/Math.max(1
     g.restore();
     if(c.kind==='sp'){ g.globalAlpha=0.7+0.3*Math.sin(gt*6+c.ph); for(let q=-1;q<=1;q++){ const ax=x+q*30, ay=y-16-Math.abs(Math.sin(gt*5+q))*8; g.fillStyle='#FFF3A6'; g.strokeStyle='#a8650f'; g.lineWidth=3; g.lineJoin='round'; g.beginPath(); g.moveTo(ax,ay-13); g.lineTo(ax+10,ay); g.lineTo(ax+4,ay); g.lineTo(ax+4,ay+9); g.lineTo(ax-4,ay+9); g.lineTo(ax-4,ay); g.lineTo(ax-10,ay); g.closePath(); g.fill(); g.stroke(); } g.globalAlpha=1; } }
   for(const gm of s.gemsUp){ if(gm.got) continue; const y=gm.y-cy+Math.sin(gt*4+gm.x)*5; if(y<-60||y>H+60) continue; if(!spr(IMG.gem,gm.x,y+22,44)) drawStar(gm.x,y,12); }
-  drawPlayer();
+  drawPlayer(); drawChispaFollow();
   if(salaCanFly() && !isTouch && !(s.fade>0) && P.y>360){ const a=clamp((P.y-360)/120,0,1); g.globalAlpha=a; drawPlank(W/2-250,150,500,58); text('Tecla E  ·  Volar directo al Castillo Gris',W/2,179,20,'#FFF6DE','center',FONT_T); g.globalAlpha=1; }
   if(s.fade>0){ g.fillStyle=`rgba(255,250,230,${clamp(s.fade,0,1)})`; g.fillRect(0,0,W,H); }
  }
