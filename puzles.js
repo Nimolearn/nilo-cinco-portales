@@ -44,7 +44,7 @@ function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'
   const ni=IMG.nilo_win||IMG.nilo_idle; if(ok(ni)){ const hh=c.height*0.36, ww=hh*ni.naturalWidth/ni.naturalHeight; x.drawImage(ni,c.width*0.12-ww/2+20,c.height-hh-10,ww,hh); }
   return c; }
 function puzSetRound(){ const B=PZ.base; PZ.D=Object.assign({},B,(B.rounds||[{}])[PZ.rd||0]); PZ.pic=null; }
-function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,base:D,rd:0,t:0,won:0,sel:0,moves:0,msg:null}; puzSetRound(); puzReset(); scene='puzzle'; Sfx.music('puzzle'); Sfx.play('portal'); }
+function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,base:D,rd:0,t:0,won:0,sel:0,moves:0,msg:null}; puzSetRound(); puzReset(); scene='puzzle'; if(D.type==='eco') Sfx.quiet(); else Sfx.music('puzzle'); Sfx.play('portal'); }   /* en el eco no hay música de fondo: solo se oyen las notas */
 function puzR(){ return PZ.D; }
 function puzReset(){ puzReset0(); PZ.fail=0; PZ.max=puzMin()+2; }
 function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
@@ -120,7 +120,7 @@ function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=d
   n.x=tx; n.y=ty; PZ.moves++; return true; }
 function puzAct(i){ const D=PZ.D;
   if(D.type==='tubos'){ if(PZ.linked) return; const c=PZ.tub[i]; c.r=(c.r+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); puzTubosFlow(); if(PZ.linked) Sfx.play('power'); return; }
-  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; ecoNote(i); } else { PZ.inp=0; PZ.moves=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }   /* fallar no gasta intentos: se repite el orden */
+  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; ecoNote(i); } else { ecoNote(i); PZ.inp=0; PZ.moves=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }   /* fallar no gasta intentos: se repite el orden */
   if(D.type==='luces'){ const m=puzLitMask(i); PZ.lit=PZ.lit.map((v,k)=>(m>>k&1)?1-v:v); PZ.moves++; PZ.spin={i,t:1}; Sfx.play('check'); return; }
   if(D.type==='minas'){ if(/[0-9]/.test(PZ.cell[i])){ Sfx.play('ko'); return; } PZ.flag[i]=PZ.flag[i]?0:1; PZ.moves++; Sfx.play(PZ.flag[i]?'crate':'select'); return; }
   if(D.type==='cuadro'){ if(D.mode==='giro'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); }
@@ -214,7 +214,6 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
       text(PUZ_NAME[PZ.ord[i]],cx,by+18,17,'#FFE9A8','center',FONT_T); }
     if(!PZ.won){ const cx=G.x0+PZ.sel*T+T/2; if(ok(IMG.puz_mano)) spr(IMG.puz_mano,cx,G.y0-8+Math.sin(gt*6)*5,58); }
     outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
-  if(D.type==='eco' && (Sfx.muted||save.sfxOff)) outlined('Cada cristal tiene su nota: activa el sonido con el botón de abajo a la derecha',640,150,16,'#FFE9A8','#2a2233','center',4);
   if(PZ.base.rounds) outlined('Nivel '+((PZ.rd||0)+1)+' de '+PZ.base.rounds.length,196,134,18,'#FFF6DE','#2a2233','center',5);
   if(PZ.next>0){ PZ.next-=1/60; g.globalAlpha=clamp(PZ.next*2,0,1); g.fillStyle='rgba(18,15,51,0.5)'; g.fillRect(0,268,W,64); outlined('¡Nivel superado! Vamos con el siguiente.',640,300,30,'#8DE08A','#17181f','center',7); g.globalAlpha=1; }
   if(PZ.max){ const left=PZ.max-PZ.moves; outlined('Movimientos: '+PZ.moves+' de '+PZ.max,196,108,20,left<=2?'#FF9A8A':'#FFE9A8','#2a2233','center',6); }
@@ -230,4 +229,4 @@ function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, 
 
 /* cada cristal del eco tiene su nota (escala pentatónica) */
 const ECO_NOTAS=['Do','Re','Mi','Sol','La','Do+','Re+','Mi+','Sol+'];
-function ecoNote(i){ const N=[262,294,330,392,440,523,587,659,784]; if(Sfx.tone) Sfx.tone(N[i%N.length],0.32,'triangle',0.22); else Sfx.play('check'); }
+function ecoNote(i){ const N=[262,294,330,392,440,523,587,659,784], f=N[i%N.length]; Sfx.unlock(); Sfx.tone(f,0.55,'triangle',0.42,0,0,null,true); Sfx.tone(f*2,0.4,'sine',0.14,0,0,null,true); }   /* nota limpia y larga; suena aunque los efectos estén apagados, porque el puzle va de oír */
