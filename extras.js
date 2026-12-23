@@ -50,7 +50,7 @@ function updateRide(dt){ const r=ride; if(pressed.pause && r.end<=0 && r.dead<=0
   // dirección
   const dir=(keys.right?1:0)-(keys.left?1:0); r.vx = lerp(r.vx, dir*2.7, dt*(dir?9:12)); r.x = clamp(r.x + r.vx*dt, -1.3, 1.3); if(dir) r.face=dir; if(Math.abs(r.x)>=1.3) r.vx=0;
   // salto
-  if((pressed.jump||pressed.up) && r.y<=0 && r.end<=0){ r.vy=11.6; r.y=0.01; Sfx.play('jump'); }
+  if(pressed.jump && r.y<=0 && r.end<=0){ r.vy=11.6; r.y=0.01; Sfx.play('jump'); }
   if(r.y>0){ r.vy-=27*dt; r.y+=r.vy*dt; if(r.y<=0){ r.y=0; r.vy=0; r.shake=4; for(let i=0;i<8;i++) r.parts.push({x:rnd(-60,60),y:0,vx:rnd(-160,160),vy:rnd(-260,-80),life:0.5,s:rnd(4,9)}); } }
   r.bob += dt*r.speed*0.42; if(r.inv>0) r.inv-=dt; if(r.shake>0) r.shake=Math.max(0,r.shake-dt*20); r.danger=lerp(r.danger,(r.hits||0)/3,dt*3);   /* el alud se acerca un tercio con cada tropiezo y ya no se aleja */
   if(r.y<=0 && Math.random()<0.6) r.parts.push({x:rnd(-50,50),y:0,vx:rnd(-90,90)-r.vx*40,vy:rnd(-150,-40),life:0.4,s:rnd(3,7)});
