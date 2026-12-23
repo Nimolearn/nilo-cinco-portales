@@ -262,3 +262,20 @@ function entradaUpdate(dt){ if(scene==='splash'){ updateSplash(dt); return true;
 function entradaRender(){ if(scene==='splash'){ drawSplash(); return true; } if(scene==='cine'){ drawCine(); return true; } if(scene==='reward'){ drawReward(); return true; } if(scene==='smap'){ drawSmap(); return true; } return false; }
 scene = 'splash';
 window.__entrada = {openSmap, startFinale, openReward, set splashT(v){ splashT=v; }, openCine, startTutorial, firstStart, get cine(){return cine;}, cineNext, rotCheck};
+
+/* Altavoz del libro: cuenta "Qué ha pasado" con la voz de la intro (assets/voz_historia.mp3). Solo sale si el archivo existe. */
+const STV={a:null,ok:false,on:false,x:0,y:0};
+(function(){ try{ const a=new Audio('assets/voz_historia.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ STV.ok=true; }); a.addEventListener('ended',()=>{ STV.on=false; }); a.addEventListener('error',()=>{ STV.ok=false; }); STV.a=a; }catch(e){} })();
+function stvStop(){ if(STV.a && STV.on){ try{ STV.a.pause(); STV.a.currentTime=0; }catch(e){} } STV.on=false; }
+function stvToggle(){ if(!STV.ok) return; if(STV.on){ stvStop(); return; } try{ STV.a.currentTime=0; STV.a.muted=Sfx.muted; STV.a.volume=1; STV.a.play().catch(()=>{}); STV.on=true; }catch(e){} }
+{ const u0=updateStory, d0=drawStory;
+  updateStory=function(){ STV.x=BKL.x+BKL.w-26; STV.y=BKL.y+28;
+    if(storyPage===0 && STV.ok && !(typeof albumFlip!=='undefined' && albumFlip) && click && hit(STV.x-22,STV.y-22,44,44)){ stvToggle(); return; }
+    const p=storyPage; u0(); if(scene!=='story' || storyPage!==p) stvStop(); };
+  drawStory=function(){ d0(); if(storyPage!==0 || !STV.ok || (typeof albumFlip!=='undefined' && albumFlip)) return;
+    const x=STV.x, y=STV.y, pu=STV.on?1+Math.sin(gt*7)*0.06:1; g.save(); g.translate(x,y); g.scale(pu,pu);
+    g.fillStyle='#1f1a5c'; g.beginPath(); g.arc(0,0,19,0,7); g.fill(); g.strokeStyle='#DDF3FF'; g.lineWidth=2.5; g.stroke();
+    g.fillStyle='#FFF6DE'; g.beginPath(); g.moveTo(-9,-4); g.lineTo(-4,-4); g.lineTo(2,-9); g.lineTo(2,9); g.lineTo(-4,4); g.lineTo(-9,4); g.closePath(); g.fill();
+    g.strokeStyle='#FFF6DE'; g.lineWidth=2.2; g.lineCap='round';
+    if(STV.on){ g.beginPath(); g.arc(3,0,5,-0.8,0.8); g.stroke(); g.beginPath(); g.arc(3,0,9,-0.8,0.8); g.stroke(); } else { g.beginPath(); g.arc(3,0,5,-0.8,0.8); g.stroke(); }
+    g.restore(); }; }
