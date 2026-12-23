@@ -1553,8 +1553,11 @@ function drawSoundBtns(){ const items=[[W-230,'☰',false],[W-174,'🎒',false],
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
 function drawSoundTop(){ for(const [x,ic,off] of [[W-124,'♪',Sfx.musicOff],[W-68,'🔊',Sfx.muted]]){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,14,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,38,24,0,7); g.fill(); } text(ic,x+24,39,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,26); g.lineTo(x+36,50); g.stroke(); g.lineCap='butt'; } } }   /* música y sonido también en la portada, arriba a la derecha */
 function drawBanner(){ if(!banner) return; const a=clamp(Math.min(banner.t, 3.2-banner.t)*2.5,0,1); const off=(1-a)*40;
-  g.globalAlpha=a; g.fillStyle='#1F1B5Ccc'; rr(W/2-330,200-off,660,150,26); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(W/2-330,200-off,660,150,26); g.stroke();
-  outlined(banner.title,W/2,250-off,52,C.sun,C.ink); text(banner.sub,W/2,310-off,26,C.cream,'center',FONT_T); g.globalAlpha=1; }
+  let ts=52; g.font=`800 ${ts}px ${FONT_T}`; const tw=g.measureText(banner.title||'').width; if(tw>760) ts=Math.floor(ts*760/tw);
+  const lines=banner.sub?wrapText(banner.sub,780,`800 26px ${FONT_T}`):[]; let mw=Math.min(760,tw); g.font=`800 26px ${FONT_T}`; for(const l of lines) mw=Math.max(mw,g.measureText(l).width);
+  const bw=Math.max(660,Math.min(900,mw+100)), bh=96+lines.length*34+(lines.length?20:0), bx=W/2-bw/2, by=200-off;
+  g.globalAlpha=a; g.fillStyle='#1F1B5Ccc'; rr(bx,by,bw,bh,26); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(bx,by,bw,bh,26); g.stroke();
+  outlined(banner.title,W/2,by+52,ts,C.sun,C.ink); lines.forEach((l,k)=>text(l,W/2,by+108+k*34,26,C.cream,'center',FONT_T)); g.globalAlpha=1; }
 
 function speaker(who){ return {chispa:['Chispa',C.sun],aburrido:['Sr. Aburrido','#9ea2b3'],vera:['Vera',C.coral],bombo:['Bombo',C.sky]}[who] || SPEAKERS[who] || ['',C.cream]; }
 function drawDialogBox(line){
