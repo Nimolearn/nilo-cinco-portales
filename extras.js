@@ -194,8 +194,10 @@ function drawBarrierCode(x,gy,away){ g.save(); if(away){ g.translate(x+20,gy-62)
   };
   // ojos de la oscuridad alrededor de Nilo
   const ov0=lv.overlay; lv.overlay=()=>{ if(ov0) ov0(); const f=lv.fear; if(f<0.18) return; const cx=P.x+P.w/2-cam.x, cy=P.y+P.h/2-cam.y, R=(L.lightR||230)*(1-0.58*f)*0.56+18;
-    for(let i=0;i<7;i++){ const a=i*0.9+Math.sin(gt*0.7+i)*0.25, x=cx+Math.cos(a)*R*1.25, y=cy+Math.sin(a)*R*0.9, bl=(Math.sin(gt*1.3+i*2.1)>0.93)?0.15:1, al=clamp((f-0.18)*1.6,0,1)*(0.55+0.45*Math.sin(gt*3+i));
-      g.save(); g.translate(x,y); g.rotate(Math.atan2(cy-y,cx-x)); g.globalAlpha=al; g.shadowColor='#C9A2FF'; g.shadowBlur=14;
-      for(const s of [-1,1]){ g.fillStyle='#E9DCFF'; g.beginPath(); g.ellipse(0,s*9,9,5*bl,s*0.35,0,7); g.fill(); g.fillStyle='#2a1450'; g.beginPath(); g.ellipse(2.5,s*9,3,4*bl,0,0,7); g.fill(); } g.restore(); }
-    if(f>0.6){ g.fillStyle=`rgba(60,20,110,${(f-0.6)*0.5*(0.6+0.4*Math.sin(gt*8))})`; g.fillRect(0,0,W,H); } };
+    for(let i=0;i<9;i++){ const ex=((i*263+71)%1180)+50, ey=((i*197+40)%560)+70; if(Math.hypot(ex-cx,ey-cy)<R*1.9) continue; const al=clamp((f-0.3-i*0.03)*1.8,0,0.9), bl=(Math.sin(gt*0.9+i*1.7)>0.95)?0.15:1, sz=0.6+(i%3)*0.18; if(al<=0) continue;
+      g.save(); g.translate(ex,ey); g.scale(sz,sz); g.globalAlpha=al; g.shadowColor='#FFC400'; g.shadowBlur=12; for(const s of [-1,1]){ g.fillStyle='#FFD21F'; g.beginPath(); g.ellipse(s*10,0,7,4.5*bl,s*-0.3,0,7); g.fill(); g.fillStyle='#120a04'; g.beginPath(); g.ellipse(s*10,0,1.5,3.8*bl,0,0,7); g.fill(); } g.restore(); }
+    for(let i=0;i<7;i++){ const a=i*0.9+Math.sin(gt*0.7+i)*0.25, x=cx+Math.cos(a)*R*1.25, y=cy+Math.sin(a)*R*0.9, bl=(Math.sin(gt*1.3+i*2.1)>0.93)?0.15:1, al=clamp((f-0.18)*1.6,0,1)*(0.75+0.25*Math.sin(gt*1.6+i));
+      g.save(); g.translate(x,y); g.rotate(Math.atan2(cy-y,cx-x)); g.globalAlpha=al; g.shadowColor='#FFC400'; g.shadowBlur=16;
+      for(const s of [-1,1]){ g.fillStyle='#FFD21F'; g.beginPath(); g.ellipse(0,s*9,9,5*bl,s*0.35,0,7); g.fill(); g.fillStyle='#120a04'; g.beginPath(); g.ellipse(2.5,s*9,1.8,4.4*bl,0,0,7); g.fill(); } g.restore(); }
+    if(f>0.6){ g.fillStyle=`rgba(6,3,14,${(f-0.6)*0.6})`; g.fillRect(0,0,W,H); } };
   return lv; }; }
