@@ -217,7 +217,7 @@ const Sfx = (()=>{
     roll:()=>nz(0.2,0.12,0,'bandpass',900,0.6),
     crate:()=>{ thud(150,0.16,0.26); nz(0.14,0.2,0.01,'bandpass',1500,0.8); nz(0.09,0.12,0.06,'bandpass',2400,1.2); },
     stomp:()=>{ thud(190,0.14,0.26); v(420,0.12,0.1,0.02,'sine',-200); },
-    hurt:()=>{ thud(110,0.24,0.34); v(330,0.26,0.13,0.02,'triangle',-170,0.01); },
+    hurt:()=>{ thud(110,0.22,0.32); v(700,0.09,0.13,0.01,'triangle',260,0.012); v(960,0.24,0.15,0.09,'triangle',-520,0.01); v(1900,0.18,0.04,0.09,'sine',-900,0.01); },
     ok:()=>{ [523,659,784,1047].forEach((f,i)=>mar(f,0.34,0.19,i*0.075)); bell(2093,0.8,0.09,0.3); },
     ko:()=>{ mar(233,0.34,0.2); mar(196,0.5,0.2,0.16); nz(0.12,0.08,0,'lowpass',300); },
     open:()=>{ mar(392,0.24,0.17); mar(587,0.24,0.17,0.08); bell(784,0.5,0.11,0.16); },
@@ -226,6 +226,12 @@ const Sfx = (()=>{
     slam:()=>{ thud(78,0.34,0.4); nz(0.26,0.2,0,'lowpass',900); },
     win:()=>{ [523,659,784,659,784,1047].forEach((f,i)=>{ mar(f,0.36,0.18,i*0.12); }); bell(1047,1.2,0.12,0.72); bell(1568,1.2,0.08,0.72); },
     portal:()=>{ v(180,0.7,0.16,0,'sine',900,0.05); bell(880,0.9,0.07,0.25); },
+    dj:()=>{ v(520,0.2,0.13,0,'sine',620,0.006); bell(1760,0.3,0.06,0.03); nz(0.14,0.07,0,'bandpass',2600,0.8); },
+    spin:()=>{ v(260,0.3,0.1,0,'triangle',520,0.02); nz(0.3,0.13,0,'bandpass',1300,1.6); nz(0.2,0.08,0.1,'bandpass',2200,1.6); },
+    rollS:()=>{ v(150,0.24,0.14,0,'sine',-60,0.01); nz(0.24,0.14,0,'lowpass',700); },
+    pound:()=>{ v(900,0.22,0.12,0,'sine',-680,0.004); nz(0.16,0.06,0,'bandpass',1800,1); },
+    fall:()=>{ v(760,0.55,0.15,0,'sine',-600,0.01); v(380,0.55,0.05,0,'triangle',-300,0.01); },
+    die:()=>{ mar(392,0.4,0.2); mar(330,0.4,0.2,0.18); mar(262,0.7,0.22,0.36); thud(90,0.3,0.2,0.36); },
     select:()=>mar(784,0.1,0.09),
     check:()=>{ mar(587,0.2,0.14); bell(880,0.4,0.1,0.07); },
   };
@@ -260,9 +266,9 @@ const Sfx = (()=>{
   const AMB={};
   function amb(kind,level){ if(!ac) return; let A=AMB[kind];
     if(!A){ if(level<=0) return; const n=ac.sampleRate*4, b=ac.createBuffer(1,n,ac.sampleRate), ch=b.getChannelData(0); let v=0; for(let i=0;i<n;i++){ v=v*0.985+(Math.random()*2-1)*0.12; ch[i]=v; } for(let i=0;i<2000;i++){ const k=i/2000; ch[n-2000+i]=ch[n-2000+i]*(1-k)+ch[i]*k; }
-      const src=ac.createBufferSource(); src.buffer=b; src.loop=true; const f=ac.createBiquadFilter(); f.type=kind==='wind'?'bandpass':'lowpass'; f.frequency.value=kind==='wind'?620:520; f.Q.value=kind==='wind'?0.9:0.4;
+      const src=ac.createBufferSource(); src.buffer=b; src.loop=true; const f=ac.createBiquadFilter(); const K={wind:['bandpass',620,0.9],sea:['lowpass',520,0.4],fire:['bandpass',900,0.5],lava:['lowpass',170,1.2]}[kind]||['lowpass',500,0.5]; f.type=K[0]; f.frequency.value=K[1]; f.Q.value=K[2];
       const gn=ac.createGain(); gn.gain.value=0; src.connect(f); f.connect(gn); gn.connect(master); src.start(); A=AMB[kind]={f,gn}; }
-    const t=ac.currentTime; A.gn.gain.setTargetAtTime(muted?0:Math.max(0,level),t,0.25); if(kind==='wind') A.f.frequency.setTargetAtTime(480+level*2600,t,0.4); }
+    const t=ac.currentTime; A.gn.gain.setTargetAtTime(muted?0:Math.max(0,level),t,kind==='fire'?0.06:0.25); if(kind==='wind') A.f.frequency.setTargetAtTime(480+level*2600,t,0.4); if(kind==='fire') A.f.frequency.setTargetAtTime(500+level*1700,t,0.08); }
   return {unlock, amb, addFile:(n,f)=>{FILES[n]=f;}, tone, noise, play:(n)=>{ if(S[n]) S[n](); }, music:startMusic, stop:stopMusic, quiet:()=>{ stopMusic(); if(curAud){ fadeOut(curAud); curAud=null; } track=null; }, toggle:()=>{muted=!muted; for(const k in AUD) AUD[k].muted=muted||musicOff; return muted;}, toggleMusic:(v)=>{musicOff = v===undefined? !musicOff : v; for(const k in AUD) AUD[k].muted=muted||musicOff; return musicOff;}, get muted(){return muted;}, get musicOff(){return musicOff;}};
 })();
 
@@ -482,7 +488,7 @@ function drawHint(){ if(!tip||tip.t<=0) return; const a=clamp(Math.min(tip.t,7-t
   text('Pista de Chispa',W/2-340,y+24,18,C.sun,'left',FONT_T);
   lines.forEach((l,i)=>text(l,W/2-340,y+50+i*24,19,C.cream,'left',FONT_B,700)); g.globalAlpha=1; }
 function loseLife(){
-  run && run.falls++;
+  run && run.falls++; Sfx.play('die');
   P.hearts=P.maxHearts; P.dead=false;
   P.reset(L.cp.x, L.cp.y); P.air=AIRMAX; P.cartOn=false;
   floatText(P.x+20,P.y-20,'¡Otra vez!',C.cream);
@@ -614,9 +620,9 @@ function updatePlayer(dt){
   if(P.spinCd>0) P.spinCd-=dt;
   const SPR = [86,98,110,120][upLv('spin')];
   if(P.spin>0){ P.spin-=dt; if(P.spin<=0) P.spinCd=0.18; if(!P.onGround) P.vy=Math.min(P.vy,[110,85,60,40][upLv('spin')]); for(const e of L.enemies) if(e.alive && !e.hidden && Math.hypot(e.x+e.w/2-(P.x+P.w/2),e.y+e.h/2-(P.y+P.h/2))<SPR) killEnemy(e); for(const c of L.crates) if(c.alive && Math.hypot(c.x+c.w/2-(P.x+P.w/2),c.y+c.h/2-(P.y+P.h/2))<SPR-6) breakCrate(c); if(Math.random()<0.7) parts.push({x:P.x+P.w/2+rnd(-40,40),y:P.y+P.h/2+rnd(-30,30),vx:rnd(-80,80),vy:rnd(-80,80),life:0.3,max:0.3,color:'#BFF3FF',size:5,grav:0}); }
-  if(pressed.spin && !(P.spin>0) && (P.spinCd||0)<=0 && P.rolling<=0 && !P.pound && (P.onGround || (P.spinUsed||0) < (upLv('spin')>=3?2:1))){ P.spin=[0.42,0.5,0.56,0.62][upLv('spin')]; if(!P.onGround) P.spinUsed=(P.spinUsed||0)+1; Sfx.play('roll'); burst(P.x+P.w/2,P.y+P.h/2,8,'#BFF3FF',220,0.3,4,0); }
+  if(pressed.spin && !(P.spin>0) && (P.spinCd||0)<=0 && P.rolling<=0 && !P.pound && (P.onGround || (P.spinUsed||0) < (upLv('spin')>=3?2:1))){ P.spin=[0.42,0.5,0.56,0.62][upLv('spin')]; if(!P.onGround) P.spinUsed=(P.spinUsed||0)+1; Sfx.play('spin'); burst(P.x+P.w/2,P.y+P.h/2,8,'#BFF3FF',220,0.3,4,0); }
   // culetazo: abajo en el aire
-  if(pressed.down && !P.onGround && !P.pound && P.rolling<=0 && L.id!=='hub'){ P.pound=true; P.mega=!!P.djUsed; P.spin=0; P.vx=0; P.vy=1250; Sfx.play('roll'); if(P.mega) burst(P.x+P.w/2,P.y+P.h/2,14,'#FFB347',260,0.35,5,0); }
+  if(pressed.down && !P.onGround && !P.pound && P.rolling<=0 && L.id!=='hub'){ P.pound=true; P.mega=!!P.djUsed; P.spin=0; P.vx=0; P.vy=1250; Sfx.play('pound'); if(P.mega) burst(P.x+P.w/2,P.y+P.h/2,14,'#FFB347',260,0.35,5,0); }
   { let wc = keys.down && P.onGround && P.rolling<=0 && !(P.spin>0); const TALL=54, LOW=30; P.tun=false;   /* agachado el cuerpo mide menos: cabe por pasos bajos */
     if(P.h<TALL){ const hb={x:P.x+3,y:P.y-(TALL-P.h),w:P.w-6,h:TALL-P.h-1}; if(L.solids.some(s2=>!s2.gone && ov(hb,s2))){ wc=true; P.tun=true; } }
     if(wc && P.h===TALL){ P.h=LOW; P.y+=TALL-LOW; } else if(!wc && P.h<TALL){ P.y-=TALL-P.h; P.h=TALL; }
@@ -630,7 +636,7 @@ function updatePlayer(dt){
       else { const big=P.charge>=0.65 && P.ammo>=2 && upLv('fire')>=2; P.ammo-=big?2:1; P.charge=0; P.fireCd=big?0.6:0.4; P.fireT=0.3;
         { const f2=upLv('fire')>=3; (L.fire=L.fire||[]).push({x:P.x+P.w/2+P.face*34,y:P.y+P.h/2-8,vx:P.face*(big?620:760),t:0,big,pierce:f2&&!big,r:big?(f2?58:46):(f2?36:26),life:big?(f2?2.0:1.7):(f2?1.15:0.9)}); } Sfx.play(big?'slam':'spring'); P.sx=big?1.25:1.12; if(big){ addShake(7); P.vx-=P.face*240; } } } }
   else if(pressed.fire && !save.up.fire && L.id!=='hub' && !P.cartOn){ floatText(P.x+P.w/2,P.y-30,'Compra el Escupefuego en la forja',C.cream); }
-  if(pressed.roll && P.rolling<=0 && P.rollCd<=0 && !P.cartOn){ P.rolling=PHYS.rollT; P.vx=P.face*PHYS.roll; Sfx.play('roll'); if(P.onGround) dust(P.x+P.w/2,P.y+P.h,P.face); }
+  if(pressed.roll && P.rolling<=0 && P.rollCd<=0 && !P.cartOn){ P.rolling=PHYS.rollT; P.vx=P.face*PHYS.roll; Sfx.play('rollS'); if(P.onGround) dust(P.x+P.w/2,P.y+P.h,P.face); }
   if(P.rolling>0){ P.rolling-=dt; P.vx = P.face*PHYS.roll*(0.6+0.4*(P.rolling/PHYS.rollT)); if(P.rolling<=0) P.rollCd=PHYS.rollCd; if(Math.random()<0.5) parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10+rnd(-10,10),vx:-P.face*60,vy:0,life:0.25,max:0.25,color:'#fff',size:4,grav:0}); }
   else {
     const icy = P.onGround && L.ice && !(P.standOn&&P.standOn.noIce) && !(P.grace>0); const acc = (P.onGround?PHYS.acc:PHYS.air)*(icy?(pw('grip')?0.7:0.3):1);
@@ -641,7 +647,7 @@ function updatePlayer(dt){
   if(P.onGround) P.coyote=0.1; else P.coyote-=dt;
   if(pressed.jump || (pressed.up && L.id!=='hub')) P.jumpBuf=0.12; else P.jumpBuf-=dt;
   if(P.jumpBuf>0 && P.coyote>0){ P.vy=-PHYS.jump*(P.crouch?1.14:1); if(P.crouch) burst(P.x+P.w/2,P.y+P.h,12,'#FFD86B',220,0.35,4,0); P.coyote=0; P.jumpBuf=0; P.sx=0.75; P.sy=1.3; Sfx.play('jump'); dust(P.x+P.w/2,P.y+P.h,0); }
-  else if(pressed.jump && P.coyote<=0 && save.up.dj && !P.djUsed){ P.djUsed=true; P.flipT=0.42; P.vy=-PHYS.jump*[0.88,0.64,0.77,0.88][upLv('dj')]; P.jumpBuf=0; P.sx=0.7; P.sy=1.35; Sfx.play('jump'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180,0.35,4,0); }
+  else if(pressed.jump && P.coyote<=0 && save.up.dj && !P.djUsed){ P.djUsed=true; P.flipT=0.42; P.vy=-PHYS.jump*[0.88,0.64,0.77,0.88][upLv('dj')]; P.jumpBuf=0; P.sx=0.7; P.sy=1.35; Sfx.play('dj'); burst(P.x+P.w/2,P.y+P.h,10,'#BFF3FF',180,0.35,4,0); }
   if(P.boing>0){ P.boing-=dt; if(P.vy>=0) P.boing=0; }
   if(!keys.jump && !keys.up && P.vy<0 && !(P.boing>0)) P.vy*=Math.pow(PHYS.jumpCut, dt*20);
   P.vy = P.pound ? 1250 : Math.min(P.vy + PHYS.grav*dt, PHYS.maxFall);
@@ -665,7 +671,7 @@ function updatePlayer(dt){
   let px=P.x+P.w/2-P.face*8, py=P.y+P.h/2+10;
   for(let i=0;i<P.scarf.length;i++){ const s=P.scarf[i]; const tx=px - P.face*7, ty=py + 2 + Math.sin(gt*10+i)*2; s.x=lerp(s.x,tx,0.5); s.y=lerp(s.y,ty,0.5); px=s.x; py=s.y; }
   // caer al vacío
-  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('hurt'); addShake(8); if(P.hearts<=0){ loseLife(); } else { const rp=(L.safe&&P.safe&&!(L.chase&&L.chase.active))?P.safe:L.cp; P.reset(rp.x,rp.y); P.inv=1.6; P.grace=1.8; if(L.chase&&L.chase.active) restartChase(); levelReset(true); } }
+  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('fall'); addShake(8); if(P.hearts<=0){ loseLife(); } else { const rp=(L.safe&&P.safe&&!(L.chase&&L.chase.active))?P.safe:L.cp; P.reset(rp.x,rp.y); P.inv=1.6; P.grace=1.8; if(L.chase&&L.chase.active) restartChase(); levelReset(true); } }
 }
 
 function activateCp(cp){ if(cp.on) return; cp.on=true; P.air=AIRMAX; L.cp={x:cp.x,y:(cp.gy||L.ground)-60}; Sfx.play('check'); flash=0.15; burst(cp.x,cp.y+40,28,'#FFD166',300); burst(cp.x,cp.y+40,16,C.mint,220); floatText(cp.x,cp.y-30,'¡Punto de control!',C.sun); if(P.hearts<P.maxHearts) P.hearts=P.maxHearts; }

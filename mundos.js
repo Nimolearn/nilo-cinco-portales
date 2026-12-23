@@ -239,7 +239,7 @@ function updateExtras(dt,pb,pc){
   for(const z of L.hazards){ z.t+=dt;
     if(z.kind==='lava'){ if(ov(pb,{x:z.x,y:z.y+10,w:z.w,h:z.h})){ if(P.inv<=0){ hurtPlayer(P.x+P.w/2+(P.vx>=0?40:-40),'lava'); } lavaRescue(-940); P.y=z.y-P.h; burst(P.x+P.w/2,z.y,16,'#FF9F43',320,0.5,5,600); }
       if(Math.random()<dt*z.w/260) parts.push({x:z.x+rnd(0,z.w),y:z.y+6,vx:rnd(-20,20),vy:rnd(-140,-50),life:0.7,max:0.7,color:['#FFD166','#FF9F43','#FF5A3C'][Math.floor(Math.random()*3)],size:rnd(3,6),grav:200}); }
-    else if(z.kind==='jet'){ const c=(z.t+(z.ph||0))%(z.per||3); z.on=c<(z.dur||1.1); z.warn=c>(z.per||3)-0.7; if(z.on && ov(pbx,{x:z.x+8,y:z.y,w:z.w-16,h:z.h})) hazardHit(z,'lava'); if(z.on && c<dt*1.5 && Math.abs(z.x-P.x)<700) Sfx.play('roll'); }
+    else if(z.kind==='jet'){ const c=(z.t+(z.ph||0))%(z.per||3); z.on=c<(z.dur||1.1); z.warn=c>(z.per||3)-0.7; if(z.on && ov(pbx,{x:z.x+8,y:z.y,w:z.w-16,h:z.h})) hazardHit(z,'lava'); }
     else if(z.kind==='drop'){ // carámbano / estalactita
       if(z.st===0||z.st===undefined){ z.st=0; if(Math.abs((P.x+P.w/2)-(z.x+z.w/2))<70 && P.y>z.y && P.y-z.y<(z.reach||520)){ z.st=1; z.t=0; } }
       else if(z.st===1){ if(z.t>0.45){ z.st=2; z.vy=0; } }
@@ -671,7 +671,7 @@ EDEF.fbat={ai:'wasp',w:44,h:36,dh:62,col:'#7a3b4f',angry:e=>e.mode==='aim'||e.mo
 // Salto de rescate al tocar lava: sale despedido recto hacia arriba y recupera el salto en el aire para poder escapar.
 function lavaRescue(vy){ P.vy=vy; P.vx*=0.25; P.djUsed=false; P.coyote=0.3; P.pound=false; P.mega=false; P.rolling=0; P.gliding=false; P.rescue=0.9; }
 function mkRise(lv,o){ // lava que sube
-  const r={y:o.y0,y0:o.y0,active:false,top:o.top,speed:o.speed||58,
+  const r=lv.riseObj={y:o.y0,y0:o.y0,active:false,top:o.top,speed:o.speed||58,
     reset(){ r.y=Math.max(r.top,Math.min(r.y0,L.cp.y+470)); },
     back(){ r.y=Math.min(r.y0,r.y+160); },
     update(dt){ if(!r.active){ if(o.start()) { r.active=true; banner={title:'¡SUBE!',sub:'El volcán despierta: la lava no espera',t:2}; addShake(16); Sfx.play('slam'); Sfx.music('chase'); } return; }

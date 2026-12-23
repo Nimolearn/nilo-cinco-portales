@@ -17,3 +17,9 @@
     if(P.wallSlide>0) P.wallSlide-=dt; };
   shopIcon=function(it,x,y){ if(it.icon!=='claw'){ si(it,x,y); return; } g.save(); const bl=IMG.castillo_block; if(ok(bl)){ g.save(); g.beginPath(); rr(x+18,y-40,34,84,8); g.clip(); g.drawImage(bl,x+10,y-44,60,92); g.restore(); g.strokeStyle='#2B1B4A'; g.lineWidth=3; rr(x+18,y-40,34,84,8); g.stroke(); }
     spr(IMG.nilo_jump,x-6,y+36,66,false,1,1,0.25); g.strokeStyle='#FFF6DE'; g.lineWidth=3; g.lineCap='round'; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(x+24+k*8,y-30); g.lineTo(x+20+k*8,y-12); g.stroke(); } g.restore(); }; }
+
+// Bordes: si Nilo se queda quieto con el centro del cuerpo ya fuera del suelo, resbala y cae (antes se quedaba de pie en el aire).
+{ const up1=update;
+  update=function(dt){ up1(dt); if(scene!=='play' || !L || !P.onGround || P.swim || P.cartOn || P.rolling>0 || P.hang || (P.grace>0)) return;
+    const fy=P.y+P.h, sup=px=>{ const t=r=>r && px>=r.x && px<=r.x+r.w && Math.abs(r.y-fy)<8; for(const r of L.solids) if(t(r)) return true; const ex=[]; if(L.plats) for(const r of L.plats) ex.push(r); if(typeof extraPlats==='function') extraPlats(ex); if(L.crates) for(const c of L.crates) if(!c.broken) ex.push(c); for(const r of ex) if(t(r)) return true; return false; };
+    if(P.standOn && P.standOn.vx) return; const cx=P.x+P.w/2; if(sup(cx)) return; const l=sup(P.x+3), r=sup(P.x+P.w-3); if(l&&r) return; if(l!==r) P._slip=l?1:-1; pushX(P,(P._slip||P.face||1)*170*dt); }; }
