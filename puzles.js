@@ -46,7 +46,7 @@ function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'
 function puzSetRound(){ const B=PZ.base; PZ.D=Object.assign({},B,(B.rounds||[{}])[PZ.rd||0]); PZ.pic=null; }
 function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,base:D,rd:0,t:0,won:0,sel:0,moves:0,msg:null}; puzSetRound(); puzReset(); scene='puzzle'; if(D.type==='eco') Sfx.quiet(); else Sfx.music('puzzle'); Sfx.play('portal'); }   /* en el eco no hay música de fondo: solo se oyen las notas */
 function puzR(){ return PZ.D; }
-function puzReset(){ puzReset0(); PZ.fail=0; PZ.max=puzMin()+2; }
+function puzReset(){ puzReset0(); PZ.fail=0; PZ.max=puzMin()+2; if(PUZ[PZ.w].type==='rueda'){ PZ.best=PZ.max-2; PZ.max=0; } /* la rueda no tiene límite: se prueba sin perder */ }
 function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   if(D.type==='cuadro'){ const n=D.cols*D.rows; if(!PZ.pic) PZ.pic=puzPicture(PZ.w,D.cols,D.rows); PZ.rot=[]; PZ.ord=[];
     for(let i=0;i<n;i++){ PZ.rot.push(0); PZ.ord.push(i); }
@@ -221,6 +221,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
   if(PZ.base.rounds) outlined('Nivel '+((PZ.rd||0)+1)+' de '+PZ.base.rounds.length,196,134,18,'#FFF6DE','#2a2233','center',5);
   if(PZ.next>0){ PZ.next-=1/60; g.globalAlpha=clamp(PZ.next*2,0,1); g.fillStyle='rgba(18,15,51,0.5)'; g.fillRect(0,268,W,64); outlined('¡Nivel superado! Vamos con el siguiente.',640,300,30,'#8DE08A','#17181f','center',7); g.globalAlpha=1; }
+  if(!PZ.max && PZ.best) outlined('Movimientos: '+PZ.moves+'  ·  se puede en '+PZ.best,196,108,18,'#FFE9A8','#2a2233','center',6);
   if(PZ.max){ const left=PZ.max-PZ.moves; outlined('Movimientos: '+PZ.moves+' de '+PZ.max,196,108,20,left<=2?'#FF9A8A':'#FFE9A8','#2a2233','center',6); }
   if(PZ.fail>0){ const k=clamp(PZ.fail*3,0,1); g.fillStyle=`rgba(18,15,51,${0.6*k})`; g.fillRect(0,250,W,200); outlined('Sin movimientos',640,322,50*k,'#FF9A8A','#17181f','center',9); outlined('Esta vez no ha salido. Vuelve a entrar por la puerta para intentarlo otra vez.',640,380,21,C.cream,'#17181f','center',6); if(PZ.fail>0.8) outlined('Pulsa E para salir',640,424,18,'#FFE9A8','#17181f','center',5); }
   if(PZ.won>0){ const k=clamp(PZ.won*3,0,1); g.fillStyle=`rgba(18,15,51,${0.55*k})`; g.fillRect(0,250,W,200); outlined('¡Enigma resuelto!',640,320,52*k,'#8DE08A','#17181f','center',9); outlined(PZ.first?'+'+PUZ_GEMS+' gemas para la forja':'Ya lo tenías resuelto: esta vez era por gusto',640,380,24,C.cream,'#17181f','center',6); if(puzR().why && PZ.won>0.5) outlined(puzR().why,640,474,18,'#FFF6DE','#17181f','center',5); if(PZ.won>0.8) outlined('Pulsa E para seguir',640,424,18,'#FFE9A8','#17181f','center',5); } }

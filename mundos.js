@@ -283,7 +283,7 @@ function rockPath(s,x,y){ // silueta irregular y estable (depende de la posició
 function drawBlock(s,x,y){ if(x>W||x+s.w<0||y>H||y+s.h<0) return; if(s.draw){ s.draw(s,x,y); return; }
   const cols=L.rock||['#3b5a66','#22343f','#5f8794'];
   const x0=Math.max(x,-20), x1=Math.min(x+s.w,W+20), y0=Math.max(y,-20), y1=Math.min(y+s.h,H+20);
-  const tex=worldArt('block');
+  const tex=worldArt('block')||worldArt('deep');
   g.save(); const freeT=rockPath(s,x,y); g.clip();
   if(tex){ const tw=tex.naturalWidth, th=tex.naturalHeight; const sx=Math.floor((x0+cam.x)/tw)*tw-cam.x, sy=Math.floor((y0+cam.y)/th)*th-cam.y; for(let yy=sy;yy<y1;yy+=th-1) for(let xx=sx;xx<x1;xx+=tw-1) g.drawImage(tex,Math.round(xx),Math.round(yy)); }
   else { const gr=g.createLinearGradient(0,y0,0,y1); gr.addColorStop(0,cols[0]); gr.addColorStop(1,cols[1]); g.fillStyle=gr; g.fillRect(x0,y0,x1-x0,y1-y0);
