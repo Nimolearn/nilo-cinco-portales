@@ -13,7 +13,7 @@
   canvas{display:block;image-rendering:auto;border-radius:6px;box-shadow:0 10px 40px #0008}
   #touch{position:fixed;inset:0;pointer-events:none;display:none;--b:clamp(46px,15.5vh,84px);--m:clamp(8px,2.6vh,22px);--g:clamp(5px,1.4vh,12px)}
   .tb{position:absolute;pointer-events:auto;width:var(--b);height:var(--b);border-radius:50%;background:#ffffff26;border:3px solid #ffffff77;box-sizing:border-box;
-      color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);touch-action:none}
+      color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}
   .tb.on{background:#fff6}
   /* cruceta a la izquierda, como las flechas del teclado: ▲ arriba en el centro y debajo ◀ ▼ ▶ */
   #touch{--d:calc(var(--b)*0.88)} #tl,#tr,#tu,#td,#tp{width:var(--d);height:var(--d)}
@@ -58,7 +58,7 @@ const FONT_T = '"Baloo 2", "Nunito", system-ui, sans-serif';
 const FONT_B = '"Nunito", system-ui, sans-serif';
 
 // nitidez: el lienzo se pinta a la resolución real de la pantalla (hasta el doble); si el equipo va justo, baja solo
-let RS=1, RSmax=(navigator.maxTouchPoints>0?1.5:2), slowT=0; try{ const v=parseFloat(localStorage.getItem('nilo-rs')); if(v>=1) RSmax=Math.min(RSmax,v); }catch(e){}
+let RS=1, RSmax=(navigator.maxTouchPoints>0?1.25:2), slowT=0; try{ const v=parseFloat(localStorage.getItem('nilo-rs')); if(v>=1) RSmax=Math.min(RSmax,v); }catch(e){}
 function fit(){
   const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
   const s = Math.min(vw / W, vh / H);
@@ -212,7 +212,7 @@ function touchLayout(){ if(!isTouch) return; const T=document.getElementById('to
       if(!col||s<34){ st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; return; }
       const w=i?s:s*1.18; y-=w; st.width=st.height=w+'px'; st.left=(r.right+(bar-w)/2)+'px'; st.top=y+'px'; st.right=st.bottom='auto'; st.fontSize=(s*0.3)+'px'; y-=g; }); }
   const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
-setInterval(touchLayout,150);
+setInterval(touchLayout,300);
 document.querySelectorAll('.tb').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock();};
@@ -1958,7 +1958,7 @@ function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pa
 // ============================================================
 let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
-  pollPad(); let dt=(now-last)/1000; last=now; if(RS>1 && assetsReady && !document.hidden){ slowT = dt>0.03 && dt<0.25 ? slowT+dt : Math.max(0,slowT-dt*0.5); if(slowT>2.5){ slowT=0; RSmax = RS>1.5?1.5:(RS>1.25?1.25:1); try{ localStorage.setItem('nilo-rs',String(RSmax)); }catch(e){} fit(); } } if(dt>0.1) dt=0.1; acc+=dt;
+  pollPad(); let dt=(now-last)/1000; last=now; if(RS>1 && assetsReady && !document.hidden){ slowT = dt>0.024 && dt<0.25 ? slowT+dt : Math.max(0,slowT-dt*0.5); if(slowT>2.5){ slowT=0; RSmax = RS>1.5?1.5:(RS>1.25?1.25:1); try{ localStorage.setItem('nilo-rs',String(RSmax)); }catch(e){} fit(); } } if(dt>0.1) dt=0.1; acc+=dt;
   requestAnimationFrame(frame); // se pide antes: si un fotograma falla, el juego no se queda colgado
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
   // red de seguridad: si la posición de Nilo deja de ser un número, vuelve al último punto seguro

@@ -47,12 +47,13 @@ const CINE_END = [
 ];
 let cine = null;
 function cineDur(i){ if(cine.voice && cine.vc.cues){ const c=cine.vc.cues; return (i+1<c.length ? c[i+1] : (cine.voice.duration||c[i]+8)) - c[i]; } return 2.6 + cine.sc[i].t.length*0.05 + (cine.sc[i].hold||0); }
-function openCine(done, script){ cine = {i:0, t:0, done, voice:null, sc:script||CINE}; scene='cine'; Sfx.music(script?'win':'hub');
+function openCine(done, script){ cine = {i:0, t:0, done, voice:null, sc:script||CINE}; scene='cine';
   cine.vc = script===CINE_END ? CINE_END_VOICE : (script?null:CINE_VOICE);
+  if(cine.vc) Sfx.quiet(); else Sfx.music(script?'win':'hub');   /* con narración, la música del juego calla: solo se oye el vídeo */
   if(cine.vc){ try{ const a=new Audio(cine.vc.src); a.addEventListener('error',()=>{ if(cine) cine.voice=null; }); a.volume=1; a.muted=Sfx.muted; a.play().catch(()=>{}); cine.voice=a; }catch(e){} } }
 function closeCine(){ if(cine.voice){ try{ cine.voice.pause(); }catch(e){} } const d=cine.done; cine=null; d&&d(); }
 function cineNext(){ cine.i++; cine.t=0; if(cine.i>=cine.sc.length){ closeCine(); return; } if(cine.voice && cine.vc.cues){ try{ if(Math.abs(cine.voice.currentTime-cine.vc.cues[cine.i])>0.6) cine.voice.currentTime=cine.vc.cues[cine.i]; }catch(e){} } }
-function updateCine(dt){ const t0=cine.t; cine.t += dt; (cine.sc[cine.i].fx||[]).forEach(f=>{ if(f[0]>=t0 && f[0]<cine.t) Sfx.play(f[1]); });
+function updateCine(dt){ const t0=cine.t; if(cine.voice) cine.voice.muted=!!Sfx.muted; cine.t += dt; (cine.sc[cine.i].fx||[]).forEach(f=>{ if(f[0]>=t0 && f[0]<cine.t) Sfx.play(f[1]); });
   if(pressed.pause || (click && hit(1090,24,166,48))){ Sfx.play('select'); closeCine(); return; }
   if(cine.t>0.4 && (click||pressed.act||pressed.jump)){ Sfx.play('select'); cineNext(); return; }
   // Con voz, manda el reloj del audio: las escenas cambian en sus pausas y nunca se salta dentro del audio (se cortaba la voz).
