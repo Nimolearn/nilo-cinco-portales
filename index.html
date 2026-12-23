@@ -240,7 +240,7 @@ const Sfx = (()=>{
   const monT={};
   function mon(kind,ev){ if(!ac||muted) return; const now=ac.currentTime; if(monT[kind+ev] && now-monT[kind+ev]<(ev==='roar'?2.6:0.14)) return; monT[kind+ev]=now;
     if(kind.startsWith('boss:')){ const id=kind.slice(5), B=BOSSV[id]||BOSSV.gruta, f=B[0];
-      if((ev==='roar'||ev==='hit') && rec('boss_'+id+'_'+ev)) return;
+      if((ev==='roar'||ev==='hit') && rec('boss_'+id+'_'+ev,ev==='roar'?1.7:1.2)) return;   /* el rugido de presentación, bien por encima de la música */
       if(REC['boss_'+id+'_roar']){   /* con grabaciones no se mezcla ninguna voz hecha por código */
         if(ev==='move'||ev==='throw'){ if(monT[kind+'A'] && now-monT[kind+'A']<1.6) return; monT[kind+'A']=now; if(!rec('boss_'+id+'_atk')) rec('boss_'+id+'_roar',0.5); }
         else if(ev==='dizzy') rec('boss_'+id+'_hit',0.55);
