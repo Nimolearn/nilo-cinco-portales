@@ -26,7 +26,7 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   if(click && hit(W-230,H-62,48,48)){ click=null; m.paused=true; pauseSel=0; scene='pause'; Sfx.play('select'); return; }   /* menú y mochila, igual que en la plaza */
   if(click && hit(W-174,H-62,48,48)){ click=null; openShop('mercado'); return; }
   if(pressed.pause){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; }
-  if(m.fade>0){ m.fade+=dt*1.6; if(m.fade>=1){ merc=null; if(typeof startSala==='function') startSala(); else startLevel('castillo'); } return; }
+  if(m.fade>0){ m.fade+=dt*1.6; if(m.fade>=1){ const dir=m.direct; merc=null; if(dir || typeof startSala!=='function') startLevel('castillo'); else startSala(); } return; }
   if(typeof pescaUpdate==='function' && pescaUpdate(dt)) return;
   salaMove(dt); P.y+=P.vy*dt; if(P.y+P.h>=MER_FY){ P.y=MER_FY-P.h; P.vy=0; P.onGround=true; } else P.onGround=false;
   if(P.x<-34){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; } P.x=Math.min(P.x,W-P.w-18);
@@ -42,7 +42,7 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
     near.told=(near.told||0)+1; if(near.told>2){ merSay(near, near.id==='raton'?'"Por hoy ya está bien de lecciones. Vuelve cuando quieras, aquí estaré."':'"¡Uy, qué tarde! Tengo que esconder esta bellota. Vuelve cuando quieras."'); return; }
     if(near.id==='raton'){ merSay(near, merLiebreLine()); return; }
     merSay(near, merPipaLine()); return; }
-  if(m.archNear && (pressed.up||pressed.act) && !near){ Sfx.play('portal'); m.fade=0.01; } }
+  if(m.archNear && (pressed.up||pressed.act) && !near){ m.direct=!!(pressed.act && !pressed.up && atajosOn()); Sfx.play('portal'); m.fade=0.01; } }
 function merBubble(n,t,full){ g.font=`800 17px ${FONT_B}`; const maxW=360, lines=wrapText(t,maxW,`800 17px ${FONT_B}`); let tw=0; for(const l of lines) tw=Math.max(tw,g.measureText(l).width); const bw=tw+44, bh=lines.length*23+46, bx=clamp(n.x-bw/2,16,W-bw-16), by=n.y-n.h-bh-26;
   g.save(); g.fillStyle='#FFF6DE'; g.strokeStyle='#3B2416'; g.lineWidth=5; g.lineJoin='round'; g.beginPath(); rr(bx,by,bw,bh,20); g.stroke(); g.fill();
   g.beginPath(); g.moveTo(n.x-14,by+bh-3); g.quadraticCurveTo(n.x-4,by+bh+14,n.x+4,by+bh+26); g.quadraticCurveTo(n.x+8,by+bh+10,n.x+18,by+bh-3); g.stroke(); g.fill(); g.fillRect(n.x-13,by+bh-8,30,7);
@@ -63,7 +63,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   if(typeof pescaDrawFront==='function') pescaDrawFront();
   for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':(n.id==='ardilla'?(isTouch?'Toca a Piskis: tienda de mapas':'E  ·  Hablar con Piskis      C  ·  Tienda de mapas'):'E  ·  Hablar con '+n.name)); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
-  if(m.archNear && !m.npc.some(n=>n.near)) hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris');
+  if(m.archNear && !m.npc.some(n=>n.near)) { hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris'); if(atajosOn()) hint(MER_ARCH,332,'E  ·  Atajo: directo al Castillo'); }
   drawHUD();   /* las mismas barras de la plaza: orbes, cartas y gemas */
   { const title='Mercado de la plaza'; g.font=`800 22px ${FONT_T}`; const tw=g.measureText(title).width+56; if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,W-tw-18,50,tw,50); else { g.fillStyle='#1F1B5Cdd'; rr(W-tw-18,50,tw,50,18); g.fill(); } outlined(title,W-18-tw/2,75,22,'#FFF6DE','#3B2416','center',6); }
   hint(W/2,H-20,'ESC  ·  Volver a la plaza');

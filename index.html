@@ -234,7 +234,7 @@ const Sfx = (()=>{
   const MON_AS={fbat:'bat',gbat:'bat',sbat:'bat',sala:'ember',hop:'bolin',mole:'topo',slide:'pingu',flutter:'bat',hang:'bat'};
   const BOSSV={bosque:[150,'sawtooth',900,9],lago:[125,'sine',1400,7],volcan:[82,'sawtooth',520,15],cumbre:[105,'triangle',1100,6],gruta:[135,'sawtooth',600,22],castillo:[175,'square',700,5]};
   /* Sonidos grabados: assets/sfx/lista.json nombra los mp3 que hay. El que exista sustituye (o acompaña) al de código; el que falte, suena el de código. */
-  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',liana:'liana',crate:'caja',stone:'piedra_golpe',fall:'nilo_caida'};
+  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',liana:'liana',crate:'caja',stone:'piedra_golpe',tragon:'pez_persigue',fall:'nilo_caida'};
   try{ fetch('assets/sfx/lista.json').then(r=>r.ok?r.json():[]).then(l=>{ for(const n of l){ const a=new Audio('assets/sfx/'+n+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ REC[n]=a; },{once:true}); } }).catch(()=>{}); }catch(e){}
   function rec(n,vol=1){ const a=REC[n]; if(!a) return false; if(muted) return true; try{ const c=a.cloneNode(); c.volume=Math.max(0,Math.min(1,0.75*sVol*vol)); c.play().catch(()=>{}); }catch(e){} return true; }
   const monT={};
@@ -269,6 +269,7 @@ const Sfx = (()=>{
     portal:()=>{ v(180,0.7,0.16,0,'sine',900,0.05); bell(880,0.9,0.07,0.25); },
     crack:()=>{ nz(0.012+Math.random()*0.02,0.16+Math.random()*0.2,0,'highpass',1800+Math.random()*2500,0.7); },
     liana:()=>{ nz(0.35,0.12,0,'bandpass',900,1.2); v(180,0.22,0.06,0,'triangle',-50,0.03); },
+    tragon:()=>{ v(70,0.5,0.14,0,'sawtooth',-25,0.05); nz(0.4,0.07,0.05,'lowpass',420,0.8); },
     hiss:()=>{ nz(0.55,0.2,0,'highpass',4200,0.9); nz(0.4,0.12,0.06,'bandpass',6500,2); },
     fwoomp:()=>{ v(120,0.45,0.34,0,'sine',-70,0.02); nz(0.4,0.3,0,'lowpass',500); nz(0.25,0.12,0.03,'bandpass',1400,0.6); },
     dj:()=>{ v(520,0.2,0.13,0,'sine',620,0.006); bell(1760,0.3,0.06,0.03); nz(0.14,0.07,0,'bandpass',2600,0.8); },
@@ -965,7 +966,6 @@ function drawShop(){
 }
 function updateHub(dt){
   if(hubExtra(dt)) return;
-  if(L.id==='hub' && atajosOn()){ L.castNear=Math.abs((P.x+P.w/2)-CAST_ATAJO_X)<46; if(L.castNear && pressed.act && !dialog){ pressed.act=false; Sfx.play('portal'); flash=0.5; startLevel('castillo'); return; } }
   for(const p of L.portals){ p.t+=dt; p.open=portalOpen(p.world); p.near = Math.abs((P.x+P.w/2)-(p.x+p.w/2))<52; if(p.near && (pressed.up||pressed.act)){ if(p.open){ Sfx.play('portal'); flash=0.5; startLevel(p.world); return; } else { floatText(p.x+55,P.y-40,'Consigue antes el orbe de '+WORLDS[WORLD_ORDER[WORLD_ORDER.indexOf(p.world)-1]].name,C.cream); Sfx.play('ko'); } } }
   if(L.storyBook){ const bk=L.storyBook; bk.near=Math.abs((P.x+P.w/2)-bk.x)<40; if(bk.near && pressed.act){ openStory('play'); return; } }
   for(const n of L.npcs){ const ddx=(P.x+P.w/2)-n.x, home=n.who==='vera'?1:-1; const aware=Math.abs(ddx)<430, close=Math.abs(ddx)<230;
@@ -1351,7 +1351,6 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
   if(save.orbs[p.world]){ g.fillStyle=C.sun; g.beginPath(); g.arc(x+p.w/2,y-34,12,0,7); g.fill(); }
   g.font=`800 16px ${FONT_B}`; const tw=g.measureText(p.name).width+24; g.fillStyle=C.cream; rr(x+p.w/2-tw/2,y+p.h+10,tw,28,8); g.fill(); text(p.name,x+p.w/2,y+p.h+24,16,C.ink,'center');
   if(p.near){ hint(x+p.w/2,y-60,p.open?'↑ o tecla E para entrar':'Cerrado: falta el orbe anterior'); } }
-const CAST_ATAJO_X=540;   /* atajo al Castillo desde la plaza, con el juego acabado */
 function atajosOn(){ return !!(save.ended || window.NILO_PRUEBA); }
 function hintBubble(x,y){ g.fillStyle=C.cream; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); text('!',x,y+1,20,C.danger,'center',FONT_T); }
 function hint(x,y,t){ g.font=`800 16px ${FONT_B}`; const tw=g.measureText(t).width+26; x=clamp(x,tw/2+10,W-tw/2-10); y=clamp(y,26,H-26); g.fillStyle=C.ink; rr(x-tw/2,y-16,tw,32,16); g.fill(); text(t,x,y,16,C.cream,'center'); }
@@ -1572,7 +1571,7 @@ function drawWorld(){
   if(L.bridgeGems && L.cross && L.cross.bridge) for(const gm of L.bridgeGems) drawGem(gm);
   for(const p of pops){ const x=p.x-cam.x,y=p.y-cam.y; if(ok(IMG.gem)) g.drawImage(IMG.gem,x-9,y-13,18,27); else { g.fillStyle=C.sun; drawGemShape(x,y,10); } }
   if(L.id==='tutorial') drawTutorialProps();
-  if(L.id==='hub'){ for(const p of L.portals) drawPortal(p); if(atajosOn()) hint(CAST_ATAJO_X-cam.x,L.ground-cam.y-(L.castNear?128:26),L.castNear?'E  ·  Ir al Castillo Gris':'Ir al Castillo Gris');
+  if(L.id==='hub'){ for(const p of L.portals) drawPortal(p);
     const a=L.album; const ax=a.x-cam.x, ay=a.y-cam.y; const cx=ax+a.w/2, fy=Math.sin(gt*2)*5;
     if(ok(IMG.hud_card)){ const gl=g.createRadialGradient(cx,ay+a.h/2+fy,6,cx,ay+a.h/2+fy,70); gl.addColorStop(0,'#FFE9A8aa'); gl.addColorStop(1,'#FFE9A800'); g.fillStyle=gl; g.beginPath(); g.arc(cx,ay+a.h/2+fy,70,0,7); g.fill();
       const ch=a.h+10, cw=ch*IMG.hud_card.naturalWidth/IMG.hud_card.naturalHeight; g.save(); g.translate(cx,ay+a.h/2+fy); g.rotate(Math.sin(gt*1.3)*0.06); g.drawImage(IMG.hud_card,-cw/2,-ch/2,cw,ch); g.restore();
