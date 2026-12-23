@@ -1152,7 +1152,7 @@ function drawPlayer(){
   P.capeK=lerp(P.capeK||0,P.gliding?1:0,0.25);
   let hh2=0; const plain=!P.swim && P.rolling<=0 && !(P.spin>0) && !P.pound && !(P.inv>1.0);
   if(P.gliding && !P.swim && ok(IMG.nilo_glide)){ fr=(P.capeSup&&ok(IMG.nilo_glide2))?'nilo_glide2':'nilo_glide'; hh2=150; rot=P.face*Math.sin(gt*5)*0.06; bob=Math.sin(gt*6)*2; }
-  else if(plain && P.dance>0 && ok(IMG.nilo_dance)){ fr=(Math.sin(gt*7)>0||!ok(IMG.nilo_win))?'nilo_dance':'nilo_win'; hh2=104; rot=Math.sin(gt*9)*0.10; bob=Math.abs(Math.sin(gt*9))*16; }
+  else if(plain && P.dance>0 && ok(IMG.nilo_dance)){ fr=(Math.sin(gt*7)>0||!ok(IMG.nilo_win))?'nilo_dance':'nilo_win'; hh2=104; if(save.party && save.party[L.world] && ok(IMG.nilo_party)){ fr='nilo_party'; hh2=114; } rot=Math.sin(gt*9)*0.10; bob=Math.abs(Math.sin(gt*9))*16; }
   else if(plain && (P.fireT>0||P.charge>0.15) && ok(IMG.nilo_fire)){ fr='nilo_fire'; hh2=92; rot=0; }
   if(P.capeK>0.05 && !P.swim && !hh2){ const k=P.capeK, f=P.face, nx=cx-f*4, ny=foot-bob-58, wv=Math.sin(gt*9)*5, wv2=Math.sin(gt*7+1)*4; g.save(); g.lineJoin='round'; g.globalAlpha=Math.min(1,k*1.4);
     g.beginPath(); g.moveTo(nx,ny); g.bezierCurveTo(nx-f*20*k,ny-46*k, nx-f*58*k,ny-60*k+wv, nx-f*86*k,ny-34*k+wv2);
@@ -1687,7 +1687,7 @@ function drawAlbum(){
 function drawResults(){
   const r=run.result; g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); { const bi=IMG[r.world+'_bg']||IMG.bg; if(ok(bi)){ const sc=Math.max(W/bi.naturalWidth,H/bi.naturalHeight); g.drawImage(bi,(W-bi.naturalWidth*sc)/2,(H-bi.naturalHeight*sc)/2,bi.naturalWidth*sc,bi.naturalHeight*sc); const og=g.createLinearGradient(0,0,0,H); og.addColorStop(0,'rgba(22,18,70,0.80)'); og.addColorStop(1,'rgba(22,18,70,0.93)'); g.fillStyle=og; g.fillRect(0,0,W,H); } }
   drawConfetti();
-  if(r.partyDone && ok(IMG.nilo_party)) spr(IMG.nilo_party,150,470-Math.abs(Math.sin(gt*6))*30,220,Math.sin(gt*3)>0); else if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
+  if(r.partyDone && ok(IMG.nilo_party)) spr(IMG.nilo_party,150,470-Math.abs(Math.sin(gt*6))*30,242,Math.sin(gt*3)>0); else if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
   if(r.party){ outlined('¡Fiesta!',150,510,30,C.sun,C.ink,'center',6); outlined('+100 gemas',150,542,20,C.cream,C.ink,'center',5); }
   outlined(WORLDS[r.world].done||'¡Bosque Brote recuperado!',W/2,90,54,C.sun,C.ink);
   text(WORLDS[r.world].doneSub||'La Gran Zarza vuelve a florecer y el primer Orbe de idea ilumina la plaza.',W/2,150,20,C.cream,'center'); if(r.power) drawPowerNote(r.power);
@@ -1784,5 +1784,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="jefes.js"></script>
 <script src="secretos.js"></script>
 <script src="movs.js"></script>
+<script src="retos.js"></script>
 </body>
 </html>
