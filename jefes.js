@@ -66,7 +66,8 @@ function jfAbu(b,dt){ const X=jfX(b), gy=jfGy(b); if(jfKind(b)==='castillo' || j
   for(let i=X.paper.length-1;i>=0;i--){ const p=X.paper[i]; p.d-=dt; if(p.d>0) continue; p.y+=560*dt; p.rot+=dt*7;
     if(Math.hypot(p.x-(P.x+P.w/2),p.y-(P.y+P.h/2))<34){ if(P.rolling>0||P.spin>0){ burst(p.x,p.y,10,C.cream,220); } else hurtPlayer(p.x,'boss'); X.paper.splice(i,1); continue; }
     if(p.y>=gy-10){ burst(p.x,gy,8,'#d9dbe6',200,0.4,4,500); X.paper.splice(i,1); } }
-  if(!X.abu){ if(b.phase>=3 && b.asked && jfFighting(b)){ X.abu={t:0,cd:5.2,out:0,say:{t:'¡Yo hechicé a tu guardián!',life:5}}; Sfx.play('boss'); banner={title:'¡EL SR. ABURRIDO!',sub:'Tira deberes desde arriba: ¡esquívalos!',t:3.2}; } return; }
+  if(!X.abu){ if(b.phase>=3 && b.asked && jfFighting(b)){ X.abu={t:0,cd:5.2,out:0,say:{t:'¡Yo hechicé a tu guardián!',life:5}}; Sfx.play('boss'); banner={title:'¡EL SR. ABURRIDO!',sub:'Tira deberes desde arriba: ¡esquívalos!',t:3.2};
+    if(!save.seenAbu){ save.seenAbu=true; persist(); dialog={i:0,lines:[{who:'aburrido',t:'¡Yo hechicé a tu guardián! Y como sigues jugando... ¡toma DEBERES!'},{who:'chispa',t:'Sus deberes son esas hojas grises que caen de su nube. Cada hoja que te toca te quita un corazón: muévete y esquívalas.'}],done:()=>{}}; scene='dialog'; } } return; }
   const A=X.abu; A.t+=dt; if(A.say){ A.say.life-=dt; if(A.say.life<=0) A.say=null; }
   if(b.dead){ if(!A.out){ A.out=0.001; A.say={t:'¡Bah! Te espero en mi castillo...',life:2.4}; } A.out+=dt; return; }
   if(!jfFighting(b)) return; A.cd-=dt;

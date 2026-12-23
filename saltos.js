@@ -50,3 +50,8 @@ function drawLianas(){ if(!L||!L.lianas) return; const im=IMG.liana; if(!ok(im))
 // Los avisos de las lianas se pintan al final, por delante de cajas y cofres.
 const LIA_H=[];
 { const df=drawExtrasFront; drawExtrasFront=function(){ df(); for(const h of LIA_H) hint(h[0],h[1],h[2]); LIA_H.length=0; }; }
+
+// El arco del cruce tiene que pisar suelo entero: si se sale del borde de su plataforma, se corre hacia dentro.
+{ const sl=startLevel; startLevel=function(id){ sl(id); const c=L&&L.cross; if(!c||c.bridge) return; const cx=c.x+35, by=c.y+c.h, hw=118;
+    const s=L.solids.find(s=>!s.kind && cx>s.x && cx<s.x+s.w && Math.abs(s.y-by)<40); if(!s || s.w<hw*2+20) return;
+    let d=0; if(cx+hw>s.x+s.w-8) d=(s.x+s.w-8)-(cx+hw); else if(cx-hw<s.x+8) d=(s.x+8)-(cx-hw); if(d) c.x+=d; }; }

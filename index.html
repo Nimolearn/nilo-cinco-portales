@@ -59,7 +59,7 @@ addEventListener('resize', fit); fit();
 
 // ---------------- imágenes (generadas con Gemini, recortadas) ----------------
 const IMG = {}; { const im=new Image(); im.src='assets/logo.png'; IMG.logo=im; }
-['nilo_crouch','nilo_grip','nilo_crawl0','nilo_crawl1','nilo_crawl2','nilo_crawl3','chest_open','ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
+['nilo_crouch','cross_medal','cross_medal_blank','nilo_grip','nilo_crawl0','nilo_crawl1','nilo_crawl2','nilo_crawl3','chest_open','ui_book','ui_scroll','ui_plank','nilo_r0','nilo_r1','nilo_r2','nilo_r3','nilo_r4','nilo_r5','nilo_r6','nilo_r7','nilo_idle','nilo_run','nilo_jump','nilo_fall','nilo_roll','nilo_hurt','bud','wasp','boss','crate','chest','gem','orb'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_bosque.jpg'; IMG.bg=im; }
 ['hud_heart','hud_heart_empty','hud_gem','hud_card','hud_frame','hud_branch','hud_nilo','hud_acorn','hud_flower','hud_chest','hud_button','bud_walk','bud_angry','bud_jump','bud_ko','wasp_fly','wasp_dive','wasp_ko','spit_idle','spit_open','spit_ko','boss_roar','boss_hurt','boss_dizzy','boss_happy','ground','plat_wood','plat_stone','thorns','spring','log','sign','bridge','cp_off','cp_on','chispa','vera','bombo','aburrido'].forEach(n=>{ const im=new Image(); im.src='assets/'+n+'.png'; IMG[n]=im; });
 { const im=new Image(); im.src='assets/bg_plaza.jpg'; IMG.plaza=im; }
@@ -494,10 +494,10 @@ function answer(i){
 let streakPop=0, streakLost=0;
 function streakMult(){ const n=save.streak||0; return n>=3?3:(n>=2?2:1); }
 function drawStreakHUD(x,y){ const n=save.streak||0, dt=1/60; if(streakPop>0) streakPop-=dt; if(streakLost>0) streakLost-=dt;
-  if(streakLost>0){ g.save(); g.globalAlpha=clamp(streakLost,0,1); g.fillStyle='#1F1B5Cdd'; rr(x,y,168,34,17); g.fill(); text('Racha apagada',x+84,y+17,15,'#c9c4e8','center',FONT_T); g.restore(); return; }
-  if(n<2) return; const m=streakMult(), k=1+Math.max(0,streakPop)*0.18, w=168, h=34; g.save(); g.translate(x+w/2,y+h/2); g.scale(k,k); g.translate(-w/2,-h/2);
+  if(streakLost>0){ g.save(); g.globalAlpha=clamp(streakLost,0,1); g.fillStyle='#1F1B5Cdd'; rr(x,y,132,30,15); g.fill(); text('Racha apagada',x+66,y+15,13,'#c9c4e8','center',FONT_T); g.restore(); return; }
+  if(n<2) return; const m=streakMult(), k=1+Math.max(0,streakPop)*0.18, w=104, h=30; g.save(); g.translate(x+w/2,y+h/2); g.scale(k,k); g.translate(-w/2,-h/2);
   const gr=g.createLinearGradient(0,0,w,0); gr.addColorStop(0,m>=3?'#C2410C':'#B45309'); gr.addColorStop(1,m>=3?'#F59E0B':'#FBBF24'); g.fillStyle='#3B2416'; rr(-3,-3,w+6,h+6,20); g.fill(); g.fillStyle=gr; rr(0,0,w,h,17); g.fill();
-  if(typeof flame==='function') flame(6,-12,26,40,gt); outlined(`Racha ${n}  ·  gemas x${m}`,w/2+14,h/2+1,15,'#FFF6DE','#3B2416','center',4); g.restore(); }
+  if(typeof flame==='function') flame(4,-10,22,34,gt); outlined(`Racha x${m}`,w/2+12,h/2+1,14,'#FFF6DE','#3B2416','center',4); g.restore(); }
 function closeQuestion(){
   const {ctx, answered, q} = modal; modal=null; scene='play';
   if(ctx.type==='chest'){
@@ -764,7 +764,7 @@ function updateBoss(dt){
       dialog={i:0,lines:[{who:'chispa',t:'¡Cuidado, Nilo! Es la Gran Zarza: el Sr. Aburrido la ha llenado de espinas.'},{who:'chispa',t:'Te lanza piedras con pinchos. Cuando una llegue a tu lado, gira (tecla X) y se la devuelves a la cara.'},{who:'chispa',t:'Otro truco: rueda (tecla R) contra sus pies, a un lado y al otro, hasta marearla. Entonces, ¡salta sobre su cabeza!'}],done:()=>{}}; scene='dialog'; } return; }
   b.t-=dt;
   const speed = b.phase===3?1.45:(b.phase===2?1.2:1);
-  if(b.state==='intro'){ if(b.t<=0){ b.state='idle'; b.t=1; letterbox=0; } return; }
+  if(b.state==='intro'){ if(b.t<=0){ b.state='idle'; b.t=1; letterbox=0; bossFirstQ(b,'q'); } return; }
   // semillas
   for(const s of b.seeds.slice()){ if(!b.seeds.includes(s)) continue; const rm=()=>{ const k=b.seeds.indexOf(s); if(k>=0) b.seeds.splice(k,1); };
     s.vy+=1300*dt; s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.y>L.ground-12){ if(s.b>0){ s.y=L.ground-12; s.vy=-s.vy*0.55; s.b--; } else { rm(); burst(s.x,s.y,6,'#9C4DCC',120); continue; } }
@@ -917,6 +917,7 @@ function updateCamera(dt){
 const INTRO = [
   {who:'chispa', t:'¡Hola! Soy Chispa, la chispa de las buenas ideas de este reino.'},
   {who:'aburrido', t:'JE, JE. Soy el Sr. Aburrido. He convertido todas las clases en fichas grises. Sin juego. Sin color. Sin preguntas.'},
+  {who:'aburrido', t:'Y a quien intente jugar... ¡le lloverán DEBERES! Hojas y más hojas grises para copiar cien veces.'},
   {who:'chispa', t:'Se ha llevado los cinco Orbes de idea (Curiosidad, Imaginación, Valor, Constancia e Ingenio) y los ha escondido tras cinco portales. Sin ellos, nadie tiene ganas de jugar ni de aprender.'},
   {who:'chispa', t:'Nilo, ¡tú puedes traerlos de vuelta! Cruza los portales y libera a sus guardianes: el Sr. Aburrido los ha vuelto grises y gruñones.'},
   {who:'chispa', t:'Con los cinco orbes se abrirá su Castillo Gris. Abre cofres por el camino: cada pregunta que aciertes se guarda como carta en tu álbum.'},
@@ -1073,9 +1074,11 @@ function drawCross(){ const c=L.cross; const x=c.x-cam.x, y=c.y-cam.y; if(x<-200
       if(c.state==='closed') for(let i=0;i<5;i++){ const a=gt*1.6+i*1.26, r=34+10*Math.sin(gt*2+i); g.fillStyle='#FFF3B0'; g.globalAlpha=0.5+0.5*Math.sin(gt*5+i*2); g.beginPath(); g.arc(cx+Math.cos(a)*r,by-100+Math.sin(a)*r*1.5,3.2,0,7); g.fill(); } g.globalAlpha=1; }
     else { g.strokeStyle=c.state==='gray'?'#8a8a8a':'#2F9E6F'; g.lineWidth=14; g.beginPath(); g.arc(cx,y+60,70,Math.PI,0); g.stroke(); }
     // medallón de la pregunta
-    const my=by-244+(c.state==='closed'?Math.sin(gt*3)*5:0), mg=g.createRadialGradient(cx-8,my-9,3,cx,my,30); mg.addColorStop(0,'#fff'); mg.addColorStop(0.35,col); mg.addColorStop(1,c.state==='closed'?'#c98a1a':(c.state==='open'?'#2f8f4a':'#6c6c78'));
-    g.fillStyle=mg; g.strokeStyle='#3B2416'; g.lineWidth=5; g.beginPath(); g.arc(cx,my,27,0,7); g.fill(); g.stroke(); g.strokeStyle='#ffffff88'; g.lineWidth=2.5; g.beginPath(); g.arc(cx,my,20,Math.PI*1.05,Math.PI*1.6); g.stroke();
-    outlined(c.state==='closed'?'?':(c.state==='open'?'✓':'·'),cx,my+2,32,'#FFF6DE','#3B2416','center',6);
+    const my=by-244+(c.state==='closed'?Math.sin(gt*3)*5:0), mi=c.state==='closed'?IMG.cross_medal:IMG.cross_medal_blank;
+    if(ok(mi)){ if(c.state==='closed'){ const gl=g.createRadialGradient(cx,my,8,cx,my,58); gl.addColorStop(0,'#FFD166aa'); gl.addColorStop(1,'#FFD16600'); g.fillStyle=gl; g.fillRect(cx-60,my-60,120,120); }
+      g.filter=c.state==='closed'?'sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.18)':(c.state==='open'?'sepia(1) saturate(2.4) hue-rotate(65deg) brightness(1.05)':'grayscale(1) brightness(0.9)'); g.drawImage(mi,cx-34,my-34,68,68); g.filter='none';
+      if(c.state!=='closed') outlined(c.state==='open'?'✓':'✗',cx,my+2,30,'#FFF6DE','#3B2416','center',6); }
+    else { g.fillStyle=col; g.strokeStyle='#3B2416'; g.lineWidth=5; g.beginPath(); g.arc(cx,my,27,0,7); g.fill(); g.stroke(); outlined(c.state==='closed'?'?':(c.state==='open'?'✓':'·'),cx,my+2,32,'#FFF6DE','#3B2416','center',6); }
     if(c.state==='closed') outlined('Pregunta',cx,my-42,17,'#FFD166','#3B2416','center',5); }
   if(c.bridge && ok(IMG.bridge)){ const b=L.bridge; const bx=b.x-cam.x, by=b.y-cam.y; const im=IMG.bridge, h=70, w=im.naturalWidth*h/im.naturalHeight; for(let xx=bx-20;xx<bx+b.w;xx+=w-40) g.drawImage(im,xx,by-30,w,h); }
   else if(c.bridge){ const b=L.bridge; const bx=b.x-cam.x, by=b.y-cam.y; g.strokeStyle='#2F7A3A'; g.lineWidth=4; g.beginPath(); g.moveTo(bx,by+8); g.quadraticCurveTo(bx+b.w/2,by+30,bx+b.w,by+8); g.stroke();
@@ -1175,7 +1178,9 @@ function drawPlayer(){
     g.strokeStyle='#ffffffaa'; g.lineWidth=2; for(let i=0;i<3;i++){ const yy=foot-20-i*22+Math.sin(gt*12+i)*3; g.beginPath(); g.moveTo(cx-f*(40+i*6),yy+44); g.lineTo(cx-f*(40+i*6),yy+62); g.stroke(); } g.restore(); rot+=f*0.12*k; }
   if(!hh2 && !P.swim && P.rolling<=0 && !(P.spin>0)){ if(P.charge>0.15) rot-=P.face*(0.10+Math.min(0.12,P.charge*0.15)); else if(P.fireT>0) rot+=P.face*0.22*(P.fireT/0.3); }
   g.save(); g.filter=SKINF[save.skin]||'none';
-  const drawn=spr(IMG[fr],cx,foot-bob+(fr==='nilo_fire'&&P.charge>0.15?Math.sin(gt*40)*1.2:0),hh2||hh,P.face<0,P.sx*cwx,P.sy*cwy,rot,a); g.restore();
+  let drawn=false;
+  if(fr==='nilo_grip'){ const im=IMG.nilo_grip, e=lianaEnd(onL), gh=128, gw=gh*im.naturalWidth/im.naturalHeight; g.translate(e.x-cam.x,e.y-cam.y+6); g.rotate(-onL.th*0.8); g.scale(P.face<0?-1:1,1); g.globalAlpha=a; g.drawImage(im,-gw*0.80,-gh*0.06,gw,gh); drawn=true; }   /* las manos del dibujo caen justo en el lazo */
+  else drawn=spr(IMG[fr],cx,foot-bob+(fr==='nilo_fire'&&P.charge>0.15?Math.sin(gt*40)*1.2:0),hh2||hh,P.face<0,P.sx*cwx,P.sy*cwy,rot,a); g.restore();
   if(P.sprint && Math.hypot(P.vx,P.vy)>(P.swim?280:PHYS.run*1.08)){ g.save(); g.strokeStyle='#DDF6FFaa'; g.lineWidth=3; g.lineCap='round'; for(let k=0;k<4;k++){ const ly=cy-34+k*17, off=((gt*240+k*31)%46); g.globalAlpha=0.75*(1-off/46); g.beginPath(); g.moveTo(cx-P.face*(34+off),ly); g.lineTo(cx-P.face*(62+off),ly); g.stroke(); } g.restore(); }
   if(!drawn){ drawNilo(cx,cy,P.face,P.sx,P.sy,P.rolling,a,P.anim); }
 }
@@ -1322,8 +1327,11 @@ function drawBossSay(b){ const sy0=b._say; if(!sy0) return; sy0.life-=1/60; if(s
   g.fillStyle='#3B2416'; rr(-w/2-3,-21,w+6,42,18); g.fill(); g.beginPath(); g.moveTo(-10,18); g.quadraticCurveTo(-2,40,8,44); g.quadraticCurveTo(6,30,14,18); g.fill();
   g.fillStyle='#FFF6DE'; rr(-w/2,-18,w,36,15); g.fill(); g.beginPath(); g.moveTo(-6,16); g.quadraticCurveTo(0,32,5,37); g.quadraticCurveTo(5,26,10,16); g.fill();
   text(sy0.t,0,6,17,'#3B2416','center'); g.restore(); }
-function bossLife(b){ const cur = b.asked ? Math.max(0,b.hp) : 3; return Math.max(0,(3-b.phase)*3 + cur); }
-const BOSS_FACE={bosque:[0.32,0.50,0.46],lago:[0.40,0.50,0.50],volcan:[0.50,0.33,0.52],cumbre:[0.50,0.28,0.52],gruta:[0.50,0.36,0.56],castillo:[0.50,0.50,0.66]};
+// Tres preguntas seguras por guardián: una al empezar la pelea y otra al superar cada fase.
+function bossFirstQ(b,pre){ if(b.asked) return; const ids=[1,2,3,4,5,6].map(n=>pre+n).filter(id=>QMAP[id]); if(ids.length) openQuestion(ids[Math.floor(Math.random()*ids.length)],{type:'boss'}); }
+function bossLife(b){ if(b.dead) return 0; if(b.state==='stun') return Math.max(0,(3-b.phase)*3);   /* fase recién superada: la barra no vuelve a subir */
+  const cur = b.asked ? Math.max(0,b.hp) : Math.min(3,Math.max(0,b.hp)+1); const v=Math.max(0,(3-b.phase)*3 + cur); b._min=Math.min(b._min==null?9:b._min,v); return b._min; }
+const BOSS_FACE={bosque:[0.32,0.50,0.46],lago:[0.40,0.50,0.50],volcan:[0.50,0.33,0.52],cumbre:[0.50,0.30,0.64],gruta:[0.50,0.36,0.56],castillo:[0.50,0.50,0.66]};
 function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw/2-8, by=94, bh=22;
   if(b._bar==null){ b._bar=life; b._lag=life; b._drop=0; }
   if(life<b._bar-0.01 && b._drop<=0){ b._drop=0.5; b._dropN=Math.round(b._bar-life); if(life>0) bossSay(b, life<=3&&!b._lowSaid ? (b._lowSaid=true,'low') : (b._dropN>1?'ray':'hit')); } b._bar+=(life-b._bar)*0.25; if(Math.abs(life-b._bar)<0.01) b._bar=life;
@@ -1421,7 +1429,7 @@ function drawHUDArt(){
   hudFrame(400+ox,10,170,74); g.drawImage(IMG.hud_card,424+ox,22,38,50); hudNum(`${Object.keys(run.cardsGot).length}/8`,472+ox,49);
   if(save.up.fire){ const n=P.ammo===undefined?AMMO_MAX:P.ammo; for(let i=0;i<AMMO_MAX;i++){ const x=34+i*22, y=104; g.fillStyle=i<n?'#9FE8FF':'#0b2a4599'; g.beginPath(); g.arc(x,y,7.5,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2; g.stroke(); if(i<n){ g.fillStyle='#fff'; g.beginPath(); g.arc(x-2,y-2,2.4,0,7); g.fill(); } } }
   // monedero de la forja
-  if(save.wallet){ g.globalAlpha=0.9; outlined(`Forja: ${save.wallet}`,Math.min(190+ox+100,300),100,15,'#FFF6DE','#3B2416','center',5); g.globalAlpha=1; }
+  if(save.wallet && L.id==='hub'){ g.globalAlpha=0.9; outlined(`Forja: ${save.wallet}`,Math.min(190+ox+100,300),100,15,'#FFF6DE','#3B2416','center',5); g.globalAlpha=1; }
   // progreso: rama con marcas
   const bw=400, bx=W-bw-20, by=12, bh=bw*IMG.hud_branch.naturalHeight/IMG.hud_branch.naturalWidth;
   const px=bx+28, pw=bw-70, py=by+bh/2; const end=L.boss?L.boss.x:L.w; const prog=clamp(P.x/end,0,1);
@@ -1672,7 +1680,7 @@ function drawStory(){
   if(storyPage>0){ drawTema(storyPage-1); if(typeof drawAlbumFlip==='function') drawAlbumFlip(); storyNav(); return; }
   const ink='#3B2414'; let y=BKL.y+30; const lx=BKL.x+22, lw=BKL.w-34;
   text('Qué ha pasado',lx+lw/2,y,22,'#8A3B2A','center',FONT_T); y+=30;
-  for(const para of ['El Sr. Aburrido ha convertido las clases en fichas grises: sin juego, sin color y sin preguntas.','Se llevó los cinco Orbes de idea y los escondió tras los portales, con sus guardianes vueltos grises y gruñones.','Nilo y Chispa cruzan cada portal, liberan al guardián y traen el orbe a la plaza. Cada orbe abre el portal siguiente y da un poder nuevo.','Con los cinco se abre el Castillo Gris.']){ for(const l of wrapText(para,lw,`700 15px ${FONT_B}`)){ text(l,lx,y,15,ink,'left',FONT_B,700); y+=19; } y+=8; }
+  for(const para of ['El Sr. Aburrido ha convertido las clases en fichas grises: sin juego, sin color y sin preguntas.','Se llevó los cinco Orbes de idea y los escondió tras los portales, con sus guardianes vueltos grises y gruñones.','Nilo y Chispa cruzan cada portal, liberan al guardián y traen el orbe a la plaza. Cada orbe abre el portal siguiente y da un poder nuevo.','Su arma son los deberes: hojas grises que lanza desde arriba para quitarte las ganas de jugar. Esquívalas.','Con los cinco se abre el Castillo Gris.']){ for(const l of wrapText(para,lw,`700 15px ${FONT_B}`)){ text(l,lx,y,15,ink,'left',FONT_B,700); y+=19; } y+=8; }
   storyLabel('Ahora te toca',lx+20,y-2,lw-40,34,15); y+=46;
   for(const l of wrapText(storyNext(),lw,`800 15px ${FONT_B}`)){ text(l,lx,y,15,'#5B3A8C','left'); y+=19; }
   const rx0=BKR.x-4, rw=BKR.w-44; y=BKR.y+30; text('Los orbes de idea',rx0+rw/2,y,22,'#8A3B2A','center',FONT_T); y+=40;

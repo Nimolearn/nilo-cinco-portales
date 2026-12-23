@@ -50,7 +50,7 @@ function updateRide(dt){ const r=ride; if(pressed.pause && r.end<=0 && r.dead<=0
   // salto
   if((pressed.jump||pressed.up) && r.y<=0 && r.end<=0){ r.vy=11.6; r.y=0.01; Sfx.play('jump'); }
   if(r.y>0){ r.vy-=27*dt; r.y+=r.vy*dt; if(r.y<=0){ r.y=0; r.vy=0; r.shake=4; for(let i=0;i<8;i++) r.parts.push({x:rnd(-60,60),y:0,vx:rnd(-160,160),vy:rnd(-260,-80),life:0.5,s:rnd(4,9)}); } }
-  r.bob += dt*r.speed*0.42; if(r.inv>0) r.inv-=dt; if(r.shake>0) r.shake=Math.max(0,r.shake-dt*20); r.danger=Math.max(0,r.danger-dt*0.12);
+  r.bob += dt*r.speed*0.42; if(r.inv>0) r.inv-=dt; if(r.shake>0) r.shake=Math.max(0,r.shake-dt*20); r.danger=lerp(r.danger,(r.hits||0)/3,dt*3);   /* el alud se acerca un tercio con cada tropiezo y ya no se aleja */
   if(r.y<=0 && Math.random()<0.6) r.parts.push({x:rnd(-50,50),y:0,vx:rnd(-90,90)-r.vx*40,vy:rnd(-150,-40),life:0.4,s:rnd(3,7)});
   for(const p of r.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*dt; p.life-=dt; } r.parts=r.parts.filter(p=>p.life>0);
   P.x = lerp(5420, 7500, clamp(r.z/RIDE_LEN,0,1));   // para la barra de progreso
@@ -60,8 +60,8 @@ function updateRide(dt){ const r=ride; if(pressed.pause && r.end<=0 && r.dead<=0
   // obstáculos
   if(r.end<=0) for(const o of RIDE_COURSE.obs){ const d=o.z-r.z; if(d>1.5||d<-1.5||o.hit===r) continue;
     const touch = o.wide ? (o.kind==='gap' ? r.y<0.12 : r.y<0.8) : (Math.abs(o.x-r.x)<0.6 && r.y<(o.kind==='pine'?3:0.95));
-    if(touch && r.inv<=0){ o.hit=r; if(!window.NILO_PRUEBA) P.hearts--; r.inv=1.3; r.speed*=0.45; r.shake=14; r.danger=Math.min(1,r.danger+0.4); Sfx.play('hurt'); flash=0.2; noteDeath('chase');
-      if(o.kind==='gap'){ r.vy=7; r.y=0.01; } if(P.hearts<=0){ r.dead=0.9; Sfx.play('slam'); return; } } }
+    if(touch && r.inv<=0){ o.hit=r; r.hits=(r.hits||0)+1; r.inv=1.3; r.speed*=0.45; r.shake=14; if(r.hits<3) banner={title:r.hits===1?'¡El alud se acerca!':'¡Lo tienes encima!',sub:r.hits===1?'Primer tropiezo de tres':'Un tropiezo más y te alcanza',t:1.4}; Sfx.play('hurt'); flash=0.2; noteDeath('chase');
+      if(o.kind==='gap'){ r.vy=7; r.y=0.01; } if(r.hits>=3){ r.dead=0.9; r.danger=1; Sfx.play('slam'); banner={title:'¡Te alcanzó el alud!',sub:'Tres tropiezos son demasiados',t:1.6}; return; } } }
   // meta
   if(r.z>=RIDE_LEN && r.end<=0){ r.end=0.01; banner={title:'¡A SALVO!',sub:'El alud se queda atrás',t:1.6}; Sfx.play('check'); }
   if(r.end>0){ r.end+=dt; if(r.end>1.5) endRide(true); } }

@@ -129,7 +129,8 @@ function drawMinaCart(){ const m=mina, x=W/2+m.lean*110, y=MINA_GY+6-m.y*112+(m.
   if(ok(IMG.mina_cart)){ // arte pintado completo (Nilo dentro, visto desde atrás)
     spr(IMG.mina_cart,0,8,m.duck>0.5?250:300); g.restore(); return; }
   // Nilo asomando (más abajo si se agacha)
-  const ny=-150+m.duck*74; g.save(); g.filter=SKINF[save.skin]||'none'; if(ok(IMG.mina_nilo)) spr(IMG.mina_nilo,6,ny+150,170,false,1,1,m.lean*0.08); g.restore();
+  const ny=-150+m.duck*74; g.save(); g.beginPath(); g.rect(-220,-420,440,420-30); g.clip();   /* Nilo va DENTRO: nunca asoma por debajo de la caja */
+  g.filter=SKINF[save.skin]||'none'; if(ok(IMG.mina_nilo)) spr(IMG.mina_nilo,6,ny+150,170,false,1,1,m.lean*0.08); g.restore();
   // caja de la vagoneta vista desde atrás
   g.lineJoin='round'; const bw=132, tw=150, bh=118;
   for(const sd of [-1,1]){ g.fillStyle='#3a3350'; g.strokeStyle='#17122a'; g.lineWidth=5; g.beginPath(); g.ellipse(sd*(bw-14),-12,17,30,0,0,7); g.fill(); g.stroke(); g.strokeStyle='#8f8aa6'; g.lineWidth=3; g.beginPath(); g.ellipse(sd*(bw-14),-12,9,20,0,0,7); g.stroke(); }
