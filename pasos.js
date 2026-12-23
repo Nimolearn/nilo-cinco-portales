@@ -1,6 +1,6 @@
 // Pasos de gatear: una palanca levanta una reja baja y deja entrar agachado a una cámara escondida con gemas.
 // Tabla por mundo: [x de la entrada, y del suelo]. La cámara queda a la derecha de la entrada.
-const PASOS={ volcan:[[2760,600]] };
+const PASOS={ volcan:[[2760,600,-92]] };   /* tercer valor: dónde va la palanca respecto a la reja (por defecto -190). En el Volcán a -190 la tapaba una repisa */
 const PASO={gap:46, top:132, lowW:200, chW:200};
 function placePasos(){ const T=L&&PASOS[L.world]; L.pasos=[]; if(!T||!L.solids) return; let extra=0;
   T.forEach((d,i)=>{ const x=d[0], G=d[1], mk=(bx,by,bw,bh,e)=>{ const o=Object.assign({x:bx,y:by,w:bw,h:bh,kind:'block'},e); L.solids.push(o); return o; };
@@ -10,7 +10,7 @@ function placePasos(){ const T=L&&PASOS[L.world]; L.pasos=[]; if(!T||!L.solids) 
     for(let k=0;k<4;k++){ L.gems.push({x:x+34+k*44,y:G-20,got:false,t:k}); extra++; }
     for(let k=0;k<6;k++){ L.gems.push({x:x+PASO.lowW+40+(k%3)*56,y:G-34-Math.floor(k/3)*36,got:false,t:k}); extra++; }
     L.secretZones.push({x:x+PASO.lowW+20,y:G-100,w:PASO.chW-40,h:100,id:'paso'+i});
-    L.pasos.push({x,G,gate,lever:{x:x-190,on:false,near:false},open:0}); });
+    L.pasos.push({x,G,gate,lever:{x:x+(d[2]||-190),on:false,near:false},open:0}); });
   L.totalGems=(L.totalGems||0)+extra; }
 function updatePasos(dt){ if(!L||!L.pasos) return; const px=P.x+P.w/2;
   for(const p of L.pasos){ const lv=p.lever; lv.near=Math.abs(px-lv.x)<60 && Math.abs((P.y+P.h)-p.G)<60;
@@ -24,8 +24,8 @@ function drawPasos(){ if(!L||!L.pasos) return;
     /* reja: sube al tirar de la palanca */
     { const up=p.open*PASO.gap, im=IMG.c2_gate; g.save(); g.beginPath(); g.rect(x-2,gy-PASO.gap,34,PASO.gap); g.clip(); if(ok(im)) g.drawImage(im,x+1,gy-PASO.gap-up-40,28,PASO.gap+40); else { g.strokeStyle='#23252e'; g.lineWidth=4; for(let k=0;k<4;k++){ g.beginPath(); g.moveTo(x+4+k*7,gy-PASO.gap-up); g.lineTo(x+4+k*7,gy-up); g.stroke(); } } g.restore(); }
     /* palanca */
-    { const lv=p.lever, lx=lv.x-cam.x, a=lv.on?0.8:-0.8; if(ok(IMG.c2_lever)){ g.save(); g.translate(lx,gy-22); g.rotate(a); g.drawImage(IMG.c2_lever,-11.5,-86,23,92); g.restore(); } if(ok(IMG.c2_base)) g.drawImage(IMG.c2_base,lx-36,gy-60,72,64);
-      if(lv.near && !lv.on) PASO_H.push([lx,gy-128,'Tecla E: tirar de la palanca']); else if(lv.on && p.open>=1 && Math.abs((P.x+P.w/2)-(p.x-30))<90 && !P.tun) PASO_H.push([x+20,gy-190,'Mantén ↓ y camina para gatear por el hueco']); } } }
+    { const lv=p.lever, lx=lv.x-cam.x, a=lv.on?0.8:-0.8; if(ok(IMG.c3_lever)){ const im=IMG.c3_lever, h=92, w=h*im.naturalWidth/im.naturalHeight; g.save(); g.translate(lx,gy+6); if(lv.on) g.scale(-1,1); g.drawImage(im,-w/2,-h,w,h); g.restore(); } else { if(ok(IMG.c2_lever)){ g.save(); g.translate(lx,gy-22); g.rotate(a); g.drawImage(IMG.c2_lever,-11.5,-86,23,92); g.restore(); } if(ok(IMG.c2_base)) g.drawImage(IMG.c2_base,lx-36,gy-60,72,64); }
+      if(lv.near && !lv.on) PASO_H.push([lx,gy-128,'Tecla E: tirar de la palanca']); else if(!lv.on && Math.abs((P.x+P.w/2)-p.x)<70 && Math.abs(P.y+P.h-p.G)<40) PASO_H.push([x+10,gy-150,'Reja cerrada: tira de la palanca de al lado']); else if(lv.on && p.open>=1 && Math.abs((P.x+P.w/2)-(p.x-30))<90 && !P.tun) PASO_H.push([x+20,gy-190,'Mantén ↓ y camina para gatear por el hueco']); } } }
 const PASO_H=[];
 { const sl=startLevel, uw=updateWorld, deb=drawExtrasBack, df=drawExtrasFront;
   startLevel=function(id){ sl(id); placePasos(); };
