@@ -11,15 +11,19 @@ const SEC = {
 };
 const SEC_W=440, SEC_SH=96, SEC_CR=46, SEC_H=184;
 // skins secretas: no se compran, se encuentran
-[ {id:'musgo', name:'Skin: zorro de musgo', desc:'Verde como el corazón del bosque.', kind:'skin', filter:'hue-rotate(72deg) saturate(1.05)', from:'bosque'},
-  {id:'dorado',name:'Skin: zorro dorado',   desc:'Brilla como el oro del volcán.',     kind:'skin', filter:'hue-rotate(14deg) saturate(1.7) brightness(1.18)', from:'volcan'},
-  {id:'tinta', name:'Skin: zorro de tinta', desc:'Gris como el castillo. Con mucho estilo.', kind:'skin', filter:'grayscale(1) contrast(1.15) brightness(0.95)', from:'castillo'},
-  {id:'cristal',name:'Skin: zorro de cristal', desc:'Violeta como los cristales de la gruta.', kind:'skin', filter:'hue-rotate(248deg) saturate(1.25) brightness(1.08)', from:'gruta'},
-  {id:'c_perla', name:'Chispa: perla',  desc:'Chispa brilla blanca como una perla.', kind:'cskin', filter:'saturate(0.15) brightness(1.3)', from:'lago'},
-  {id:'c_aurora',name:'Chispa: aurora', desc:'Chispa brilla violeta como la aurora.', kind:'cskin', filter:'hue-rotate(215deg) saturate(1.3)', from:'cumbre'}
+[ {id:'musgo', name:'Skin: zorro de musgo', desc:'Puesta en el Bosque, no te hacen daño.', kind:'skin', filter:'hue-rotate(72deg) saturate(1.05)', from:'bosque'},
+  {id:'dorado',name:'Skin: zorro dorado',   desc:'Puesta en el Volcán, no te hacen daño.',     kind:'skin', filter:'hue-rotate(14deg) saturate(1.7) brightness(1.18)', from:'volcan'},
+  {id:'tinta', name:'Skin: zorro de tinta', desc:'Puesta en el Castillo, no te hacen daño.', kind:'skin', filter:'grayscale(1) contrast(1.15) brightness(0.95)', from:'castillo'},
+  {id:'cristal',name:'Skin: zorro de cristal', desc:'Puesta en la Gruta, no te hacen daño.', kind:'skin', filter:'hue-rotate(248deg) saturate(1.25) brightness(1.08)', from:'gruta'},
+  {id:'c_perla', name:'Chispa: perla',  desc:'Puesta en el Lago, no te hacen daño.', kind:'cskin', filter:'saturate(0.15) brightness(1.3)', from:'lago'},
+  {id:'c_aurora',name:'Chispa: aurora', desc:'Puesta en la Cumbre, no te hacen daño.', kind:'cskin', filter:'hue-rotate(215deg) saturate(1.3)', from:'cumbre'}
 ].forEach(it=>{ it.price=0; it.secret=true; SHOP.push(it); if(it.kind==='skin') SKINF[it.id]=it.filter; else CSKINF[it.id]=it.filter; });
 if(typeof SMAP!=='undefined') for(const w in SEC) if(SMAP[w]) SMAP[w].z.push(['cueva',SEC[w].x,'Cueva del suelo agrietado',(w==='lago'?'Lanza el torpedo (R) contra':'Da un culetazo (↓ en el aire) sobre')+' la losa agrietada del suelo. Abajo espera un cofre con una skin que no se vende.']);
 
+/* La cueva solo se abre con el mundo ya superado (así tiene mérito). En la versión de prueba está siempre activa para poder revisarla. */
+function secActive(){ return !!(window.NILO_PRUEBA || (save.orbs&&save.orbs[L.world])); }
+/* La skin secreta de un mundo, puesta en ese mundo, evita los golpes de bichos y trampas (las caídas siguen contando). */
+function secShield(){ const D=L&&L.id!=='hub'&&SEC[L.world]; if(!D) return false; return D.prize.kind==='skin'? save.skin===D.prize.id : save.cskin===D.prize.id; }
 function secPlace(){ const D=L&&SEC[L.world]; if(!D||!L.solids) return; const x0=D.x, x1=D.x+SEC_W;
   const S=L.solids.find(s=>!s.kind && s.h>=300 && s.x<=x0-40 && s.x+s.w>=x1+40); if(!S) return; const G=S.y, sx=x0+SEC_W/2-SEC_SH/2, fy=G+SEC_CR+SEC_H;
   L.solids.splice(L.solids.indexOf(S),1);
@@ -37,10 +41,12 @@ function secPrize(){ const S=L.sec, D=S.D, key=L.world+'_cueva', had=!!(save.sec
   const it=SHOP.find(i=>i.id===D.prize.id);
   if(had){ run.bonus=(run.bonus||0)+10; run.gemPulse=1; floatText(cx,cy-50,'+10 gemas',C.sun); }
   else { if(D.prize.kind==='skin'){ save.skins[it.id]=true; save.skin=it.id; } else { (save.cskins||(save.cskins={}))[it.id]=true; save.cskin=it.id; }
-    banner={title:'¡SECRETO ENCONTRADO!',sub:it.name.replace('Skin: ','Nueva skin: ').replace('Chispa: ','Nuevo color de Chispa: ')+'. Ya la llevas puesta.',t:3.2}; floatText(cx,cy-50,'¡Zona secreta!',C.mint); }
+    banner={title:'¡SECRETO ENCONTRADO!',sub:it.name.replace('Skin: ','Nueva skin: ').replace('Chispa: ','Nuevo color de Chispa: ')+'. Con ella puesta, en este mundo no te hacen daño.',t:4.2}; floatText(cx,cy-50,'¡Zona secreta!',C.mint); }
   persist(); }
 function secUpdate(pound0){ const S=L&&L.sec; if(!S||scene!=='play') return; const pb={x:P.x,y:P.y,w:P.w,h:P.h};
   if(!S.open){ const over=P.x+P.w/2>S.sx-12 && P.x+P.w/2<S.sx+SEC_SH+12;
+    if(!secActive()){ if(pound0 && !P.pound && over && Math.abs(P.y+P.h-S.G)<60 && !(S.tease>gt)){ S.tease=gt+4; floatText(P.x+P.w/2,P.y-40,'Suena a hueco... Vuelve cuando superes este mundo',C.cream); Sfx.play('ko'); } }
+    else
     if(pound0 && !P.pound && over && Math.abs(P.y+P.h-S.G)<60) secBreak();
     else if(P.swim && P.rolling>0 && ov({x:P.x-8,y:P.y-8,w:P.w+16,h:P.h+16},S.lid)) secBreak();
     else if(P.onGround && over && Math.abs(P.y+P.h-S.G)<3 && Math.abs(P.vx)>20 && Math.random()<0.25) parts.push({x:P.x+P.w/2+rnd(-20,20),y:S.G,vx:rnd(-30,30),vy:rnd(-90,-30),life:0.4,max:0.4,color:'#d8cdbf',size:rnd(2,4),grav:400}); }
@@ -48,7 +54,7 @@ function secUpdate(pound0){ const S=L&&L.sec; if(!S||scene!=='play') return; con
 // ---- dibujo ----
 function secRoom(x,y,w,h){ const n=14; g.beginPath(); for(let i=0;i<=n;i++){ const k=i/n; g.lineTo(x+k*w, y+Math.sin(i*2.7)*5+ (i%2?4:0)); } for(let i=0;i<=5;i++){ const k=i/5; g.lineTo(x+w-Math.sin(i*1.9)*5-(i%2?4:0), y+k*h); } g.lineTo(x+w,y+h); g.lineTo(x,y+h); for(let i=5;i>=0;i--){ const k=i/5; g.lineTo(x+Math.sin(i*2.3)*5+(i%2?4:0), y+k*h); } g.closePath(); }
 // Mapa de secretos (se compra a Piskis en el Mercado): señal que lleva a la cueva escondida del mundo
-function secMapDraw(){ const S=L&&L.sec; if(!S || !(typeof mapaHas==='function'?mapaHas(L.world):(save.up&&save.up.mapa)) || S.open || (save.secrets&&save.secrets[L.world+'_cueva'])) return; const wx=S.sx+SEC_SH/2, sx=wx-cam.x, sy=S.G-cam.y, pu=1+Math.sin(gt*5)*0.08;
+function secMapDraw(){ const S=L&&L.sec; if(!S || !secActive() || !(typeof mapaHas==='function'?mapaHas(L.world):(save.up&&save.up.mapa)) || S.open || (save.secrets&&save.secrets[L.world+'_cueva'])) return; const wx=S.sx+SEC_SH/2, sx=wx-cam.x, sy=S.G-cam.y, pu=1+Math.sin(gt*5)*0.08;
   if(sx>60 && sx<W-60 && sy>80 && sy<H-20){ g.save(); const gl=g.createRadialGradient(sx,sy-10,2,sx,sy-10,70); gl.addColorStop(0,'rgba(255,224,138,0.75)'); gl.addColorStop(1,'rgba(255,224,138,0)'); g.fillStyle=gl; g.fillRect(sx-70,sy-80,140,140); g.restore(); hint(sx,sy-210,L.world==='lago'?'Secreto del mapa: lanza el torpedo (R) contra esta losa':'Secreto del mapa: rompe esta losa con un culetazo (salta y ↓)'); }
   else { const left=sx<W/2, x=left?86:W-86, y=250, d=Math.round(Math.abs(wx-(P.x+P.w/2))/40); drawPlank(x-78,y-22,156,44); if(ok(IMG.hud_chest)) spr(IMG.hud_chest,x+(left?44:-44),y+14,28); outlined((left?'← ':'')+'Secreto'+(left?'':' →'),x+(left?-12:12),y-5,15,'#FFF6DE','#3B2416','center',4); outlined('a '+d+' pasos',x+(left?-12:12),y+11,12,'#FFE9A8','#3B2416','center',3); } }
 function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.palette);
@@ -76,7 +82,7 @@ function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.pa
     // cofre del tesoro
     const C2=S.chest, im=C2.open&&ok(IMG.chest_open)?IMG.chest_open:IMG.chest, bob=C2.open?0:Math.sin(gt*3)*2; if(!spr(im,C2.x+C2.w/2-cam.x,S.fy-cam.y+4,C2.open?92:76,false,1,1+(C2.open?0:Math.sin(gt*3)*0.02))){ g.fillStyle='#C98A3C'; rr(C2.x-cam.x,C2.y-cam.y+bob,C2.w,C2.h,8); g.fill(); }
     if(!C2.open){ for(let i=0;i<3;i++){ const t=(gt*0.8+i/3)%1; g.globalAlpha=1-t; drawStar(C2.x+C2.w/2-cam.x+Math.sin(i*2.1+gt)*34,C2.y-cam.y-t*46,5); } g.globalAlpha=1; } }
-  if(!S.open){ // la losa: grietas finas, casi no se ven
+  if(!S.open && secActive()){ // la losa: grietas finas, casi no se ven
     g.lineCap='round'; const cr=()=>{ g.beginPath(); g.moveTo(sx+18,gy+3); g.lineTo(sx+34,gy+13); g.lineTo(sx+28,gy+25); g.lineTo(sx+47,gy+34); g.moveTo(sx+34,gy+13); g.lineTo(sx+58,gy+9); g.lineTo(sx+74,gy+17); g.moveTo(sx+58,gy+9); g.lineTo(sx+64,gy+2); g.moveTo(sx+47,gy+34); g.lineTo(sx+66,gy+38); };
     g.strokeStyle='rgba(20,12,10,0.55)'; g.lineWidth=3; cr(); g.stroke(); g.strokeStyle='rgba(255,246,222,0.18)'; g.lineWidth=1; g.translate(1,1.5); cr(); g.stroke(); }
   g.restore(); }
@@ -90,3 +96,7 @@ function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.pa
 { const dh=drawHUD; drawHUD=function(){ dh(); if(scene==='play') secMapDraw(); }; }
 
 loadImgs(['bosque_deep']);
+
+{ const hp=hurtPlayer; hurtPlayer=function(fromX,cause){ if(P.inv>0) return hp.apply(this,arguments);
+    if(secShield()){ P.inv=0.9; if(!(P.shT>gt)){ P.shT=gt+1.5; floatText(P.x+P.w/2,P.y-34,'¡Tu skin secreta te protege!',C.mint); Sfx.play('select'); } burst(P.x+P.w/2,P.y+P.h/2,10,'#BFF5DD',220,0.4,4,0); return; }
+    return hp.apply(this,arguments); }; }
