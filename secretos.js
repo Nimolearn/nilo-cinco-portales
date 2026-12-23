@@ -62,7 +62,7 @@ function secMapDraw(){ const S=L&&L.sec; if(!S || !secActive() || !(typeof mapaH
 function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.palette);
   const x=S.x0-cam.x, yt=S.G+SEC_CR-cam.y, w=SEC_W, sx=S.sx-cam.x, gy=S.G-cam.y; if(x>W+80||x+w<-80) return;
   g.save(); g.lineJoin='round';
-  if(S.open || P.y+P.h>S.G+20){ // la cueva
+  if(S.open){ // la cueva
     secRoom(x,yt,w,SEC_H+2); const gr=g.createLinearGradient(0,yt,0,yt+SEC_H); gr.addColorStop(0,'#17101f'); gr.addColorStop(1,'#2a1f33'); g.fillStyle=gr; g.fill();
     /* pared de roca pintada (la de la Gruta), oscurecida, y suelo de cueva pintado */
     { g.save(); secRoom(x,yt,w,SEC_H+2); g.clip(); const bt=IMG.gruta_block; if(ok(bt)){ const bw=bt.naturalWidth, bh=bt.naturalHeight; for(let yy=yt-10;yy<yt+SEC_H+10;yy+=bh-1) for(let xx=x-10;xx<x+w+10;xx+=bw-1) g.drawImage(bt,Math.round(xx),Math.round(yy)); g.fillStyle='rgba(16,10,24,0.62)'; g.fillRect(x-10,yt-10,w+20,SEC_H+20); }
@@ -92,7 +92,7 @@ function secDrawBack(){ const S=L&&L.sec; if(!S) return; drawGround(S.ghost,L.pa
 { const sl=startLevel, up=updatePlayer, uc=updateCamera, deb=drawExtrasBack;
   startLevel=function(id){ sl(id); try{ secPlace(); }catch(e){ console.error(e); } };
   updatePlayer=function(dt){ const p0=P.pound; up(dt); secUpdate(p0); };
-  updateCamera=function(dt){ const S=L&&L.sec; if(!S){ uc(dt); return; } cam.y-=S.off; uc(dt); const inC=P.y+P.h>S.G+30 && P.x+P.w>S.x0-20 && P.x<S.x1+20; S.camK=lerp(S.camK,inC?1:0,dt*4); S.off=S.camK*170; cam.y+=S.off; };
+  updateCamera=function(dt){ const S=L&&L.sec; if(!S){ uc(dt); return; } cam.y-=S.off; uc(dt); const inC=S.open && P.y+P.h>S.G+30 && P.x+P.w>S.x0-20 && P.x<S.x1+20; S.camK=lerp(S.camK,inC?1:0,dt*4); S.off=S.camK*170; cam.y+=S.off; };
   drawExtrasBack=function(){ secDrawBack(); deb(); }; }
 
 { const dh=drawHUD; drawHUD=function(){ dh(); if(scene==='play') secMapDraw(); }; }

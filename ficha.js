@@ -24,7 +24,12 @@ function fichaDraw(x,y,a){ const w=L&&L.id; if(!w||!WORLD_ORDER.includes(w)) ret
     text(r[0],x+54,yy+1,17,r[2]?'#E8FFE9':'#FFF6DE','left',FONT_T); text(r[1],x+cw-24,yy+1,17,r[2]?'#BFF5C9':'#FFD166','right',FONT_T); });
   text(F.best?'Tu récord contrarreloj: '+F.best:(F.done?'Contrarreloj: aún sin marca':'Supera el mundo para abrir el contrarreloj'),x+cw/2,y+ch-22,15,'#ffffffcc','center');
   g.restore(); }
-{ const sl=startLevel, dh=drawHUD, dp=drawPause;
-  startLevel=function(id){ sl(id); FICHA.t=(L&&WORLD_ORDER.includes(L.id))?FICHA.dur:0; };
-  drawHUD=function(){ dh(); if(FICHA.t>0 && scene==='play' && L && WORLD_ORDER.includes(L.id)){ if(L.boss&&L.boss.active){ FICHA.t=0; return; } FICHA.t-=1/60; const a=clamp(Math.min(FICHA.t*2,(FICHA.dur-FICHA.t)*3),0,1); fichaDraw(W-372-26,150-(1-a)*14,a); if(a>0.9) text('Puedes volver a verlo en la pausa',W-372-26+186,150+112+fichaRows(L.id).rows.length*31+34+22,14,'#ffffffcc','center'); } };
+{ const sl=startLevel, dh=drawHUD, dp=drawPause, up=update;
+  /* la ficha se queda hasta que el jugador la cierra con la X (Jero, 23/12); al reintentar el mismo mundo no vuelve a salir */
+  const FX=W-372-26, FY=150, XB={x:FX+372-22,y:FY-22,w:44,h:44};
+  startLevel=function(id){ sl(id); const w=L&&WORLD_ORDER.includes(L.id)?L.id:null; FICHA.t=(w && FICHA.shut!==w)?1:0; if(!w) FICHA.shut=null; FICHA.a=0; FICHA.n=0; };
+  update=function(dt){ if(FICHA.t>0 && scene==='play' && click && hit(XB.x-6,XB.y-6,XB.w+12,XB.h+12)){ FICHA.t=0; FICHA.shut=L&&L.id; click=null; Sfx.play('select'); } up(dt); };
+  drawHUD=function(){ dh(); if(FICHA.t>0 && scene==='play' && L && WORLD_ORDER.includes(L.id)){ if(L.boss&&L.boss.active){ FICHA.t=0; return; } { const n=performance.now(); FICHA.a=Math.min(1,(FICHA.a||0)+Math.min(0.25,Math.max(1/60,(n-(FICHA.n||n))/1000))*3); FICHA.n=n; } const a=FICHA.a; fichaDraw(FX,FY-(1-a)*14,a);
+      g.save(); g.globalAlpha=a; const cx=XB.x+22, cy=XB.y+22-(1-a)*14; g.fillStyle='#3B2416'; g.beginPath(); g.arc(cx,cy,21,0,7); g.fill(); g.fillStyle='#E2574C'; g.beginPath(); g.arc(cx,cy,17,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(cx-6,cy-6); g.lineTo(cx+6,cy+6); g.moveTo(cx+6,cy-6); g.lineTo(cx-6,cy+6); g.stroke(); g.restore();
+      if(a>0.9) text('Ciérralo con la X. Puedes volver a verlo en la pausa',FX+186,FY+112+fichaRows(L.id).rows.length*31+34+22,14,'#ffffffcc','center'); } };
   drawPause=function(){ dp(); if(L && WORLD_ORDER.includes(L.id)) fichaDraw(868,222,1); }; }

@@ -33,7 +33,7 @@ function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.crouc
   { const cl=upLv('cape'), sup=cl>0, cap=[170,150,135,120][cl], maxT=[0.9,1.9,2.9,4][cl]; if(pw('glide') && !P.onGround && keys.jump && P.vy>=cap && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; glide=true; P.capeSup=sup; } }
   P.anim=(P.anim||0)+dt; P.runPh=(P.runPh||0)+dt*Math.min(16,5+Math.abs(P.vx)*0.032); salaZero(); P.flipT=flip; P.gliding=glide; }
 
-function updateSala(dt){ const s=sala; s.t+=dt; if(s.flash>0) s.flash-=dt; if(s.shake>0) s.shake=Math.max(0,s.shake-dt*24); if(s.msg){ s.msg.life-=dt; if(s.msg.life<=0) s.msg=null; }
+function updateSala(dt){ const s=sala; s.t+=dt; /* las estatuas dormidas roncan: suena la más cercana, más flojo cuanto más lejos (Jero, 23/12) */ { s.zz=(s.zz||1.2)-dt; if(s.zz<=0){ const px=P.x+P.w/2; let d=1e9; s.g.forEach((k,i)=>{ if(k.st===0) d=Math.min(d,Math.abs(px-SALA_GX[i])); }); if(d<520){ s.zn=!s.zn; Sfx.rec(s.zn?'golem_ronca':'golem_ronca2',0.25+0.75*(1-d/520)); } s.zz=3.4; } } if(s.flash>0) s.flash-=dt; if(s.shake>0) s.shake=Math.max(0,s.shake-dt*24); if(s.msg){ s.msg.life-=dt; if(s.msg.life<=0) s.msg=null; }
   for(const p of s.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.life-=dt; } s.parts=s.parts.filter(p=>p.life>0); parts.length=0;
   if(pressed.pause && sala.phase==='nubes'){ startSala('hall'); P.reset(SALA_DX-P.w/2,SALA_FY-P.h); cam.x=clamp(SALA_DX-W/2,0,Math.max(0,(typeof SALA_W!=='undefined'?SALA_W:W)-W)); sala.flash=0; Sfx.play('check'); return; }   /* de las nubes se vuelve con los guardianes, no al mercado */
   if(pressed.pause){ sala=null; if(typeof startMercado==='function') startMercado('arch'); else { startLevel('hub'); P.x=GATE.x-P.w/2; } return; }

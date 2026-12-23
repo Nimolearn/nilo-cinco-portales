@@ -13,12 +13,13 @@
   canvas{display:block;image-rendering:auto;border-radius:6px;box-shadow:0 10px 40px #0008}
   #touch{position:fixed;inset:0;pointer-events:none;display:none;--b:clamp(46px,15.5vh,84px);--m:clamp(8px,2.6vh,22px);--g:clamp(5px,1.4vh,12px)}
   .tb{position:absolute;pointer-events:auto;width:var(--b);height:var(--b);border-radius:50%;background:#ffffff26;border:3px solid #ffffff77;box-sizing:border-box;
-      color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);touch-action:none}
+      color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}
   .tb.on{background:#fff6}
-  /* cruceta a la izquierda: ◀ ▶ abajo, ▲ ▼ encima */
-  #tl{left:var(--m);bottom:var(--m)}#tr{left:calc(var(--m) + var(--b) + var(--g));bottom:var(--m)}
-  #tu{left:var(--m);bottom:calc(var(--m) + var(--b) + var(--g))}#td{left:calc(var(--m) + var(--b) + var(--g));bottom:calc(var(--m) + var(--b) + var(--g))}
-  #tp{left:calc(var(--m) + 2*var(--b) + 2*var(--g));bottom:var(--m)}
+  /* cruceta a la izquierda, como las flechas del teclado: ▲ arriba en el centro y debajo ◀ ▼ ▶ */
+  #touch{--d:calc(var(--b)*0.88)} #tl,#tr,#tu,#td,#tp{width:var(--d);height:var(--d)}
+  #tl{left:var(--m);bottom:var(--m)}#td{left:calc(var(--m) + var(--d) + var(--g));bottom:var(--m)}#tr{left:calc(var(--m) + 2*var(--d) + 2*var(--g));bottom:var(--m)}
+  #tu{left:calc(var(--m) + var(--d) + var(--g));bottom:calc(var(--m) + var(--d) + var(--g))}
+  #tp{left:calc(var(--m) + 2*var(--d) + 2*var(--g));bottom:calc(var(--m) + var(--d) + var(--g))}
   /* acciones a la derecha: saltar grande en la esquina, rodar y fuego a su lado, giro y OK encima */
   #tj{right:var(--m);bottom:var(--m);width:calc(var(--b)*1.18);height:calc(var(--b)*1.18)}
   #tk{right:calc(var(--m) + var(--b)*1.18 + var(--g));bottom:var(--m)}#tf{right:calc(var(--m) + var(--b)*2.18 + 2*var(--g));bottom:var(--m)}
@@ -26,6 +27,7 @@
   #ta{right:calc(var(--m) + var(--b)*0.09);bottom:calc(var(--m) + var(--b)*1.18 + var(--g));font-size:calc(var(--b)*0.26)}
   /* fila pequeña de arriba: pausa, mochila y álbum (la coloca el juego en el hueco libre del marcador) */
   .tb.sm{width:var(--s,44px);height:var(--s,44px);font-size:calc(var(--s,44px)*0.42);border-width:2px;background:#1f1b5caa}
+  .tb.sm.x:after{content:"";position:absolute;left:18%;right:18%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#E5484D;transform:rotate(45deg)}
   #touch.nav .tb:not(.nv){display:none !important} #touch.off .tb{display:none !important}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
@@ -40,7 +42,7 @@
 <div id="touch">
   <div class="tb nv" id="tl" data-k="left">◀</div><div class="tb nv" id="tr" data-k="right">▶</div><div class="tb nv" id="tu" data-k="up">▲</div>
   <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb nv" id="td" data-k="down">▼</div>
-  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div>
+  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
 </div>
 <div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
@@ -56,7 +58,7 @@ const FONT_T = '"Baloo 2", "Nunito", system-ui, sans-serif';
 const FONT_B = '"Nunito", system-ui, sans-serif';
 
 // nitidez: el lienzo se pinta a la resolución real de la pantalla (hasta el doble); si el equipo va justo, baja solo
-let RS=1, RSmax=(navigator.maxTouchPoints>0?1.5:2), slowT=0; try{ const v=parseFloat(localStorage.getItem('nilo-rs')); if(v>=1) RSmax=Math.min(RSmax,v); }catch(e){}
+let RS=1, RSmax=(navigator.maxTouchPoints>0?1.25:2), slowT=0; try{ const v=parseFloat(localStorage.getItem('nilo-rs')); if(v>=1) RSmax=Math.min(RSmax,v); }catch(e){}
 function fit(){
   const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
   const s = Math.min(vw / W, vh / H);
@@ -196,14 +198,35 @@ let TOUCH_UI=false;
 function touchLayout(){ if(!isTouch) return; const T=document.getElementById('touch'); if(!T) return; const sc=(typeof scene!=='undefined')?scene:'';
   const mode=['play','ride','mina','mercado','sala'].includes(sc)?'':(sc==='puzzle'?'nav':'off'); T.className=mode; TOUCH_UI=(mode==='');
   const r=cv.getBoundingClientRect(), k=r.width/W, sz=Math.max(36,Math.min(56,48*k)), gap=Math.max(6,8*k), x0=r.left+Math.max(8,18*k), y0=r.top+92*k;   /* bajo los corazones, a la izquierda: ahí no tapan ni el marcador ni la rama de progreso */
-  ['tz','tg','tm'].forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=(x0+i*(sz+gap))+'px'; e.style.top=y0+'px'; e.style.display=(id!=='tz' && sc!=='play' && sc!=='mercado')?'none':''; }); }
-setInterval(touchLayout,150);
+  const bar=r.left, side=bar>=sz+12;   /* con franjas a los lados (móvil), los botones pequeños van en ellas y no tapan nada del juego */
+  const put=(id,x,y,show)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=x+'px'; e.style.top=y+'px'; e.style.display=show?'':'none'; };
+  const inGame=(sc==='play'||sc==='mercado');
+  if(side){ const xl=(bar-sz)/2, xr=r.right+(bar-sz)/2, y1=Math.max(8,r.top+8);
+    put('tz',xl,y1,true); put('tg',xl,y1+(sz+gap),inGame); put('tm',xl,y1+2*(sz+gap),inGame);
+    put('tn',xl,y1+3*(sz+gap),true); put('tv',xl,y1+4*(sz+gap),true); }
+  else { ['tz','tg','tm','tn','tv'].forEach((id,i)=>put(id,x0+i*(sz+gap),y0,(id==='tz'||id==='tn'||id==='tv')||inGame)); }
+  /* acciones: con franja a la derecha van en columna DENTRO de la franja (saltar abajo), sin tapar el juego */
+  { const ids=['tj','tf','ts','tk','ta'], col=side && bar>=58, top=Math.max(8,r.top+8)+52, m=Math.max(8,innerHeight*0.026), g=6;
+    const s=col?Math.min(bar-12,(innerHeight-top-m-4*g)/5.18):0; let y=innerHeight-m;
+    ids.forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style;
+      if(!col||s<34){ st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; return; }
+      const w=i?s:s*1.18; y-=w; st.width=st.height=w+'px'; st.left=(r.right+(bar-w)/2)+'px'; st.top=y+'px'; st.right=st.bottom='auto'; st.fontSize=(s*0.3)+'px'; y-=g; }); }
+  const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
+setInterval(touchLayout,300);
 document.querySelectorAll('.tb').forEach(b=>{
   const k=b.dataset.k;
   const on=e=>{e.preventDefault(); if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock();};
   const off=e=>{e.preventDefault(); keys[k]=false; b.classList.remove('on');};
-  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('pointerleave',off);
+  const mouse=f=>e=>{ if(TB_TOUCH && e.pointerType==='touch') return; f(e); };   /* los dedos se llevan aparte, abajo: así valen varios a la vez */
+  b.addEventListener('pointerdown',mouse(on)); b.addEventListener('pointerup',mouse(off)); b.addEventListener('pointercancel',mouse(off)); b.addEventListener('pointerleave',mouse(off));
 });
+/* Varios dedos a la vez (caminar y saltar): en cada cambio se mira qué botón hay bajo CADA dedo. También vale deslizar el dedo de un botón a otro. */
+const TB_TOUCH=('ontouchstart' in window);
+if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')];
+  const sync=e=>{ const act=new Set(); for(const t of e.touches){ const el=document.elementFromPoint(t.clientX,t.clientY), b=el&&el.closest?el.closest('.tb'):null; if(b) act.add(b); }
+    for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock(); } } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
+    const tg=e.target; if(tg && tg.closest && tg.closest('.tb') && e.cancelable) e.preventDefault(); };
+  for(const t of ['touchstart','touchmove','touchend','touchcancel']) document.addEventListener(t,sync,{passive:false,capture:true}); }
 // clics en el lienzo (menús y preguntas)
 let click = null;
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(); click={x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; Sfx.unlock();});
@@ -1660,7 +1683,7 @@ function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se jueg
 /* Aviso de licencia en la portada: Creative Commons Reconocimiento-NoComercial 4.0 (CC BY-NC 4.0) */
 const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn'; let licOpen=0;   /* 0 cerrado, 1 licencia, 2 hecho con */
 const HEC={x:W-124-10-148-10-132,y:18,w:132,h:40};
-const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','Herramienta de apoyo']];
+const HECHO=[['Claude','Programación del juego'],['Gemini','Ilustraciones y personajes'],['Copilot','Imágenes e ilustraciones'],['Canva','Apoyo en la generación de imágenes'],['ElevenLabs (elevenlabs.io)','Voces y narración'],['Magnific · Freepik','Música y efectos de sonido'],['Genially','AI Builder y generación de juego']];
 function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
   g.fillStyle='#1F1B5Cdd'; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(HEC.x,HEC.y,HEC.w,HEC.h,20); g.stroke(); text('Hecho con',HEC.x+HEC.w/2,HEC.y+HEC.h/2+1,17,'#FFF6DE','center',FONT_T);
   if(!licOpen) return; if(licOpen===2){ drawHecho(); return; } g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=452, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
@@ -1670,7 +1693,7 @@ function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.f
   text('El logotipo de Nimolearn queda fuera de esta licencia: todos los derechos reservados.',W/2,py+ph-94,15,C.cream,'center',FONT_B,800);
   text('Texto completo: creativecommons.org/licenses/by-nc/4.0/deed.es',W/2,py+ph-66,15,'#d9d3f5','center',FONT_B,700);
   text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-32,15,'#ffffffaa','center'); }
-function drawHecho(){ g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=500, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
+function drawHecho(){ g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=552, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
   outlined('Hecho con',W/2,py+48,32,C.sun,C.ink,'center',6); text('Las herramientas con las que se ha creado este juego',W/2,py+88,17,'#d9d3f5','center',FONT_B,800);
   HECHO.forEach(([a,b],i)=>{ const y=py+118+i*52; g.fillStyle='#ffffff12'; rr(px+36,y,pw-72,44,14); g.fill(); text(a,px+60,y+23,20,C.sun,'left',FONT_T); text(b,px+330,y+23,17,C.cream,'left',FONT_B,700); });
   text('Idea, diseño y dirección: '+LIC_AUTOR+'  ·  Música, sonidos y voces, con la licencia de su plataforma.',W/2,py+ph-58,15,'#d9d3f5','center',FONT_B,800);
@@ -1935,7 +1958,7 @@ function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pa
 // ============================================================
 let last=performance.now(), acc=0; const STEP=1/60;
 function frame(now){
-  pollPad(); let dt=(now-last)/1000; last=now; if(RS>1 && assetsReady && !document.hidden){ slowT = dt>0.03 && dt<0.25 ? slowT+dt : Math.max(0,slowT-dt*0.5); if(slowT>2.5){ slowT=0; RSmax = RS>1.5?1.5:(RS>1.25?1.25:1); try{ localStorage.setItem('nilo-rs',String(RSmax)); }catch(e){} fit(); } } if(dt>0.1) dt=0.1; acc+=dt;
+  pollPad(); let dt=(now-last)/1000; last=now; if(RS>1 && assetsReady && !document.hidden){ slowT = dt>0.024 && dt<0.25 ? slowT+dt : Math.max(0,slowT-dt*0.5); if(slowT>2.5){ slowT=0; RSmax = RS>1.5?1.5:(RS>1.25?1.25:1); try{ localStorage.setItem('nilo-rs',String(RSmax)); }catch(e){} fit(); } } if(dt>0.1) dt=0.1; acc+=dt;
   requestAnimationFrame(frame); // se pide antes: si un fotograma falla, el juego no se queda colgado
   while(acc>=STEP){ update(STEP); for(const k in pressed) delete pressed[k]; click=null; acc-=STEP; }
   // red de seguridad: si la posición de Nilo deja de ser un número, vuelve al último punto seguro
