@@ -1644,7 +1644,8 @@ const CTRL_ROWS=[
  ['Agacharse y gatear', ['↓','~y camina'],                 ['~Cruceta','↓','~y camina'],          ['▼','~y camina']],
  ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
  ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['⤒','⤒','~y','▼']],
- ['Frenar al jabalí',   ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
+ ['Jabalí y vagoneta: acelerar', ['↑','~o','W'],             ['~Cruceta','↑'],                      ['▲']],
+ ['Jabalí: frenar',     ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
  ['Hablar y entrar',    ['E','~o','ENTER'],                ['@t'],                                ['OK']],
  ['Bola de fuego (forja)',['F','~mantén: carga'],            ['R1','~mantén: carga'],               ['🔥','~mantén']],
  ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
@@ -1671,7 +1672,7 @@ function drawControls(){
   const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta aparecen los botones en pantalla. Juega con el aparato en horizontal.'][ctrlTab];
   wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
   // tabla de acciones
-  const px=590, py=96, pw=630, rh=36; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
+  const px=590, py=96, pw=630, rh=33; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
   CTRL_ROWS.forEach((r,i)=>{ const y=py+12+i*rh+rh/2; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(px+10,y-rh/2+2,pw-20,rh-4,10); g.fill(); } text(r[0],px+26,y,17,C.cream,'left',FONT_T); ctrlTokens(r[1+ctrlTab],px+268,y); });
   text('← → o toca una pestaña para cambiar · ENTER para cerrar',W/2,H-22,15,'#ffffffaa','center');
 }

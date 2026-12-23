@@ -26,7 +26,7 @@ function minaCage(){ return L.cages && L.cages.find(c=>c.inMine); }
 let mina=null;
 function startMina(){ if(mina) return; mina={z:0,speed:14,t:0,lean:0,y:0,vy:0,duck:0,inv:0,shake:0,end:0,dead:0,bob:0,parts:[],arrow:null,swerve:0,msg:null,paused:false,flashC:null};
   L.minaGot=L.minaGot||{}; L.cp={x:3010,y:L.ground-60}; MINA_COURSE.obs.forEach(o=>{ o.hit=null; o.choice=null; o.done=false; }); scene='mina'; Sfx.music('chase'); Sfx.play('slam');
-  banner={title:'¡A LA MINA!',sub:isTouch?'Inclina, agáchate, salta y elige vía':'← → inclinan · ↓ agacha · ESPACIO salta',t:3}; }
+  banner={title:'¡A LA MINA!',sub:isTouch?'Inclina, agáchate, salta y elige vía':'Mira las teclas a la derecha',t:3}; }
 function endMina(ok){ mina=null; scene='play'; Sfx.music(L.music||'gruta');
   if(ok){ L.minaDone=true; P.reset(5935,L.ground-60); P.vy=-480; P.vx=200; P.face=1; P.hearts=Math.max(1,P.hearts); cam.x=clamp(P.x-W*0.35,0,L.w-W); L.cp={x:5960,y:L.ground-60}; flash=0.8; floatText(P.x+30,P.y-70,'¡Fin del trayecto!',C.cream); Sfx.play('win'); }
   else loseLife(); }
@@ -41,7 +41,7 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
   /* caída al foso: el vagón se queda en el agujero y se hunde; luego Chispa lo saca al otro lado */
   if(m.fall>0){ m.fall-=dt; m.speed=0; m.lean=lerp(m.lean,0,dt*6); if(m.fall<=0){ m.fall=0; m.rise=0.5; m.z+=9; m.speed=10; m.inv=1.6; m.msg={t:'¡Chispa te saca del foso!',life:1.4}; Sfx.play('check'); } return; }
   if(m.rise>0) m.rise-=dt;
-  const vmax=30+9*clamp(m.z/MINA_LEN,0,1); m.speed=Math.min(vmax,m.speed+dt*(m.speed<vmax*0.7?14:4)); m.z+=m.speed*dt; m.bob+=dt*m.speed*0.5;
+  const vmax0=30+9*clamp(m.z/MINA_LEN,0,1), vmax=keys.up?vmax0*1.2:vmax0; if(m.speed>vmax) m.speed=Math.max(vmax,m.speed-dt*20); else m.speed=Math.min(vmax,m.speed+dt*(m.speed<vmax0*0.7?14:(keys.up?10:4))); m.z+=m.speed*dt; m.bob+=dt*m.speed*0.5;
   const dir=(keys.right?1:0)-(keys.left?1:0); m.lean=lerp(m.lean,dir,Math.min(1,dt*9)); m.duck=lerp(m.duck,keys.down?1:0,Math.min(1,dt*14));
   if(pressed.jump && m.y<=0 && m.end<=0){ m.vy=10.5; m.y=0.01; Sfx.play('jump'); }
   if(m.y>0){ m.vy-=27*dt; m.y+=m.vy*dt; if(m.y<=0){ m.y=0; m.vy=0; m.shake=Math.max(m.shake,4); Sfx.play('crate'); } }
@@ -121,6 +121,7 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   if(m.end>0){ g.fillStyle='rgba(255,250,235,'+clamp((m.end-0.5)/0.9,0,1)+')'; g.fillRect(0,0,W,H); }
   if(m.gotCh!=null){ const ci=IMG['chispita'+(m.gotCh%3)]; if(ok(ci)) spr(ci,W/2+m.lean*110+150+Math.sin(gt*3)*10,MINA_GY-170+Math.sin(gt*5)*12,54,true); }
   { const left=3-(m.hits||0); outlined('Vagón',W/2-74,112,17,'#FFF6DE','#2a1450','center',5); for(let i=0;i<3;i++){ const on=i<left, im=on?IMG.hud_heart:IMG.hud_heart_empty; if(ok(im)) g.drawImage(im,W/2-34+i*36,97,30,28); } }
+  if(m.end<=0 && m.dead<=0 && !m.paused && !(m.fall>0)) drawRideKeys([['↑','Acelera'],['← →','Inclina y elige'],['↓','Agáchate'],['ESPACIO','Salta']]);
   if(m.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  Q para salir a la plaza',W/2,H/2+30,22,C.cream,'center'); }
   { const a=minaDark(); if(a>0){ g.fillStyle='rgba(5,3,12,'+a.toFixed(3)+')'; g.fillRect(-80,-900,W+160,H+1800); } }
   drawSoundBtns(); }
