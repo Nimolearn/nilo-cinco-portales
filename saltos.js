@@ -8,7 +8,7 @@
 loadImgs(['lago_spring','volcan_spring','cumbre_spring','gruta_spring','castillo_spring','liana','ui_scroll_lago','ui_scroll_volcan','ui_scroll_cumbre','ui_scroll_gruta','ui_scroll_castillo']);
 // [x, y del suelo, alto del dibujo]
 const SPRINGS_W = {
-  lago:[[160,-470]], volcan:[[1850,600],[2400,600]], cumbre:[[430,600],[1400,150],[3020,600]],
+  lago:[[160,-470]], volcan:[[1850,600]], cumbre:[[430,600],[1400,150],[3020,600]],
   gruta:[[420,600],[2670,600]], castillo:[[410,600],[1190,600]] };
 const SPRING_H = { lago:56, volcan:80, cumbre:56, gruta:86, castillo:100 };
 // [x del ancla, y del suelo de debajo]
@@ -33,7 +33,7 @@ function updateLianas(dt){ if(!L||!L.lianas||!L.lianas.length) return; const pcx
     const push=(keys.right?1:0)-(keys.left?1:0);
     v.om+=(-(PHYS.grav/LIA.len)*Math.sin(v.th)+push*2.6-v.om*0.25)*dt; v.th+=v.om*dt;
     if(Math.abs(v.th)>LIA.max){ v.th=Math.sign(v.th)*LIA.max; if(Math.sign(v.om)===Math.sign(v.th)) v.om=0; }
-    const e=lianaEnd(v); P.x=e.x-P.w/2; P.y=e.y-10; P.vx=0; P.vy=0; P.onGround=false; P.gliding=true; P.rolling=0; P.safe=null; if(Math.abs(v.om)>0.3) P.face=v.om>0?1:-1; } }
+    const e=lianaEnd(v); P.x=e.x-P.w/2; P.y=e.y+4; P.vx=0; P.vy=0; P.onGround=false; P.gliding=false; P.glideT=0; P.rolling=0; P.safe=null; if(Math.abs(v.om)>0.3) P.face=v.om>0?1:-1; } }
 function drawLianas(){ if(!L||!L.lianas) return; const im=IMG.liana; if(!ok(im)) return;
   const hh=LIA.len*im.naturalHeight/(im.naturalHeight-44), ww=hh*im.naturalWidth/im.naturalHeight, cut=im.naturalHeight*0.72;
   for(const v of L.lianas){ const x=v.ax-cam.x, y=v.ay-cam.y; if(x<-520||x>W+520) continue;
@@ -41,8 +41,8 @@ function drawLianas(){ if(!L||!L.lianas) return; const im=IMG.liana; if(!ok(im))
     for(let k=1;k<=2;k++) g.drawImage(im,0,0,im.naturalWidth,cut,x-ww/2,y-hh*0.72*k,ww,hh*0.72);
     g.save(); g.translate(x,y); g.rotate(-v.th); g.drawImage(im,-ww/2,0,ww,hh); g.restore();
     if(!v.on && Math.abs(P.x+P.w/2-v.ax)<210 && P.onGround) hint(x,y+LIA.len-74,'Salta al lazo y colúmpiate');
-    else if(v.on){ hint(x,y+LIA.len+96,'← → impulso  ·  SALTO te suelta'); } } }
-{ const sl=startLevel, uw=updateWorld, def=drawExtrasFront;
+    else if(v.on){ hint(x,y+LIA.len+120,'← → impulso  ·  SALTO te suelta'); } } }
+{ const sl=startLevel, uw=updateWorld, def=drawExtrasBack;
   startLevel=function(id){ sl(id); placeSaltos(); };
   updateWorld=function(dt){ uw(dt); updateLianas(dt); };
-  drawExtrasFront=function(){ def(); drawLianas(); }; }
+  drawExtrasBack=function(){ def(); drawLianas(); }; }

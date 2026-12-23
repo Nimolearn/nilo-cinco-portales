@@ -35,7 +35,7 @@ function secBreak(){ const S=L.sec; if(S.open) return; S.open=true; if(L.lights)
 function secPrize(){ const S=L.sec, D=S.D, key=L.world+'_cueva', had=!!(save.secrets&&save.secrets[key]); S.chest.open=true; S.chest.t=0; (save.secrets=save.secrets||{})[key]=true; run.secret=true;
   const cx=S.chest.x+S.chest.w/2, cy=S.chest.y; Sfx.play('open'); Sfx.play('win'); addShake(8); flash=0.25; burst(cx,cy,30,'#FFD86B',340,0.7,5,500);
   const it=SHOP.find(i=>i.id===D.prize.id);
-  if(had){ run.gems+=10; run.gemPulse=1; floatText(cx,cy-50,'+10 gemas',C.sun); }
+  if(had){ run.bonus=(run.bonus||0)+10; run.gemPulse=1; floatText(cx,cy-50,'+10 gemas',C.sun); }
   else { if(D.prize.kind==='skin'){ save.skins[it.id]=true; save.skin=it.id; } else { (save.cskins||(save.cskins={}))[it.id]=true; save.cskin=it.id; }
     banner={title:'¡SECRETO ENCONTRADO!',sub:it.name.replace('Skin: ','Nueva skin: ').replace('Chispa: ','Nuevo color de Chispa: ')+'. Ya la llevas puesta.',t:3.2}; floatText(cx,cy-50,'¡Zona secreta!',C.mint); }
   persist(); }

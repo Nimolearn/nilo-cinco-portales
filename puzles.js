@@ -10,13 +10,13 @@
 loadImgs(['puz_door','puz_door_open','puz_statue','puz_plate','puz_plate_on','puz_floor','puz_wall','puz_sol','puz_luna','puz_estrella','puz_llama','puz_pedestal','puz_mano']);
 const PUZ_GEMS=40;
 const PUZ = {
-  bosque:  {type:'cuadro', mode:'giro',  cols:3, rows:3, x:520, gy:600, title:'El cuadro de La Zarza', help:'Gira cada pieza hasta recomponer el cuadro'},
-  lago:    {type:'medallas', x:285, gy:-470, title:'Los medallones del lago', set:['sol','luna','estrella'], sol:['luna','estrella','sol'],
+  bosque:  {type:'cuadro', mode:'giro',  cols:3, rows:3, x:5380, gy:600, title:'El cuadro de La Zarza', help:'Gira cada pieza hasta recomponer el cuadro'},
+  lago:    {type:'medallas', x:4330, gy:600, title:'Los medallones del lago', set:['sol','luna','estrella'], sol:['luna','estrella','sol'],
             clues:['La luna y el sol no se pueden ni ver: nunca están juntos.','La estrella queda a la izquierda del sol.']},
-  volcan:  {type:'estatuas', x:2950, gy:600, title:'Los zorros de piedra', map:['#######','#..o..#','#.S.S.#','#N...o#','#######']},
-  cumbre:  {type:'cuadro', mode:'cambio', cols:4, rows:3, x:690, gy:600, title:'El retrato de Ventisco', help:'Elige dos piezas para cambiarlas de sitio'},
-  gruta:   {type:'estatuas', x:900, gy:600, title:'La cámara de las tres losas', map:['########','#o....o#','#.S.#S.#','#N..S..#','#...o..#','########']},
-  castillo:{type:'medallas', x:10960, gy:600, title:'La cerradura del castillo', set:['sol','luna','estrella','llama'], sol:['luna','estrella','sol','llama'],
+  volcan:  {type:'estatuas', x:2392, gy:600, title:'Los zorros de piedra', map:['#######','#..o..#','#.S.S.#','#N...o#','#######']},
+  cumbre:  {type:'cuadro', mode:'cambio', cols:4, rows:3, x:3180, gy:600, title:'El retrato de Ventisco', help:'Elige dos piezas para cambiarlas de sitio'},
+  gruta:   {type:'estatuas', x:2885, gy:600, title:'La cámara de las tres losas', map:['########','#o....o#','#.S.#S.#','#N..S..#','#...o..#','########']},
+  castillo:{type:'medallas', x:4885, gy:240, title:'La cerradura del castillo', set:['sol','luna','estrella','llama'], sol:['luna','estrella','sol','llama'],
             clues:['La llama arde en un extremo.','El sol está justo a la derecha de la estrella.','La luna no soporta el calor: no está al lado de la llama.','La luna va antes que la estrella.']}
 };
 const PUZ_NAME={sol:'Sol',luna:'Luna',estrella:'Estrella',llama:'Llama'};
@@ -95,7 +95,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     if(!PZ.won){ const cx=G.x0+PZ.sel*T+T/2; if(ok(IMG.puz_mano)) spr(IMG.puz_mano,cx,G.y0-8+Math.sin(gt*6)*5,58); }
     outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
   if(PZ.won>0){ const k=clamp(PZ.won*3,0,1); g.fillStyle=`rgba(18,15,51,${0.55*k})`; g.fillRect(0,250,W,200); outlined('¡Enigma resuelto!',640,320,52*k,'#8DE08A','#17181f','center',9); outlined(PZ.first?'+'+PUZ_GEMS+' gemas para la forja':'Ya lo tenías resuelto: esta vez era por gusto',640,380,24,C.cream,'#17181f','center',6); if(PZ.won>0.8) outlined('Pulsa E para seguir',640,424,18,'#FFE9A8','#17181f','center',5); } }
-function updatePuzDoor(){ const d=L&&L.puzDoor; if(!d) return; d.near=Math.abs(P.x+P.w/2-d.x)<56 && Math.abs((P.y+P.h)-d.gy)<30 && P.onGround; if(d.near && pressed.act && scene==='play'){ pressed.act=false; openPuzzle(L.world); } }
+function updatePuzDoor(){ const d=L&&L.puzDoor; if(!d) return; d.near=Math.abs(P.x+P.w/2-d.x)<(P.swim?80:56) && (P.swim ? (P.y+P.h>d.gy-190 && P.y<d.gy+10) : (Math.abs((P.y+P.h)-d.gy)<30 && P.onGround)); if(d.near && pressed.act && scene==='play'){ pressed.act=false; openPuzzle(L.world); } }
 function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, y=d.gy-cam.y; if(x<-200||x>W+200) return; const done=puzDone(L.world);
   spr(done?IMG.puz_door_open:IMG.puz_door,x,y+4,168); if(d.near) hint(x,y-190,done?'Tecla E: repetir el enigma':'Tecla E: Puerta del Enigma'); }
 { const sl=startLevel, uw=updateWorld, deb=drawExtrasBack;

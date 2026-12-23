@@ -192,7 +192,7 @@ function startTutorial(){ save.tutDone=true; persist(); startLevel('tutorial');
 function updateTutorial(){ if(!L || L.id!=='tutorial' || scene!=='play') return;
   if(!L.said.friends && P.x>3740 && P.onGround){ L.said.friends=true; P.vx=0;
     dialog={i:0,lines:[{who:'vera',t:'¡Hola! Soy Vera. Guardo tu álbum: cada cofre esconde una pregunta y, si la aciertas, te llevas una carta.'},{who:'bombo',t:'Y yo soy Bombo. Tráeme gemas a mi forja de la plaza y te fabrico mejoras: doble salto, imán, escupefuego...'},{who:'chispa',t:'¡Ya sabes moverte! Un consejo: el botón "Historia e ideas" de la plaza (tecla H) trae un Manual de ideas con lo que te preguntarán los cofres. Échale un ojo.'},{who:'chispa',t:'Cruza la puerta de luz: te espera la Plaza de los Portales.'}],done:()=>{}}; scene='dialog'; }
-  if(P.x+P.w/2 > L.goal.x){ save.wallet=(save.wallet||0)+(run?run.gems:0); save.tutEnd=true; persist(); Sfx.play('win'); startLevel('hub'); } }
+  if(P.x+P.w/2 > L.goal.x){ save.wallet=(save.wallet||0)+(run?run.gems+(run.bonus||0):0); save.tutEnd=true; persist(); Sfx.play('win'); startLevel('hub'); } }
 function drawTutorialProps(){ if(!L.friends) return; const G=L.ground;
   for(const f of L.friends){ const near=Math.abs(P.x-f.x)<330, im=npcImg(f.who,near?'hi':''); if(ok(im)) spr(im, f.x-cam.x, G-cam.y+4, npcH(f.who, near?'hi':'', f.who==='vera'?150:170), P.x+P.w/2<f.x); }
   const x=L.goal.x-cam.x, y=G-cam.y; if(x>-200 && x<W+200){ const p=0.5+0.5*Math.sin(gt*3); const gl=g.createRadialGradient(x,y-110,10,x,y-110,210); gl.addColorStop(0,'#FFF6C8ee'); gl.addColorStop(0.5,'#FFD86B66'); gl.addColorStop(1,'#FFD86B00'); g.fillStyle=gl; g.fillRect(x-220,y-330,440,340);
