@@ -34,14 +34,14 @@ function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.vx=le
 
 function updateSala(dt){ const s=sala; s.t+=dt; if(s.flash>0) s.flash-=dt; if(s.shake>0) s.shake=Math.max(0,s.shake-dt*24); if(s.msg){ s.msg.life-=dt; if(s.msg.life<=0) s.msg=null; }
   for(const p of s.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.life-=dt; } s.parts=s.parts.filter(p=>p.life>0); parts.length=0;
-  if(pressed.pause){ sala=null; startLevel('hub'); P.x=GATE.x-P.w/2; return; }
+  if(pressed.pause){ sala=null; if(typeof startMercado==='function') startMercado('arch'); else { startLevel('hub'); P.x=GATE.x-P.w/2; } return; }
   if(s.fade>0){ s.fade+=dt; if(s.fade>1.1){ sala=null; flash=0.6; startLevel('castillo'); } return; }
   if(s.phase==='hall') updateHall(dt); else updateNubes(dt); }
 
 const SALA_LOST=['"Sin la Curiosidad dejé de hacerme preguntas... y me quedé de piedra."','"Sin la Imaginación ya no veía más que muros grises."','"Sin el Valor no me atreví a dar ni un paso más."','"Sin la Constancia me rendí a la primera."','"Sin el Ingenio no supe encontrar otra salida."'];
 const SALA_TIPS=[['"Pregunta siempre por qué. Quien pregunta, encuentra caminos escondidos."','"Mira detrás de lo que parece una pared: a veces se rompe."'],['"Si no ves el camino, invéntalo: las nubes también son escalones."','"Las nubes doradas te lanzan alto. Las grises no aguantan mucho."'],['"Equivocarse no es perder. Rendirse, sí. ¡Salta!"','"En el castillo, lo que da miedo suele tener un truco. Míralo dos veces."'],['"Lo difícil sale a la décima. Vuelve a intentarlo."','"Cada vez que caigas empezarás un poco más cerca."'],['"Si algo no funciona, prueba de otra manera."','"El Sr. Aburrido no es malo: solo ha olvidado jugar. Enséñale tú."']];
 function updateHall(dt){ const s=sala; const prevY=P.y; salaMove(dt); P.y+=P.vy*dt; if(P.y+P.h>=SALA_FY){ P.y=SALA_FY-P.h; P.vy=0; P.onGround=true; } else P.onGround=false;
-  if(P.x<-30){ sala=null; startLevel('hub'); P.x=GATE.x-P.w/2; return; } P.x=Math.min(P.x,SALA_W-70-P.w);
+  if(P.x<-30){ sala=null; if(typeof startMercado==='function') startMercado('arch'); else { startLevel('hub'); P.x=GATE.x-P.w/2; } return; } P.x=Math.min(P.x,SALA_W-70-P.w);
   cam.x=clamp(lerp(cam.x,P.x+P.w/2-W*0.42,Math.min(1,dt*6)),0,SALA_W-W); cam.y=0;
   const px=P.x+P.w/2;
   s.g.forEach((k,i)=>{ k.t+=dt; const near=Math.abs(px-SALA_GX[i])<95;

@@ -337,7 +337,7 @@ function makeHub(){
   const cxs=[251,442,639,836,1017];
   names.forEach((n,i)=>lv.portals.push({x:cxs[i]-55,y:G-170,w:110,h:170,cx:cxs[i],name:n,color:cols[i],open:true,world:['bosque','lago','volcan','cumbre','gruta'][i],t:i}));
   lv.npcs.push({x:70,y:G,who:'vera',album:true,lines:['¡Nilo! El Sr. Aburrido ha dejado la plaza en gris.','Cada Orbe de idea que traigas devuelve un poco de color. Con los cinco se abrirá el camino a su Castillo Gris.']});
-  lv.npcs.push({x:1190,y:G,who:'bombo',shop:true,lines:['¡Bienvenido a mi forja! Cambia tus gemas por mejoras.']});
+  // Bombo y su forja están en la segunda pantalla de la plaza (mercado.js)
   lv.album = {x:40,y:G-250,w:60,h:56};
   lv.spawn={x:560,y:G-60}; lv.cp={x:560,y:G-60};
   return lv;
@@ -1670,5 +1670,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="sala.js"></script>
 <script src="mina.js"></script>
 <script src="castillo2.js"></script>
+<script src="mercado.js"></script>
 </body>
 </html>
