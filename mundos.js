@@ -446,7 +446,7 @@ function hubExtra(dt){ const near=false; L.gateNear=false;
   return false; }
 function drawHubExtra(){ const x=GATE.x-cam.x, open=castleOpen(), by=L.ground-cam.y, cx=1000-cam.x, cy=by-352+Math.sin(gt*1.2)*4;
   // entrada a la Sala de los Orbes: puerta de piedra al fondo y poste con flecha al Castillo Gris
-  if(typeof merPost==='function'){ merPost(1168-cam.x,by,'Mercado',1); if(P.x>980) L._hint=[1150,by-170,'Sigue hacia la derecha  ▶']; }
+  if(typeof merPost==='function'){ g.save(); g.translate(1128-cam.x,by-52); g.scale(0.86,0.86); g.fillStyle='rgba(20,14,10,0.3)'; g.beginPath(); g.ellipse(0,2,30,7,0,0,7); g.fill(); merPost(0,0,'Mercado',1); g.restore(); if(P.x>980) L._hint=[1130,by-196,'Sigue hacia la derecha  ▶']; }
   if(L._hint){ hint(L._hint[0],L._hint[1],L._hint[2]); L._hint=null; }
   if(L.gateNear) hint(x,by+32,'↑ o tecla E: Sala de los Orbes'); }
 function cloudShape(x,y,s){ g.beginPath(); g.arc(x-40*s,y,30*s,0,7); g.arc(x,y-16*s,40*s,0,7); g.arc(x+42*s,y,30*s,0,7); g.arc(x,y+8*s,34*s,0,7); g.fill(); }
