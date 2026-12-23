@@ -6,6 +6,7 @@ const SEC = {
   lago:    {x:1830, prize:{kind:'cskin',id:'c_perla'}},
   volcan:  {x:110, prize:{kind:'skin', id:'dorado'}},
   cumbre:  {x:1250, prize:{kind:'cskin',id:'c_aurora'}},
+  gruta:   {x:1330, prize:{kind:'skin', id:'cristal'}},
   castillo:{x:3030, prize:{kind:'skin', id:'tinta'}}
 };
 const SEC_W=440, SEC_SH=96, SEC_CR=46, SEC_H=184;
@@ -13,6 +14,7 @@ const SEC_W=440, SEC_SH=96, SEC_CR=46, SEC_H=184;
 [ {id:'musgo', name:'Skin: zorro de musgo', desc:'Verde como el corazón del bosque.', kind:'skin', filter:'hue-rotate(72deg) saturate(1.05)', from:'bosque'},
   {id:'dorado',name:'Skin: zorro dorado',   desc:'Brilla como el oro del volcán.',     kind:'skin', filter:'hue-rotate(14deg) saturate(1.7) brightness(1.18)', from:'volcan'},
   {id:'tinta', name:'Skin: zorro de tinta', desc:'Gris como el castillo. Con mucho estilo.', kind:'skin', filter:'grayscale(1) contrast(1.15) brightness(0.95)', from:'castillo'},
+  {id:'cristal',name:'Skin: zorro de cristal', desc:'Violeta como los cristales de la gruta.', kind:'skin', filter:'hue-rotate(248deg) saturate(1.25) brightness(1.08)', from:'gruta'},
   {id:'c_perla', name:'Chispa: perla',  desc:'Chispa brilla blanca como una perla.', kind:'cskin', filter:'saturate(0.15) brightness(1.3)', from:'lago'},
   {id:'c_aurora',name:'Chispa: aurora', desc:'Chispa brilla violeta como la aurora.', kind:'cskin', filter:'hue-rotate(215deg) saturate(1.3)', from:'cumbre'}
 ].forEach(it=>{ it.price=0; it.secret=true; SHOP.push(it); if(it.kind==='skin') SKINF[it.id]=it.filter; else CSKINF[it.id]=it.filter; });
@@ -26,8 +28,9 @@ function secPlace(){ const D=L&&SEC[L.world]; if(!D||!L.solids) return; const x0
   const lid=mk(sx,G,SEC_SH,SEC_CR,{lid:true});
   const step={x:sx-36,y:G+SEC_CR+78,w:168,h:18}; L.plats.push(step);
   L.sec={D,G,x0,x1,sx,fy,lid,open:false,ghost:{x:S.x,y:S.y,w:S.w,h:S.h},chest:{x:x0+34,y:fy-58,w:78,h:58,open:false,t:0},off:0,camK:0,gems:[]};
+  if(L.dark && L.lights) L.lights.push({x:x0+250,y:fy-44,r:(L.lights[0]&&L.lights[0].r)||230,on:false,t:0,sec:true});
   for(let i=0;i<5;i++){ const gm={x:x1-60-i*40,y:fy-36-(i%2)*26,t:i*0.4,got:false,sec:true}; L.gems.push(gm); L.sec.gems.push(gm); } }
-function secBreak(){ const S=L.sec; if(S.open) return; S.open=true; const k=L.solids.indexOf(S.lid); if(k>=0) L.solids.splice(k,1); const cx=S.sx+SEC_SH/2;
+function secBreak(){ const S=L.sec; if(S.open) return; S.open=true; if(L.lights) for(const l of L.lights) if(l.sec) l.on=true; const k=L.solids.indexOf(S.lid); if(k>=0) L.solids.splice(k,1); const cx=S.sx+SEC_SH/2;
   burst(cx,S.G+10,34,'#b9a58f',380,0.7,6,900); burst(cx,S.G,16,'#FFF6DE',260,0.4,4,0); addShake(16); Sfx.play('crate'); Sfx.play('slam'); floatText(cx,S.G-60,'¡El suelo se ha roto!',C.sun); }
 function secPrize(){ const S=L.sec, D=S.D, key=L.world+'_cueva', had=!!(save.secrets&&save.secrets[key]); S.chest.open=true; S.chest.t=0; (save.secrets=save.secrets||{})[key]=true; run.secret=true;
   const cx=S.chest.x+S.chest.w/2, cy=S.chest.y; Sfx.play('open'); Sfx.play('win'); addShake(8); flash=0.25; burst(cx,cy,30,'#FFD86B',340,0.7,5,500);
