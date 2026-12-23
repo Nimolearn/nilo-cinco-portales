@@ -35,7 +35,8 @@ function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'
   return c; }
 function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,t:0,won:0,sel:0,moves:0,msg:null}; puzReset(); scene='puzzle'; Sfx.music('puzzle'); Sfx.play('portal'); }
 function puzR(){ const D=PZ.D; return D.rounds?D.rounds[PZ.rd||0]:D; }
-function puzReset(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
+function puzReset(){ puzReset0(); PZ.fail=0; PZ.max=puzMin()+2; }
+function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   if(D.type==='cuadro'){ const n=D.cols*D.rows; if(!PZ.pic) PZ.pic=puzPicture(PZ.w,D.cols,D.rows); PZ.rot=[]; PZ.ord=[];
     for(let i=0;i<n;i++){ PZ.rot.push(0); PZ.ord.push(i); }
     if(D.mode==='mixto'){ do{ puzShuffle(PZ.ord); }while(PZ.ord.filter((v,i)=>v===i).length>1); do{ for(let i=0;i<n;i++) PZ.rot[i]=Math.random()<0.55?1+Math.floor(Math.random()*3):0; }while(PZ.rot.filter(r=>r).length<Math.floor(n/2)); }
@@ -44,6 +45,19 @@ function puzReset(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   else if(D.type==='estatuas'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.st=[]; PZ.pl=[]; PZ.wall=[];
     D.map.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='#') PZ.wall.push(x+','+y); if(ch==='o'||ch==='*') PZ.pl.push({x,y}); if(ch==='S'||ch==='*') PZ.st.push({x,y,ax:x,ay:y}); if(ch==='N') PZ.n={x,y,ax:x,ay:y,face:1}; })); }
   else { PZ.ord=D.set.slice(); do{ puzShuffle(PZ.ord); }while(PZ.ord.some((v,i)=>v===puzR().sol[i])); } }
+// Movimientos justos: cada puzle deja los mínimos necesarios más dos. Si se acaban, no se ha conseguido.
+function puzCycles(ord,goal){ const n=ord.length, seen=[]; let c=0; for(let i=0;i<n;i++){ if(seen[i]) continue; c++; let j=i; while(!seen[j]){ seen[j]=1; j=goal.indexOf(ord[j]); } } return n-c; }
+function puzMinSoko(){ const key=(n,st)=>n.x+','+n.y+'|'+st.map(o=>o.x+','+o.y).sort().join(';'); const goal=st=>PZ.pl.every(p=>st.some(o=>o.x===p.x&&o.y===p.y));
+  let q=[{n:{x:PZ.n.x,y:PZ.n.y},st:PZ.st.map(o=>({x:o.x,y:o.y})),d:0}]; const seen=new Set([key(q[0].n,q[0].st)]);
+  for(let h=0;h<q.length && h<400000;h++){ const c=q[h]; if(goal(c.st)) return c.d;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const tx=c.n.x+dx, ty=c.n.y+dy; if(PZ.wall.includes(tx+','+ty)) continue; let st=c.st; const k=st.findIndex(o=>o.x===tx&&o.y===ty);
+      if(k>=0){ const bx=tx+dx, by=ty+dy; if(PZ.wall.includes(bx+','+by) || st.some(o=>o.x===bx&&o.y===by)) continue; st=st.map((o,i)=>i===k?{x:bx,y:by}:o); }
+      const kk=key({x:tx,y:ty},st); if(seen.has(kk)) continue; seen.add(kk); q.push({n:{x:tx,y:ty},st,d:c.d+1}); } }
+  return 30; }
+function puzMin(){ const D=PZ.D;
+  if(D.type==='cuadro') return (D.mode==='giro'?0:puzCycles(PZ.ord,PZ.ord.map((v,i)=>i))) + PZ.rot.reduce((a,r)=>a+(4-r)%4,0);
+  if(D.type==='estatuas') return puzMinSoko();
+  return puzCycles(PZ.ord,puzR().sol); }
 function puzSolved(){ const D=PZ.D;
   if(D.type==='cuadro') return PZ.rot.every(r=>r%4===0) && PZ.ord.every((v,i)=>v===i);
   if(D.type==='estatuas') return PZ.pl.every(p=>PZ.st.some(s=>s.x===p.x&&s.y===p.y));
@@ -63,6 +77,7 @@ function puzAct(i){ const D=PZ.D;
   else if(D.type==='medallas'){ if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ [PZ.ord[i],PZ.ord[PZ.hold]]=[PZ.ord[PZ.hold],PZ.ord[i]]; PZ.moves++; Sfx.play('crate'); } PZ.hold=-1; } } }
 function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5; if(PZ.spin.t<=0) PZ.spin=null; }
   if(PZ.won>0){ PZ.won+=dt; if(PZ.won>0.8 && (pressed.act||pressed.jump||pressed.pause||click)){ click=null; scene='play'; PZ=null; Sfx.music(L.music||'forest'); } return; }
+  if(PZ.fail>0){ PZ.fail+=dt; if(PZ.fail>0.8 && (pressed.act||pressed.jump||pressed.pause||click)){ click=null; scene='play'; PZ=null; Sfx.music(L.music||'forest'); } return; }
   if(pressed.pause || (click&&hit(1010,84,110,44))){ click=null; scene='play'; PZ=null; Sfx.music(L.music||'forest'); Sfx.play('select'); return; }
   if(pressed.roll || (click&&hit(880,84,120,44))){ click=null; puzReset(); Sfx.play('select'); return; }
   const G=puzGrid();
@@ -73,7 +88,8 @@ function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5;
   else { const n=G.cols*G.rows; let s=PZ.sel; if(pressed.left && s%G.cols>0) s--; if(pressed.right && s%G.cols<G.cols-1) s++; if(pressed.up && s>=G.cols) s-=G.cols; if(pressed.down && s<n-G.cols) s+=G.cols; if(s!==PZ.sel){ PZ.sel=s; Sfx.play('select'); }
     if(pressed.act||pressed.jump) puzAct(PZ.sel);
     if(click){ const hh=D.type==='medallas'?G.T+80:G.T, yy=D.type==='medallas'?G.y0-90:G.y0; const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-yy)/hh); if(cx>=0&&cx<G.cols&&cy>=0&&cy<G.rows){ PZ.sel=cy*G.cols+cx; puzAct(PZ.sel); } } }
-  if(puzSolved()){ if(D.rounds && (PZ.rd||0)<D.rounds.length-1){ PZ.rd=(PZ.rd||0)+1; PZ.next=2.4; Sfx.play('power'); const m=PZ.moves; puzReset(); PZ.moves=m; } else puzWin(); } }
+  if(puzSolved()){ if(D.rounds && (PZ.rd||0)<D.rounds.length-1){ PZ.rd=(PZ.rd||0)+1; PZ.next=2.4; Sfx.play('power'); puzReset(); } else puzWin(); }
+  else if(PZ.max && PZ.moves>=PZ.max && !PZ.fail){ PZ.fail=0.001; PZ.hold=-1; Sfx.play('ko'); } }
 function puzGlow(x,y,w,h,col){ g.save(); g.shadowColor=col; g.shadowBlur=18; g.strokeStyle=col; g.lineWidth=5; rr(x,y,w,h,10); g.stroke(); g.restore(); }
 function puzBtn(x,y,w,t){ if(ok(IMG.ui_plank)) g.drawImage(IMG.ui_plank,x,y,w,44); text(t,x+w/2,y+22,15,C.cream,'center',FONT_T); }
 function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#120f33d0'; g.fillRect(0,0,W,H);
@@ -92,7 +108,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     for(const p of PZ.pl){ const on=PZ.st.some(s=>s.x===p.x&&s.y===p.y), im=on?IMG.puz_plate_on:IMG.puz_plate; if(ok(im)) g.drawImage(im,G.x0+p.x*T+3,G.y0+p.y*T+5,T-6,T-10); }
     const things=PZ.st.map(s=>({o:s,k:'s'})).concat([{o:PZ.n,k:'n'}]).sort((a,b)=>a.o.ay-b.o.ay);
     for(const th of things){ const px=G.x0+th.o.ax*T+T/2, py=G.y0+th.o.ay*T+T-6; if(th.k==='s') spr(IMG.puz_statue,px,py,T*1.35); else spr(IMG.nilo_idle,px,py,T*1.05,th.o.face<0); }
-    outlined('Empuja cada zorro de piedra hasta una losa del sol  ·  Movimientos: '+PZ.moves,640,624,19,C.cream,'#2a2233','center',5); }
+    outlined('Empuja cada zorro de piedra hasta una losa del sol',640,624,19,C.cream,'#2a2233','center',5); }
   else { const T=G.T, n=G.cols;
     puzR().clues.forEach((c,i)=>outlined(c,640,160+i*30,19,'#FFF6DE','#2a2233','center',5));
     if(D.rounds) outlined('Cerrojo '+((PZ.rd||0)+1)+' de '+D.rounds.length,640,128,17,'#FFE9A8','#2a2233','center',5);
@@ -102,10 +118,12 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
       text(PUZ_NAME[PZ.ord[i]],cx,by+18,17,'#FFE9A8','center',FONT_T); }
     if(!PZ.won){ const cx=G.x0+PZ.sel*T+T/2; if(ok(IMG.puz_mano)) spr(IMG.puz_mano,cx,G.y0-8+Math.sin(gt*6)*5,58); }
     outlined(PZ.hold<0?'Elige un medallón con E y después el sitio donde va':'Ahora elige con qué medallón lo cambias',640,624,19,C.cream,'#2a2233','center',5); }
+  if(PZ.max){ const left=PZ.max-PZ.moves; outlined('Movimientos: '+PZ.moves+' de '+PZ.max,196,108,20,left<=2?'#FF9A8A':'#FFE9A8','#2a2233','center',6); }
+  if(PZ.fail>0){ const k=clamp(PZ.fail*3,0,1); g.fillStyle=`rgba(18,15,51,${0.6*k})`; g.fillRect(0,250,W,200); outlined('Sin movimientos',640,322,50*k,'#FF9A8A','#17181f','center',9); outlined('Esta vez no ha salido. Vuelve a entrar por la puerta para intentarlo otra vez.',640,380,21,C.cream,'#17181f','center',6); if(PZ.fail>0.8) outlined('Pulsa E para salir',640,424,18,'#FFE9A8','#17181f','center',5); }
   if(PZ.won>0){ const k=clamp(PZ.won*3,0,1); g.fillStyle=`rgba(18,15,51,${0.55*k})`; g.fillRect(0,250,W,200); outlined('¡Enigma resuelto!',640,320,52*k,'#8DE08A','#17181f','center',9); outlined(PZ.first?'+'+PUZ_GEMS+' gemas para la forja':'Ya lo tenías resuelto: esta vez era por gusto',640,380,24,C.cream,'#17181f','center',6); if(puzR().why && PZ.won>0.5) outlined(puzR().why,640,474,18,'#FFF6DE','#17181f','center',5); if(PZ.won>0.8) outlined('Pulsa E para seguir',640,424,18,'#FFE9A8','#17181f','center',5); } }
-function updatePuzDoor(){ const d=L&&L.puzDoor; if(!d) return; d.near=Math.abs(P.x+P.w/2-d.x)<(P.swim?80:56) && (P.swim ? (P.y+P.h>d.gy-190 && P.y<d.gy+10) : (Math.abs((P.y+P.h)-d.gy)<30 && P.onGround)); if(d.near && pressed.act && scene==='play'){ pressed.act=false; openPuzzle(L.world); } }
+function updatePuzDoor(){ const d=L&&L.puzDoor; if(!d) return; d.near=Math.abs(P.x+P.w/2-d.x)<(P.swim?80:56) && (P.swim ? (P.y+P.h>d.gy-190 && P.y<d.gy+10) : (Math.abs((P.y+P.h)-d.gy)<30 && P.onGround)); if(d.near && pressed.act && scene==='play' && !(run&&run.timed)){ pressed.act=false; openPuzzle(L.world); } }   // con reloj la puerta está cerrada
 function drawPuzDoor(){ const d=L&&L.puzDoor; if(!d) return; const x=d.x-cam.x, y=d.gy-cam.y; if(x<-200||x>W+200) return; const done=puzDone(L.world);
-  spr(done?IMG.puz_door_open:IMG.puz_door,x,y+4,168); if(d.near) hint(x,y-190,done?'Tecla E: repetir el enigma':'Tecla E: Puerta del Enigma'); }
+  spr(done?IMG.puz_door_open:IMG.puz_door,x,y+4,168); if(d.near) hint(x,y-190,(run&&run.timed)?'Cerrada mientras corre el reloj':(done?'Tecla E: repetir el enigma':'Tecla E: Puerta del Enigma')); }
 { const sl=startLevel, uw=updateWorld, deb=drawExtrasBack;
   startLevel=function(id){ sl(id); placePuzDoor(); };
   updateWorld=function(dt){ uw(dt); updatePuzDoor(); };
