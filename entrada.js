@@ -220,18 +220,30 @@ const SMAP={ bosque:{end:9500,col:'#7BD88F',z:[['cielo',4150,'Zona del cielo','B
   gruta:{end:7340,col:'#B48CFF',z:[['alijo',0,'Alijo de la salida','Al empezar, a la izquierda: rompe la roca agrietada con la Embestida de brasa.'],['repisa',6260,'Repisa a oscuras','Justo antes de Don Topo, salta a la plataforma pequeña y de ahí a la repisa de arriba.']]},
   castillo:{end:7300,col:'#b9bccb',z:[['alijo',0,'Alijo de la salida','Al empezar, a la izquierda: rompe la roca agrietada con la Embestida de brasa.'],['sotano',4480,'Sótano de la galería','Al final de la galería alta déjate caer a la plataforma que parpadea y entra por debajo.']]} };
 let sm=null;
-function openSmap(from){ sm={from,t:0}; scene='smap'; Sfx.play('open'); }
-function updateSmap(dt){ sm.t+=dt; if(sm.t>0.3 && (pressed.pause||pressed.act||pressed.jump||(click&&hit(1090,26,160,50)))){ const f=sm.from; sm=null; scene=f; Sfx.play('select'); } }
-function drawSmap(){ socBG(); outlined('Mapa de secretos',W/2,52,44,C.sun,C.ink); text('Tu premio por terminar el juego: dónde se esconde cada zona secreta. Las que ya has encontrado salen con ✓.',W/2,96,17,C.cream,'center');
-  socBtn(1090,26,160,50,'Cerrar ✕',false,false); const sec=save.secrets||{}; let tot=0, got=0;
-  WORLD_ORDER.forEach((w,i)=>{ const S=SMAP[w]; if(!S) return; const y=124+i*96, h=88; g.fillStyle='#2B2680'; rr(30,y,1220,h,16); g.fill(); g.fillStyle=S.col; rr(30,y,10,h,5); g.fill();
-    text((i+1)+'. '+WORLDS[w].name,56,y+26,20,'#FFF6DE','left',FONT_T);
-    const tx=60, tw=330, ty=y+62; g.fillStyle='#120f33'; rr(tx,ty-7,tw,14,7); g.fill(); g.fillStyle=S.col; g.globalAlpha=0.55; rr(tx+2,ty-4,tw-4,8,4); g.fill(); g.globalAlpha=1;
-    text('Salida',tx,ty+19,12,'#ffffffaa','left'); const bi=w==='bosque'?IMG.boss_roar:IMG['b_'+w+'_atk']; if(ok(bi)){ const bh=34, bw=bh*bi.naturalWidth/bi.naturalHeight; g.drawImage(bi,tx+tw-bw/2+6,ty-bh/2-2,bw,bh); }
-    S.z.forEach((z,k)=>{ tot++; const f=!!sec[w+'_'+z[0]]; if(f) got++; const mx=tx+8+(tw-40)*clamp(z[1]/S.end,0,1), pu=f?1:1+Math.sin(gt*5+k)*0.15; g.save(); g.translate(mx,ty-1); g.scale(pu,pu); g.fillStyle=f?'#5BD6A0':C.sun; g.strokeStyle='#3B2416'; g.lineWidth=3; g.beginPath(); for(let q=0;q<10;q++){ const r=q%2?6:13, a=-Math.PI/2+q*Math.PI/5; g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); g.fill(); g.stroke(); g.restore(); text(String(k+1),mx,ty-22,13,'#FFF6DE','center',FONT_T);
-      const ly=S.z.length>1 ? y+24+k*40 : y+34; g.fillStyle=f?'#5BD6A0':C.sun; g.beginPath(); g.arc(432,ly,11,0,7); g.fill(); text(f?'✓':String(k+1),432,ly+1,14,'#3B2416','center',FONT_T);
-      text(z[2],452,ly,16,f?'#9EF0C8':C.sun,'left',FONT_T); g.font=`700 14px ${FONT_B}`; const nw=(()=>{ g.font=`800 16px ${FONT_T}`; return g.measureText(z[2]).width; })(); wrapText(z[3],1230-470-nw,`700 14px ${FONT_B}`).slice(0,2).forEach((l,j)=>text(l,466+nw,ly+(j?17:0)-(wrapText(z[3],1230-470-nw,`700 14px ${FONT_B}`).length>1?8:0)+ (j?0:0),14,'#ffffffdd','left',FONT_B,700)); }); });
-  text(`Encontradas: ${got} de ${tot}`+(got===tot?' · ¡Las tienes todas!':''),W/2,H-18,17,C.sun,'center',FONT_T); }
+function openSmap(from){ sm={from,t:0,pg:0}; scene='smap'; Sfx.play('open'); }
+function updateSmap(dt){ sm.t+=dt; if(sm.t<0.3) return;
+  if(pressed.left||pressed.right||(click&&hit(30,26,250,50))){ sm.pg=sm.pg?0:1; Sfx.play('select'); return; }
+  if(pressed.pause||pressed.act||pressed.jump||(click&&hit(1090,26,160,50))){ const f=sm.from; sm=null; scene=f; Sfx.play('select'); } }
+/* Tres mundos por página: cada zona en su renglón, con el nombre en una columna y la pista en otra, sin pisarse */
+function drawSmap(){ socBG(); outlined('Mapa de secretos',W/2,52,44,C.sun,C.ink);
+  socBtn(30,26,250,50,sm.pg?'◂  Mundos 1 a 3':'Mundos 4 a 6  ▸',false,false); socBtn(1090,26,160,50,'Cerrar ✕',false,false);
+  const sec=save.secrets||{}; let tot=0, got=0; WORLD_ORDER.forEach(w=>{ const S=SMAP[w]; if(S) S.z.forEach(z=>{ tot++; if(sec[w+'_'+z[0]]) got++; }); });
+  text(`Encontradas: ${got} de ${tot}`+(got===tot?'  ·  ¡Las tienes todas!':'')+'   ·   Las que ya tienes salen con ✓',W/2,98,17,C.cream,'center');
+  const RH=176, DF=`700 15px ${FONT_B}`;
+  WORLD_ORDER.slice(sm.pg*3,sm.pg*3+3).forEach((w,r)=>{ const S=SMAP[w]; if(!S) return; const i=sm.pg*3+r, y=126+r*(RH+12);
+    g.fillStyle='#2B2680'; rr(30,y,1220,RH,16); g.fill(); g.fillStyle=S.col; rr(30,y,10,RH,5); g.fill();
+    text((i+1)+'. '+WORLDS[w].name,60,y+34,22,'#FFF6DE','left',FONT_T);
+    const tx=60, tw=300, ty=y+104; g.fillStyle='#120f33'; rr(tx,ty-7,tw,14,7); g.fill(); g.fillStyle=S.col; g.globalAlpha=0.55; rr(tx+2,ty-4,tw-4,8,4); g.fill(); g.globalAlpha=1;
+    text('Salida',tx,ty+24,13,'#ffffffaa','left'); text('Guardián',tx+tw,ty+24,13,'#ffffffaa','right');
+    const bi=w==='bosque'?IMG.boss_roar:IMG['b_'+w+'_atk']; if(ok(bi)){ const bh=40, bw=bh*bi.naturalWidth/bi.naturalHeight; g.drawImage(bi,tx+tw-bw/2+8,ty-bh-8,bw,bh); }
+    g.fillStyle='#ffffff22'; g.fillRect(396,y+14,2,RH-28);
+    const n=S.z.length, sl=(RH-20)/Math.max(n,2); const used=[];
+    S.z.forEach((z,k)=>{ const f=!!sec[w+'_'+z[0]]; let mx=tx+10+(tw-50)*clamp(z[1]/S.end,0,1); while(used.some(u=>Math.abs(u-mx)<30)) mx+=30; used.push(mx);
+      g.save(); g.translate(mx,ty-1); g.fillStyle=f?'#5BD6A0':C.sun; g.strokeStyle='#3B2416'; g.lineWidth=3; g.beginPath(); for(let q=0;q<10;q++){ const rd=q%2?6:13, a=-Math.PI/2+q*Math.PI/5; g.lineTo(Math.cos(a)*rd,Math.sin(a)*rd); } g.closePath(); g.fill(); g.stroke(); g.restore();
+      text(String(k+1),mx,ty-24,13,'#FFF6DE','center',FONT_T);
+      const cy=y+10+sl*(k+0.5); g.fillStyle=f?'#5BD6A0':C.sun; g.beginPath(); g.arc(426,cy,13,0,7); g.fill(); text(f?'✓':String(k+1),426,cy+1,15,'#3B2416','center',FONT_T);
+      text(z[2],450,cy,17,f?'#9EF0C8':C.sun,'left',FONT_T);
+      const ls=wrapText(z[3],1226-700,DF).slice(0,2); ls.forEach((l,j)=>text(l,700,cy+(j-(ls.length-1)/2)*20,15,'#ffffffdd','left',FONT_B,700)); }); }); }
 function drawReward(){ cineBG(IMG.cover,1.06,0); g.fillStyle='#120f33d8'; g.fillRect(0,0,W,H); const t=rw.t, k=1-Math.pow(1-clamp(t/0.7,0,1),3);
   g.save(); g.translate(W/2,250); for(let i=0;i<14;i++){ g.rotate(Math.PI/7); g.fillStyle = i%2 ? '#FFD23F22' : '#FFD23F0d'; g.beginPath(); g.moveTo(0,0); g.arc(0,0,620,gt*0.25,gt*0.25+Math.PI/14); g.closePath(); g.fill(); } g.restore();
   drawConfetti(50);
