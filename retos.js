@@ -22,7 +22,7 @@ function tmEnter(from){ if(!L||!run||!WORLD_ORDER.includes(L.id)) return; const 
   TM.w=w; TM.timed=false; run.timed=false; TM.pend=!!save.orbs[w]; }
 function tmPoll(){ if(!TM.pend||scene!=='play'||!L||L.id!==TM.w) return; TM.pend=false; TM.sel=0; TM.t=0; TM.bn=banner; banner=null; scene='timeask'; }
 function tmBtns(){ return [{x:W/2-250,y:402,w:240,h:58,t:'Sí, con reloj'},{x:W/2+10,y:402,w:240,h:58,t:'No, a mi ritmo'}]; }
-function tmAnswer(yes){ TM.timed=!!yes; run.timed=!!yes; run.time=0; scene='play'; banner=yes?{title:'¡Contrarreloj!',sub:GH.best?'Gana a tu fantasma':'Marca tu primer tiempo',t:2.2}:TM.bn; TM.bn=null; Sfx.play(yes?'power':'select'); }
+function tmAnswer(yes){ TM.timed=!!yes; run.timed=!!yes; run.time=0; scene='play'; banner=yes?{title:'¡Contrarreloj!',sub:GH.best?'Gana a tu fantasma':'Marca tu primer tiempo',t:2.2}:TM.bn; TM.bn=null; Sfx.play(yes?'power':'select'); if(yes) Sfx.music(L.music||'forest'); }
 function updateTimeAsk(dt){ TM.t+=dt; if(pressed.left||pressed.right){ TM.sel=1-TM.sel; Sfx.play('select'); }
   if(TM.t>0.25 && (pressed.act||pressed.jump)){ tmAnswer(TM.sel===0); return; } if(pressed.pause){ tmAnswer(false); return; }
   if(click){ const B=tmBtns(); for(let i=0;i<2;i++) if(hit(B[i].x,B[i].y,B[i].w,B[i].h)){ click=null; tmAnswer(i===0); return; } } }

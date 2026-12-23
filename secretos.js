@@ -15,15 +15,17 @@ const SEC_W=440, SEC_SH=96, SEC_CR=46, SEC_H=184;
   {id:'dorado',name:'Skin: zorro dorado',   desc:'Puesta en el Volcán, no te hacen daño.',     kind:'skin', filter:'hue-rotate(14deg) saturate(1.7) brightness(1.18)', from:'volcan'},
   {id:'tinta', name:'Skin: zorro de tinta', desc:'Puesta en el Castillo, no te hacen daño.', kind:'skin', filter:'grayscale(1) contrast(1.15) brightness(0.95)', from:'castillo'},
   {id:'cristal',name:'Skin: zorro de cristal', desc:'Puesta en la Gruta, no te hacen daño.', kind:'skin', filter:'hue-rotate(248deg) saturate(1.25) brightness(1.08)', from:'gruta'},
-  {id:'c_perla', name:'Chispa: perla',  desc:'Puesta en el Lago, no te hacen daño.', kind:'cskin', filter:'saturate(0.15) brightness(1.3)', from:'lago'},
-  {id:'c_aurora',name:'Chispa: aurora', desc:'Puesta en la Cumbre, no te hacen daño.', kind:'cskin', filter:'hue-rotate(215deg) saturate(1.3)', from:'cumbre'}
+  {id:'c_perla', name:'Chispa: perla',  desc:'Puesta en el Lago, el aire te dura el doble.', kind:'cskin', filter:'saturate(0.15) brightness(1.3)', from:'lago'},
+  {id:'c_aurora',name:'Chispa: aurora', desc:'Puesta en la Cumbre, no resbalas y el viento empuja la mitad.', kind:'cskin', filter:'hue-rotate(215deg) saturate(1.3)', from:'cumbre'}
 ].forEach(it=>{ it.price=0; it.secret=true; SHOP.push(it); if(it.kind==='skin') SKINF[it.id]=it.filter; else CSKINF[it.id]=it.filter; });
 if(typeof SMAP!=='undefined') for(const w in SEC) if(SMAP[w]) SMAP[w].z.push(['cueva',SEC[w].x,'Cueva del suelo agrietado',(w==='lago'?'Lanza el torpedo (R) contra':'Da un culetazo (↓ en el aire) sobre')+' la losa agrietada del suelo. Abajo espera un cofre con una skin que no se vende.']);
 
 /* La cueva solo se abre con el mundo ya superado (así tiene mérito). En la versión de prueba está siempre activa para poder revisarla. */
 function secActive(){ return !!(window.NILO_PRUEBA || (save.orbs&&save.orbs[L.world])); }
 /* La skin secreta de un mundo, puesta en ese mundo, evita los golpes de bichos y trampas (las caídas siguen contando). */
-function secShield(){ const D=L&&L.id!=='hub'&&SEC[L.world]; if(!D) return false; return D.prize.kind==='skin'? save.skin===D.prize.id : save.cskin===D.prize.id; }
+function secShield(){ const D=L&&L.id!=='hub'&&SEC[L.world]; if(!D) return false; return D.prize.kind==='skin' && save.skin===D.prize.id; }
+/* Las Chispas secretas no repiten la protección del zorro: dan una ayuda propia de su mundo (Jero, 23/12). */
+function chPerk(w){ const D=L&&L.id!=='hub'&&L.world===w&&SEC[w]; return !!(D && D.prize.kind==='cskin' && save.cskin===D.prize.id); }
 function secPlace(){ const D=L&&SEC[L.world]; if(!D||!L.solids) return; const x0=D.x, x1=D.x+SEC_W;
   const S=L.solids.find(s=>!s.kind && s.h>=300 && s.x<=x0-40 && s.x+s.w>=x1+40); if(!S) return; const G=S.y, sx=x0+SEC_W/2-SEC_SH/2, fy=G+SEC_CR+SEC_H;
   L.solids.splice(L.solids.indexOf(S),1);

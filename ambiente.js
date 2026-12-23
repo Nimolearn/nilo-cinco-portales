@@ -37,3 +37,7 @@ function volSet(k,v){ save[k]=Math.max(0,Math.min(10,v)); persist(); volApply();
 
 // Voz de Nilo al empezar a planear ("¡Wii!"), como mucho una vez cada 2 s.
 { const upW=update; let was=false, last=-9; update=function(dt){ upW(dt); const gl=scene==='play' && !!P.gliding; if(gl && !was && gt-last>2){ last=gt; Sfx.play('wii'); } was=gl; }; }
+
+// Contrarreloj: cada mundo tiene su propia música de carrera (assets/music_contra_<mundo>.mp3). Solo suena con el reloj puesto.
+{ const CONTRA={}; for(const w of ['bosque','lago','volcan','cumbre','gruta','castillo']){ try{ fetch('assets/music_contra_'+w+'.mp3',{method:'HEAD'}).then(r=>{ if(r.ok){ Sfx.addFile('contra_'+w,'assets/music_contra_'+w+'.mp3'); CONTRA[w]=true; } }).catch(()=>{}); }catch(e){} }
+  const om=Sfx.music; Sfx.music=function(n){ if(typeof run!=='undefined' && run && run.timed && L && L.id!=='hub' && n===(L.music||'forest') && CONTRA[L.world]) n='contra_'+L.world; return om.call(Sfx,n); }; }

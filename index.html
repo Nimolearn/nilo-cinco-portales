@@ -234,7 +234,7 @@ const Sfx = (()=>{
   const MON_AS={fbat:'bat',gbat:'bat',sbat:'bat',sala:'ember',hop:'bolin',mole:'topo',slide:'pingu',flutter:'bat',hang:'bat'};
   const BOSSV={bosque:[150,'sawtooth',900,9],lago:[125,'sine',1400,7],volcan:[82,'sawtooth',520,15],cumbre:[105,'triangle',1100,6],gruta:[135,'sawtooth',600,22],castillo:[175,'square',700,5]};
   /* Sonidos grabados: assets/sfx/lista.json nombra los mp3 que hay. El que exista sustituye (o acompaña) al de código; el que falte, suena el de código. */
-  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',puf:'nilo_fuego',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',fall:'nilo_caida'};
+  const REC={}; const REC_ON={jump:'nilo_salto',dj:'nilo_doble',spin:'nilo_giro',rollS:'nilo_rueda',wii:'nilo_planea',hurt:'nilo_ay',ok:'nilo_gana'}, REC_SWAP={fwoomp:'fuego_llama',hiss:'serpiente',spring:'boing',fall:'nilo_caida'};
   try{ fetch('assets/sfx/lista.json').then(r=>r.ok?r.json():[]).then(l=>{ for(const n of l){ const a=new Audio('assets/sfx/'+n+'.mp3'); a.preload='auto'; a.addEventListener('canplaythrough',()=>{ REC[n]=a; },{once:true}); } }).catch(()=>{}); }catch(e){}
   function rec(n,vol=1){ const a=REC[n]; if(!a) return false; if(muted) return true; try{ const c=a.cloneNode(); c.volume=Math.max(0,Math.min(1,0.75*sVol*vol)); c.play().catch(()=>{}); }catch(e){} return true; }
   const monT={};
@@ -677,13 +677,13 @@ function updatePlayer(dt){
     if(pressed.fire && !(P.charge>0)){ if(P.ammo<=0){ floatText(P.x+P.w/2,P.y-30,'Sin energía: recoge orbes azules',C.cream); Sfx.play('ko'); } else if(P.fireCd<=0){ P.charge=0.001; P.chargeFull=false; } }
     if(P.charge>0){ if(keys.fire && P.rolling<=0){ P.charge+=dt; const full=P.charge>=0.65 && P.ammo>=2 && upLv('fire')>=2; if(P.charge>0.15){ if(P.onGround) P.vx*=0.86; const hx=P.x+P.w/2+P.face*34, hy=P.y+P.h/2-8, a=rnd(0,6.28), d=rnd(30,60); parts.push({x:hx+Math.cos(a)*d,y:hy+Math.sin(a)*d,vx:-Math.cos(a)*d*4,vy:-Math.sin(a)*d*4,life:0.22,max:0.22,color:full?'#BFEFFF':'#FFC93C',size:rnd(3,6),grav:0}); }
         if(full && !P.chargeFull){ P.chargeFull=true; Sfx.play('check'); } }
-      else { const big=P.charge>=0.65 && P.ammo>=2 && upLv('fire')>=2; P.ammo-=big?2:1; Sfx.play('puf'); P.charge=0; P.fireCd=big?0.6:0.4; P.fireT=0.3;
+      else { const big=P.charge>=0.65 && P.ammo>=2 && upLv('fire')>=2; P.ammo-=big?2:1; P.charge=0; P.fireCd=big?0.6:0.4; P.fireT=0.3;
         { const f2=upLv('fire')>=3; (L.fire=L.fire||[]).push({x:P.x+P.w/2+P.face*34,y:P.y+P.h/2-8,vx:P.face*(big?620:760),t:0,big,pierce:f2&&!big,r:big?(f2?58:46):(f2?36:26),life:big?(f2?2.0:1.7):(f2?1.15:0.9)}); } Sfx.play(big?'slam':'spring'); P.sx=big?1.25:1.12; if(big){ addShake(7); P.vx-=P.face*240; } } } }
   else if(pressed.fire && !save.up.fire && L.id!=='hub' && !P.cartOn){ floatText(P.x+P.w/2,P.y-30,'Compra el Escupefuego en la forja',C.cream); }
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0 && !P.cartOn){ P.rolling=PHYS.rollT; P.vx=P.face*PHYS.roll; Sfx.play('rollS'); if(P.onGround) dust(P.x+P.w/2,P.y+P.h,P.face); }
   if(P.rolling>0){ P.rolling-=dt; P.vx = P.face*PHYS.roll*(0.6+0.4*(P.rolling/PHYS.rollT)); if(P.rolling<=0) P.rollCd=PHYS.rollCd; if(Math.random()<0.5) parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10+rnd(-10,10),vx:-P.face*60,vy:0,life:0.25,max:0.25,color:'#fff',size:4,grav:0}); }
   else {
-    const icy = P.onGround && L.ice && !(P.standOn&&P.standOn.noIce) && !(P.grace>0); const acc = (P.onGround?PHYS.acc:PHYS.air)*(icy?(pw('grip')?0.7:0.3):1);
+    const icy = P.onGround && L.ice && !(P.standOn&&P.standOn.noIce) && !(P.grace>0) && !(typeof chPerk==='function'&&chPerk('cumbre')); const acc = (P.onGround?PHYS.acc:PHYS.air)*(icy?(pw('grip')?0.7:0.3):1);
     const vmax = P.cartOn?430:(P.crouch?120:PHYS.run*(P.sprint?[1,1.2,1.35,1.5][upLv('run')]:1)); if(P.pound) P.vx=0; else if(dir){ P.vx += dir*acc*dt; P.vx=clamp(P.vx,-vmax,vmax); P.face=dir; }
     else { const f=PHYS.fric*dt*(P.onGround?(icy?0.07:1):0.4); if(Math.abs(P.vx)<=f) P.vx=0; else P.vx-=Math.sign(P.vx)*f; }
   }
