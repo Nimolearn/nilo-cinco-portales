@@ -10,7 +10,8 @@ const DAILY_KINDS=[
 function dailyDay(){ const d=new Date(); return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000); }
 function dailyNow(){ const day=dailyDay(); const open=WORLD_ORDER.filter(w=>portalOpen(w)); const w=open[day%open.length]||'bosque'; const K=DAILY_KINDS[(day*7+3)%DAILY_KINDS.length];
   if(!save.daily||save.daily.day!==day) save.daily={day,done:false}; return {day,w,K,text:K.t(WORLDS[w].name),done:save.daily.done}; }
-function dailyDraw(){ if(!L||L.id!=='hub'||scene!=='play') return; const D=dailyNow(); g.save(); g.font=`800 16px ${FONT_T}`; const t=(D.done?'Reto de hoy conseguido  ✓':'Reto de hoy: '+D.text+'  ·  +'+DAILY_GEMS+' gemas'), w=Math.min(760,g.measureText(t).width+56), x=14, y=H-54;
+function dailyDraw(){ return;   /* el reto de hoy lo cuenta Don Queso en el Mercado (C) */
+  if(!L||L.id!=='hub'||scene!=='play') return; const D=dailyNow(); g.save(); g.font=`800 16px ${FONT_T}`; const t=(D.done?'Reto de hoy conseguido  ✓':'Reto de hoy: '+D.text+'  ·  +'+DAILY_GEMS+' gemas'), w=Math.min(760,g.measureText(t).width+56), x=14, y=H-54;
   drawPlank(x,y,w,40); outlined(t,x+w/2,y+20,16,D.done?'#BFF5C9':'#FFF6DE','#3B2416','center',4); g.restore(); }
 // ---- contrarreloj a elección ----
 // La primera vez que juegas un mundo no hay reloj. Cuando ya lo has superado y vuelves a entrar, el juego pregunta

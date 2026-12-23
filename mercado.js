@@ -35,6 +35,7 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   m.archNear=Math.abs(px-MER_ARCH)<70;
   if(m.say){ m.say.ch+=dt*46; m.say.life-=dt; if(m.say.life<=0) m.say=null; }
   { const n=m.npc.find(q=>q.id==='ardilla'); if(n && click && hit(n.x-90,n.y-n.h-60,180,50)){ click=null; m.say=null; m.deal={n,t:0,msg:null,sel:0}; Sfx.play('select'); return; } }
+  if(near && near.id==='raton' && pressed.fire && typeof dailyNow==='function'){ delete pressed.fire; const D=dailyNow(); near.spoke=true; Sfx.npc('raton','habla'); merSay(near, D.done?'"El reto de hoy ya lo has conseguido. ¡Bien hecho! Mañana te tendré otro."':'"Reto de hoy: '+D.text+'. Si lo logras, te llevas '+DAILY_GEMS+' gemas."'); return; }   /* C junto a Don Queso: el reto del día */
   if(near && near.id==='ardilla' && pressed.fire){ delete pressed.fire; m.say=null; m.deal={n:near,t:0,msg:null,sel:0}; Sfx.play('select'); return; }
   if(pressed.act && near){ if(m.say && m.say.n===near && !m.say.greet && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
     near.spoke=true; Sfx.npc(near.id,'habla');
@@ -62,7 +63,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   if(typeof pescaDrawBack==='function') pescaDrawBack();
   drawPlayer(); drawChispaFollow();
   if(typeof pescaDrawFront==='function') pescaDrawFront();
-  for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':(n.id==='ardilla'?(isTouch?'Toca a Piskis: tienda de mapas':'E  ·  Hablar con Piskis      C  ·  Tienda de mapas'):'E  ·  Hablar con '+n.name)); }
+  for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':(n.id==='ardilla'?(isTouch?'Toca a Piskis: tienda de mapas':'E  ·  Hablar con Piskis      C  ·  Tienda de mapas'):(n.id==='raton' && !isTouch?'E  ·  Hablar con Don Queso      C  ·  Reto de hoy':'E  ·  Hablar con '+n.name))); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
   if(m.archNear && !m.npc.some(n=>n.near)) { hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris'); if(atajosOn()) hint(MER_ARCH,332,'E  ·  Atajo: directo al Castillo'); }
   drawHUD();   /* las mismas barras de la plaza: orbes, cartas y gemas */
