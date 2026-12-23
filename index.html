@@ -363,7 +363,7 @@ function startLevel(id){
   parts=[]; rings=[]; floaters=[];
   cam.x = clamp(P.x-W*0.35,0,L.w-W); cam.y=0;
   if(WD){
-    run = {gems:0, cards:0, time:0, falls:0, secret:false, cardsGot:{}, answered:{}}; P.ammo=AMMO_MAX; P.charge=0;
+    run = {gems:0, cards:0, time:0, falls:0, secret:false, cardsGot:{}, answered:{}}; P.ammo=AMMO_MAX; P.charge=0; P.dance=0; if(typeof placeCages==='function') placeCages();
     banner = {title:'Mundo '+WD.n, sub:WD.name, t:3.2};
     Sfx.music(L.music||'forest');
     worldIntro(id);
@@ -627,7 +627,7 @@ function breakCrate(c){
 
 function collectGem(x,y){ run && run.gems++; if(run) run.gemPulse=1; Sfx.play('gem'); burst(x,y,6,C.sun,160,0.35,4,0); }
 
-function updateWorld(dt){
+function updateWorld(dt){ if(typeof updateCages==='function') updateCages(dt);
   const pb = {x:P.x,y:P.y,w:P.w,h:P.h};
   const pc = {x:P.x+P.w/2,y:P.y+P.h/2};
   // gemas
@@ -781,7 +781,7 @@ function bossPhaseEnd(){
 function finishWorld(){
   Sfx.play('win'); addShake(10);
   const wk = L.world||'bosque'; const prevBest = save.best[wk];
-  const res = {gems:run.gems,total:L.totalGems,cards:Object.keys(run.cardsGot).length,time:run.time,falls:run.falls,secret:run.secret};
+  const res = {gems:run.gems,total:L.totalGems,cards:Object.keys(run.cardsGot).length,time:run.time,falls:run.falls,secret:run.secret,cages:(typeof cagesCount==='function'?cagesCount(L.world||'bosque'):0)};
   res.power=grantPower(wk); res.powerNew=!!res.power; if(!res.power && typeof POWERS!=='undefined') res.power=POWERS[wk]||null; save.orbs[wk]=true; save.wallet=(save.wallet||0)+run.gems; res.banked=run.gems;
   if(!prevBest || res.gems>prevBest.gems || (res.gems===prevBest.gems && res.time<prevBest.time)) save.best[wk]={gems:res.gems,time:res.time,cards:res.cards};
   persist();
@@ -1123,6 +1123,7 @@ function drawPlayer(){
   P.capeK=lerp(P.capeK||0,P.gliding?1:0,0.25);
   let hh2=0; const plain=!P.swim && P.rolling<=0 && !(P.spin>0) && !P.pound && !(P.inv>1.0);
   if(P.gliding && !P.swim && ok(IMG.nilo_glide)){ fr=(P.capeSup&&ok(IMG.nilo_glide2))?'nilo_glide2':'nilo_glide'; hh2=150; rot=P.face*Math.sin(gt*5)*0.06; bob=Math.sin(gt*6)*2; }
+  else if(plain && P.dance>0 && ok(IMG.nilo_dance)){ fr=(Math.sin(gt*7)>0||!ok(IMG.nilo_win))?'nilo_dance':'nilo_win'; hh2=104; rot=Math.sin(gt*9)*0.10; bob=Math.abs(Math.sin(gt*9))*16; }
   else if(plain && (P.fireT>0||P.charge>0.15) && ok(IMG.nilo_fire)){ fr='nilo_fire'; hh2=92; rot=0; }
   if(P.capeK>0.05 && !P.swim && !hh2){ const k=P.capeK, f=P.face, nx=cx-f*4, ny=foot-bob-58, wv=Math.sin(gt*9)*5, wv2=Math.sin(gt*7+1)*4; g.save(); g.lineJoin='round'; g.globalAlpha=Math.min(1,k*1.4);
     g.beginPath(); g.moveTo(nx,ny); g.bezierCurveTo(nx-f*20*k,ny-46*k, nx-f*58*k,ny-60*k+wv, nx-f*86*k,ny-34*k+wv2);
@@ -1335,7 +1336,7 @@ function drawHUDArt(){
   for(let i=0;i<P.maxHearts;i++){ const full=i<P.hearts; const im=full?IMG.hud_heart:IMG.hud_heart_empty; const pul= full&&i===P.hearts-1 ? 1+Math.max(0,Math.sin(gt*5))*0.06 : 1; const sz=50*pul; g.drawImage(im,40+i*54-sz/2,46-sz/2,sz,sz*im.naturalHeight/im.naturalWidth); }
   // gemas
   const ox=(P.maxHearts-3)*54;
-  hudFrame(190+ox,10,200,74); { const gs=1+(run.gemPulse||0)*0.25; g.drawImage(IMG.hud_gem,214+ox-13*gs,47-20*gs,26*gs,40*gs); } hudNum(`${run.gems}/${L.totalGems}`,244+ox,49); drawStreakHUD(206+ox,88);
+  hudFrame(190+ox,10,200,74); { const gs=1+(run.gemPulse||0)*0.25; g.drawImage(IMG.hud_gem,214+ox-13*gs,47-20*gs,26*gs,40*gs); } hudNum(`${run.gems}/${L.totalGems}`,244+ox,49); if(typeof drawCageHUD==='function') drawCageHUD(416+ox,92); drawStreakHUD(206+ox,88);
   // cartas
   hudFrame(400+ox,10,170,74); g.drawImage(IMG.hud_card,424+ox,22,38,50); hudNum(`${Object.keys(run.cardsGot).length}/8`,472+ox,49);
   if(save.up.fire){ const n=P.ammo===undefined?AMMO_MAX:P.ammo; for(let i=0;i<AMMO_MAX;i++){ const x=432+ox+i*22, y=100; g.fillStyle=i<n?'#9FE8FF':'#0b2a4599'; g.beginPath(); g.arc(x,y,7.5,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2; g.stroke(); if(i<n){ g.fillStyle='#fff'; g.beginPath(); g.arc(x-2,y-2,2.4,0,7); g.fill(); } } }
@@ -1374,6 +1375,7 @@ function drawWorld(){
   for(const t of L.thorns) drawThorns(t);
   for(const c of L.crates) drawCrate(c);
   for(const ch of L.chests) drawChest(ch);
+  if(typeof drawCages==='function') drawCages();
   for(const gm of L.gems) drawGem(gm);
   if(L.bridgeGems && L.cross && L.cross.bridge) for(const gm of L.bridgeGems) drawGem(gm);
   for(const p of pops){ const x=p.x-cam.x,y=p.y-cam.y; if(ok(IMG.gem)) g.drawImage(IMG.gem,x-9,y-13,18,27); else { g.fillStyle=C.sun; drawGemShape(x,y,10); } }
@@ -1553,18 +1555,23 @@ const TEMAS=[
  {t:'Minecraft Education',col:'#3DA9FC',img:'b_cumbre_happy',donde:'Bosque Brote, Cumbre Helada y Castillo Gris',intro:'Es una versión de Minecraft pensada para clase. Trae herramientas para programar, documentar y trabajar en equipo dentro del mundo.',ideas:['El Agente es un robot que programas con bloques o Python en el Code Builder (tecla C).','Cámara y portafolio sirven para documentar lo construido.','Pizarras y PNJ dan instrucciones, enlaces o comandos.','Los bloques de borde marcan la zona de trabajo.','En multijugador alguien aloja el mundo y comparte el código. Hay hasta laboratorio de química.']}];
 function openStory(from,page=0){ storyFrom=from; storyPage=page; scene='story'; Sfx.play('select'); }
 function storyVideo(end){ const back=storyFrom, pg=storyPage; openCine(()=>{ storyFrom=back; storyPage=pg; scene='story'; }, end?CINE_END:undefined); }
-function updateStory(){ if(pressed.video||(click&&hit(20,10,226,50))){ storyVideo(false); return; } if(save.ended && click && hit(254,10,200,50)){ storyVideo(true); return; }
-  const N=TEMAS.length, prev=pressed.left||(click&&hit(BK.x-10,BK.y+BK.h/2-40,70,80)), next=pressed.right||(click&&hit(BK.x+BK.w-60,BK.y+BK.h/2-40,70,80));
-  if(prev){ storyPage=(storyPage+N)%(N+1); Sfx.play('select'); return; } if(next){ storyPage=(storyPage+1)%(N+1); Sfx.play('select'); return; }
-  if(pressed.act||pressed.jump){ if(storyPage<N){ storyPage++; Sfx.play('select'); } else { scene=storyFrom; Sfx.play('select'); } return; }
+function updateStory(){ if(pressed.video||(click&&hit(20,H-62,226,50))){ storyVideo(false); return; } if(save.ended && click && hit(254,H-62,200,50)){ storyVideo(true); return; }
+  const N=TEMAS.length, prev=pressed.left||(click&&hit(BK.x-16,BK.y+BK.h/2-45,90,90)), next=pressed.right||(click&&hit(BK.x+BK.w-74,BK.y+BK.h/2-45,90,90));
+  if(typeof albumFlip!=='undefined' && albumFlip) return;
+  if(prev){ storyPage=(storyPage+N)%(N+1); storyFlip(-1); return; } if(next){ storyPage=(storyPage+1)%(N+1); storyFlip(1); return; }
+  if(pressed.act||pressed.jump){ if(storyPage<N){ storyPage++; storyFlip(1); } else { scene=storyFrom; Sfx.play('select'); } return; }
   if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene=storyFrom; Sfx.play('select'); } }
-function storyNav(){ const my=BK.y+BK.h/2, N=TEMAS.length; g.fillStyle=C.sun; g.beginPath(); g.moveTo(BK.x+50,my-20); g.lineTo(BK.x+50,my+20); g.lineTo(BK.x+16,my); g.fill(); g.beginPath(); g.moveTo(BK.x+BK.w-50,my-20); g.lineTo(BK.x+BK.w-50,my+20); g.lineTo(BK.x+BK.w-16,my); g.fill();
+function storyFlip(d){ if(typeof albumFlip!=='undefined') albumFlip={t:0,dir:d}; Sfx.play('open'); }
+function storyTick(x,y){ g.save(); g.translate(x,y); g.fillStyle='#1b3a2a'; g.beginPath(); g.arc(0,1.5,13,0,7); g.fill(); const gr=g.createRadialGradient(-4,-5,2,0,0,12); gr.addColorStop(0,'#8BE8B8'); gr.addColorStop(1,'#2E9A62'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,11.5,0,7); g.fill();
+  g.strokeStyle='#FFF6DE'; g.lineWidth=3.4; g.lineCap='round'; g.lineJoin='round'; g.beginPath(); g.moveTo(-5.5,0.5); g.lineTo(-1.5,4.5); g.lineTo(6,-4.5); g.stroke(); g.restore(); }
+function storyLabel(t,x,y,w,h,size){ drawPlank(x,y,w,h); outlined(t,x+w/2,y+h/2,size,'#FFF6DE','#3B2416','center',5); }
+function storyNav(){ const my=BK.y+BK.h/2, N=TEMAS.length; if(typeof albumArrow==='function'){ const hl=ptr&&Math.abs(ptr.y-my)<45; albumArrow(BK.x+30,my,-1,hl&&Math.abs(ptr.x-(BK.x+30))<45); albumArrow(BK.x+BK.w-30,my,1,hl&&Math.abs(ptr.x-(BK.x+BK.w-30))<45); }
   for(let i=0;i<=N;i++){ g.fillStyle=i===storyPage?C.sun:'#ffffff55'; g.beginPath(); g.arc(W/2-(N*11)+i*22,H-38,i===storyPage?6:4,0,7); g.fill(); }
   text(storyPage<N?'◀ ▶ o ENTER para pasar página  ·  ESC para cerrar':'ENTER o ESC para cerrar',W/2,H-16,15,'#ffffffaa','center'); }
 function drawTema(k){ const T=TEMAS[k], ink='#3B2414'; let y=BKL.y+34; const lx=BKL.x+22, lw=BKL.w-34;
-  g.fillStyle=T.col; rr(lx,y-18,lw,36,16); g.fill(); text(T.t,lx+lw/2,y,21,C.ink,'center',FONT_T); y+=42;
+  storyLabel(T.t,lx,y-22,lw,46,21); y+=46;
   for(const l of wrapText(T.intro,lw,`700 16px ${FONT_B}`)){ text(l,lx,y,16,ink,'left',FONT_B,700); y+=21; } y+=10;
-  g.fillStyle='#5B3A8C'; rr(lx,y,lw,26,13); g.fill(); text('Te lo preguntarán en',lx+lw/2,y+13,14,C.cream,'center',FONT_T); y+=44;
+  storyLabel('Te lo preguntarán en',lx+20,y-2,lw-40,34,14); y+=48;
   for(const l of wrapText(T.donde,lw,`800 15px ${FONT_B}`)){ text(l,lx+lw/2,y,15,'#5B3A8C','center'); y+=19; }
   const im=IMG[T.img]; if(ok(im)){ const h=Math.min(120,BKL.y+BKL.h-y-12); if(h>60) spr(im,lx+lw/2,BKL.y+BKL.h-6+Math.sin(gt*3)*3,h); }
   const rx0=BKR.x-4, rw=BKR.w-44; y=BKR.y+30; text('Ideas clave',rx0+rw/2,y,22,'#8A3B2A','center',FONT_T); y+=38;
@@ -1575,17 +1582,19 @@ function drawStory(){
   if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,BK.x,BK.y,BK.w,BK.h);
   outlined(storyPage?`Manual de ideas · ${storyPage} de ${TEMAS.length}`:'La historia de Nilo',W/2,30,36,C.sun,C.ink,'center',7);
   g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
-  drawPlank(20,10,226,50); outlined('▶  Ver la intro  (V)',133,35,17,'#FFF6DE','#3B2416','center',5); if(save.ended){ drawPlank(254,10,200,50); outlined('▶  Ver el final',354,35,17,'#FFF6DE','#3B2416','center',5); }
-  if(storyPage>0){ drawTema(storyPage-1); storyNav(); return; }
+  drawPlank(20,H-62,226,50); outlined('▶  Ver la intro  (V)',133,H-37,17,'#FFF6DE','#3B2416','center',5); if(save.ended){ drawPlank(254,H-62,200,50); outlined('▶  Ver el final',354,H-37,17,'#FFF6DE','#3B2416','center',5); }
+  if(typeof albumFlip!=='undefined' && albumFlip){ const half=albumFlip.t<0.5; if(half){ drawAlbumFlip(); storyNav(); return; } }
+  if(storyPage>0){ drawTema(storyPage-1); if(typeof drawAlbumFlip==='function') drawAlbumFlip(); storyNav(); return; }
   const ink='#3B2414'; let y=BKL.y+30; const lx=BKL.x+22, lw=BKL.w-34;
   text('Qué ha pasado',lx+lw/2,y,22,'#8A3B2A','center',FONT_T); y+=30;
   for(const para of ['El Sr. Aburrido ha convertido las clases en fichas grises: sin juego, sin color y sin preguntas.','Se llevó los cinco Orbes de idea y los escondió tras los portales, con sus guardianes vueltos grises y gruñones.','Nilo y Chispa cruzan cada portal, liberan al guardián y traen el orbe a la plaza. Cada orbe abre el portal siguiente y da un poder nuevo.','Con los cinco se abre el Castillo Gris.']){ for(const l of wrapText(para,lw,`700 15px ${FONT_B}`)){ text(l,lx,y,15,ink,'left',FONT_B,700); y+=19; } y+=8; }
-  g.fillStyle='#5B3A8C'; rr(lx,y+2,lw,26,13); g.fill(); text('Ahora te toca',lx+lw/2,y+15,15,C.cream,'center',FONT_T); y+=42;
+  storyLabel('Ahora te toca',lx+20,y-2,lw-40,34,15); y+=46;
   for(const l of wrapText(storyNext(),lw,`800 15px ${FONT_B}`)){ text(l,lx,y,15,'#5B3A8C','left'); y+=19; }
   const rx0=BKR.x-4, rw=BKR.w-44; y=BKR.y+30; text('Los orbes de idea',rx0+rw/2,y,22,'#8A3B2A','center',FONT_T); y+=40;
   for(const w of WORLD_ORDER){ const got=!!save.orbs[w]; if(ok(IMG.orb)){ g.globalAlpha=got?1:0.28; g.drawImage(IMG.orb,rx0,y-16,32,32); g.globalAlpha=1; }
     text(`${WORLDS[w].n}. ${WORLDS[w].name}`,rx0+42,y-8,17,got?ink:'#8c7a66','left',FONT_T); text('Orbe de '+WORLDS[w].orb+(got?'':' · por recuperar'),rx0+42,y+11,13,got?'#2E7D4F':'#9a8a78','left',FONT_B,700);
-    if(got) outlined('✓',rx0+rw-12,y,24,'#5BD6A0','#1b3a2a','center',5); y+=54; }
+    if(got) storyTick(rx0+rw-14,y); y+=54; }
+  if(typeof drawAlbumFlip==='function') drawAlbumFlip();
   storyNav();
 }
 function drawAlbum(){
@@ -1614,9 +1623,9 @@ function drawResults(){
   if(ok(IMG.nilo_win)) spr(IMG.nilo_win,150,470-Math.abs(Math.sin(gt*4))*26,210);
   outlined(WORLDS[r.world].done||'¡Bosque Brote recuperado!',W/2,90,54,C.sun,C.ink);
   text(WORLDS[r.world].doneSub||'La Gran Zarza vuelve a florecer y el primer Orbe de idea ilumina la plaza.',W/2,150,20,C.cream,'center'); if(r.power) drawPowerNote(r.power);
-  const rows=[['Gemas',`${r.gems} / ${r.total}`,r.gems/r.total],['Cartas del álbum',`${r.cards} / 8`,r.cards/8],['Tiempo',fmtTime(r.time),null],['Caídas',String(r.falls),null],['Zona secreta',r.secret?'Encontrada':'Sin descubrir',r.secret?1:0]];
-  rows.forEach((row,i)=>{ const y=186+i*64; g.fillStyle='#2B2680'; rr(300,y,680,56,16); g.fill(); text(row[0],330,y+28,24,C.cream,'left',FONT_T); text(row[1],950,y+28,26,C.sun,'right',FONT_T);
-    if(row[2]!==null){ g.fillStyle='#ffffff22'; rr(560,y+22,220,12,6); g.fill(); g.fillStyle=C.mint; rr(560,y+22,220*row[2],12,6); g.fill(); } });
+  const rows=[['Gemas',`${r.gems} / ${r.total}`,r.gems/r.total],['Cartas del álbum',`${r.cards} / 8`,r.cards/8],['Tiempo',fmtTime(r.time),null],['Caídas',String(r.falls),null],['Zona secreta',r.secret?'Encontrada':'Sin descubrir',r.secret?1:0],['Chispitas liberadas',`${r.cages||0} / 3`,(r.cages||0)/3]];
+  rows.forEach((row,i)=>{ const y=184+i*54; g.fillStyle='#2B2680'; rr(300,y,680,48,14); g.fill(); text(row[0],330,y+24,22,C.cream,'left',FONT_T); text(row[1],950,y+24,24,C.sun,'right',FONT_T);
+    if(row[2]!==null){ g.fillStyle='#ffffff22'; rr(590,y+18,200,12,6); g.fill(); g.fillStyle=C.mint; rr(590,y+18,200*row[2],12,6); g.fill(); } });
   const stars = (r.gems/r.total>=0.8?1:0) + (r.cards>=6?1:0) + (r.secret?1:0);
   for(let i=0;i<3;i++){ drawStar(560+i*80,548+(i<stars?Math.sin(gt*3+i)*3:0),30,i>=stars); }
   socBtn(240,600,390,64,'Repaso jugable (opcional) ★',false,false); socBtn(650,600,390,64,'Volver a la plaza ▸',true,true);
@@ -1701,5 +1710,6 @@ window.__globia = {get scene(){return scene;}, get P(){return P;}, get L(){retur
 <script src="mina.js"></script>
 <script src="castillo2.js"></script>
 <script src="mercado.js"></script>
+<script src="chispitas.js"></script>
 </body>
 </html>

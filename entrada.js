@@ -59,6 +59,7 @@ function updateCine(dt){ const t0=cine.t; cine.t += dt; (cine.sc[cine.i].fx||[])
   const v=cine.voice; if(v && cine.vc.cues && !v.paused && !v.ended && v.currentTime>0){ const c=cine.vc.cues, ct=v.currentTime; let k=0; while(k+1<c.length && ct>=c[k+1]) k++; k=Math.min(k,cine.sc.length-1); if(k>cine.i){ cine.i=k; } if(k===cine.i) cine.t=Math.max(0,ct-c[k]); return; }
   if(v && v.ended){ if(cine.t>=cineDur(cine.i)+0.6 || cine.i>=cine.sc.length-1 && (cine.endT=(cine.endT||0)+dt)>0.8) closeCine(); return; }
   if(cine.t >= cineDur(cine.i)) cineNext(); }
+function cineVec(id,pose,x,y,h,flip){ const im=IMG[id+'_'+pose], b=IMG[id]; if(ok(im)) spr(im,x,y,h,flip); else if(ok(b)) spr(b,x,y,h,flip); }
 function cineBG(im, z, px){ if(!ok(im)){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); return; } const s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z, w=im.naturalWidth*s, h=im.naturalHeight*s; g.drawImage(im,(W-w)/2+px,(H-h)/2,w,h); }
 function cineGrey(a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.globalCompositeOperation='saturation'; g.fillStyle='#777'; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; g.globalAlpha=a*0.35; g.fillStyle='#3a3a48'; g.fillRect(0,0,W,H); g.restore(); }
 function cineOrb(x,y,r,col,a){ g.save(); g.globalAlpha=a; const gl=g.createRadialGradient(x,y,2,x,y,r*2.2); gl.addColorStop(0,col+'cc'); gl.addColorStop(1,col+'00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,r*2.2,0,7); g.fill();
@@ -73,7 +74,7 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
   if(sc.k==='reino'){ cineBG(IMG.plaza,z,-u*20);
     g.save(); g.translate(W/2,150); for(let i=0;i<10;i++){ g.rotate(Math.PI/5); g.fillStyle='#FFF3B022'; g.beginPath(); g.moveTo(0,0); g.arc(0,0,900,gt*0.12,gt*0.12+0.2); g.closePath(); g.fill(); } g.restore();
     if(ok(IMG.vera)) spr(npcImg('vera','happy'),300,G+hop(1,16),npcH('vera','happy',175)); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),1000,G+hop(2,14),npcH('bombo','happy',190));
-    if(ok(IMG.bud)){ spr(IMG.bud,470,G+hop(3,22),70); spr(IMG.bud,860,G+hop(4,22),70,true); }
+    cineVec('raton','happy',470,G+hop(3,20),150,false); cineVec('ardilla','happy',850,G+hop(4,22),132,true);
     ORB_NAMES.forEach((n,i)=>{ const k=clamp((t-0.6-i*0.45)/0.45,0,1), pop=k<1?Math.sin(k*Math.PI)*0.6+k:1, x=250+i*195, y=250-Math.sin(i/4*Math.PI)*70+Math.sin(gt*2+i)*8; if(k<=0) return; cineOrb(x,y,34*pop,ORB_COLS[i],1);
       for(let p=0;p<8;p++){ const a=p*Math.PI/4+i, r=40+k*70; g.fillStyle=ORB_COLS[i]; g.globalAlpha=(1-k)*0.9; g.fillRect(x+Math.cos(a)*r-3,y+Math.sin(a)*r-3,7,7); } g.globalAlpha=k; outlined(n,x,y+62,22,C.cream,C.ink); g.globalAlpha=1; });
     if(ok(IMG.chispa)) spr(IMG.chispa,640+Math.cos(gt*1.3)*420,330+Math.sin(gt*2.6)*60,100,Math.sin(gt*1.3)>0);
@@ -81,7 +82,8 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
   else if(sc.k==='gris'){ cineBG(IMG.plaza,z,u*20); const dark=clamp((t-0.95)/0.5,0,1), grey=clamp((t-3.3)/1.4,0,1);
     { const fear=t>1.0&&t<=3.6, sadp=t>3.6, pose=sadp?'sad':fear?'scared':'happy', jump=fear?-Math.max(0,1-(t-1.0)/0.35)*46:0, tr=fear?Math.sin(gt*46)*2.5:0, dr=sadp?1-ease((t-3.6)/0.8)*0.05:1;
       if(ok(IMG.vera)) spr(npcImg('vera',pose),(fear?270:300)+tr,G+jump+(pose==='happy'?hop(1,16):0),npcH('vera',pose,175)*dr);
-      if(ok(IMG.bombo)) spr(npcImg('bombo',pose),(fear?1040:1000)-tr,G+jump*0.7+(pose==='happy'?hop(2,14):0),npcH('bombo',pose,190)*dr,sadp); }
+      if(ok(IMG.bombo)) spr(npcImg('bombo',pose),(fear?1040:1000)-tr,G+jump*0.7+(pose==='happy'?hop(2,14):0),npcH('bombo',pose,190)*dr,sadp);
+      cineVec('raton',pose,(fear?450:470)+tr,G+jump*0.8+(pose==='happy'?hop(3,20):0),150*dr,false); cineVec('ardilla',pose,(fear?872:850)-tr,G+jump*0.9+(pose==='happy'?hop(4,22):0),132*dr,true); }
     cineGrey(grey); g.fillStyle='#0c0a26'; g.globalAlpha=dark*0.55; g.fillRect(0,0,W,H); g.globalAlpha=1;
     // nubarrones que entran
     for(let i=0;i<7;i++){ const cx=i*210+Math.sin(gt*0.7+i)*30, cy=40+dark*90+Math.sin(i*1.7)*22; g.fillStyle='#2a2838'; g.globalAlpha=dark*0.92; g.beginPath(); g.ellipse(cx,cy,190,74,0,0,7); g.ellipse(cx+90,cy+30,150,60,0,0,7); g.fill(); } g.globalAlpha=1;
@@ -118,7 +120,7 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
   else if(sc.k==='color'){ cineBG(IMG.plaza,z,0); const b=i=>Math.abs(Math.sin(gt*5+i))*-20; cineGrey(1-clamp(t/1.4,0,1));
     drawConfetti(60);
     if(ok(IMG.vera)) spr(npcImg('vera','happy'),330,G+b(1),npcH('vera','happy',190)); if(ok(IMG.nilo_idle)) spr((ok(IMG.nilo_dance)?IMG.nilo_dance:IMG.nilo_idle),560,G+b(0),190);
-    if(ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,790,G-20+b(2),240); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),1010,G+b(3),npcH('bombo','happy',210)); if(ok(IMG.chispa)) spr(IMG.chispa,660,300+Math.sin(gt*3)*10,100);
+    if(ok(IMG.b_castillo_happy)) spr(IMG.b_castillo_happy,790,G-20+b(2),240); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),1010,G+b(3),npcH('bombo','happy',210)); if(ok(IMG.chispa)) spr(IMG.chispa,660,300+Math.sin(gt*3)*10,100); cineVec('raton','happy',190,G+b(4),140,false); cineVec('ardilla','happy',1150,G+b(5),124,true);
     ORB_COLS.concat('#FFD23F').forEach((c,i)=>{ const a=gt*1.2+i*Math.PI/3; cineOrb(640+Math.cos(a)*250,190+Math.sin(a)*50,24,c,clamp(t-0.3*i,0,1)); }); cineFlash(t,0.05,0.6); }
   else if(sc.k==='stats'){ cineBG(IMG.plaza,z,0); g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); const r=socRecord(), p=save.profile||{name:'Nilo',badge:0,country:0};
     g.fillStyle='#2B2680'; rr(290,130,700,380,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=5; rr(290,130,700,380,28); g.stroke();
@@ -132,6 +134,7 @@ function drawCine(){ const sc=cine.sc[cine.i], t=cine.t, d=cineDur(cine.i), u=cl
     outlined('?',W/2,150+Math.sin(gt*3)*6,70,C.sun,C.ink); }
   else { cineBG(IMG.plaza,z,0); g.fillStyle='#120f3340'; g.fillRect(0,0,W,H); const im=IMG.logo, land=t>=0.55, drop=land?1:Math.pow(clamp(t/0.55,0,1),2), jb=i=>land ? -Math.max(0,Math.sin((t-0.55)*7-i*0.5))*Math.exp(-(t-0.55)*1.1)*70 - Math.abs(Math.sin(gt*4+i))*(END?12:5) : 0;
     if(ok(IMG.vera)) spr(npcImg('vera','happy'),380,G+jb(1),npcH('vera','happy',170)); if(ok(IMG.bombo)) spr(npcImg('bombo','happy'),905,G+jb(2),npcH('bombo','happy',185));
+    cineVec('raton','happy',250,G+jb(3),135,false); cineVec('ardilla','happy',1040,G+jb(4),120,true);
     const nl=(END && ok(IMG.nilo_win)) ? IMG.nilo_win : (ok(IMG.nilo_win2)?IMG.nilo_win2:IMG.nilo_idle); if(ok(nl)) spr(nl,640,G+jb(0),185); if(ok(IMG.chispa)) spr(IMG.chispa,760,430+Math.sin(gt*3)*8,80);
     if(ok(im)){ const sq=land?1+Math.sin((t-0.55)*16)*Math.exp(-(t-0.55)*6)*0.12:1, h=250*sq, w=250*im.naturalWidth/im.naturalHeight*(2-sq); g.drawImage(im,W/2-w/2,-320+(340+320)*drop-h,w,h); }
     if(land){ const k=clamp((t-0.55)/0.5,0,1); g.strokeStyle='#FFE9A8'; g.globalAlpha=1-k; g.lineWidth=10*(1-k)+1; g.beginPath(); g.ellipse(W/2,300,120+k*620,40+k*200,0,0,7); g.stroke(); g.globalAlpha=1;

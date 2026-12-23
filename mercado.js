@@ -1,5 +1,5 @@
 // mercado.js: segunda pantalla de la plaza. Calle del mercado con la forja de Bombo, vecinos que hablan y, al fondo, el portón del Castillo Gris.
-loadImgs(['raton','raton_talk','raton_happy','ardilla','ardilla_talk','ardilla_happy']); loadImgs(['bg_mercado'],'jpg');
+loadImgs(['raton','raton_talk','raton_happy','ardilla','ardilla_talk','ardilla_happy','raton_scared','raton_sad','ardilla_scared','ardilla_sad']); loadImgs(['bg_mercado'],'jpg');
 let merc=null;
 const MER_FY=652, MER_ARCH=1118;
 const MER_NPC=[

@@ -15,7 +15,7 @@ function salaAwake(i){ return !!(save.knights && save.knights[SALA_KEYS[i]]); }
 function salaAll(){ return SALA_KEYS.every((k,i)=>salaAwake(i)); }
 function startSala(phase){ save.knights=save.knights||{};
   sala={phase:phase||'hall', t:0, parts:[], g:SALA_KEYS.map((k,i)=>({st:salaAwake(i)?2:0,t:9,said:0})), door:salaAll()?1:0, doorT:0, msg:null, shake:0, flash:0.6, clouds:null, orbit:0, fade:0};
-  scene='sala'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(90,SALA_FY-P.h); P.face=1; cam.x=0; cam.y=0; salaZero();
+  scene='sala'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(170,SALA_FY-P.h); P.face=1; cam.x=0; cam.y=0; salaZero();
   if(sala.phase==='nubes') salaClouds(); }
 function salaZero(){ P.swim=false; P.gliding=false; P.pound=false; P.spin=0; P.flipT=0; P.fireT=0; P.charge=0; P.inv=0; P.cartOn=false; }
 function salaCanFly(){ return !!(save.ended || save.cloudsDone); }
@@ -81,7 +81,7 @@ function updateNubes(dt){ const s=sala; const prevFeet=P.y+P.h; const std=s.stan
 
 // ---------------- dibujo ----------------
 function drawSala(){ const s=sala; g.save(); if(s.shake) g.translate(rnd(-s.shake,s.shake),rnd(-s.shake,s.shake)*0.6);
-  if(s.phase==='hall') drawHall(); else drawNubes();
+  if(s.phase==='hall'){ drawHall(); if(typeof merPost==='function'){ g.save(); g.translate(66-cam.x,SALA_FY-10-cam.y); g.scale(0.8,0.8); merPost(0,0,'Mercado',-1); g.restore(); } } else drawNubes();
   for(const p of s.parts){ g.globalAlpha=clamp(p.life/p.max*1.4,0,1); g.fillStyle=p.col; g.beginPath(); g.arc(p.x-cam.x,p.y-cam.y,p.s,0,7); g.fill(); } g.globalAlpha=1;
   g.restore();
   // rótulo y ayuda
