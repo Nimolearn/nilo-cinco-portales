@@ -8,7 +8,7 @@
 loadImgs(['lago_spring','volcan_spring','cumbre_spring','gruta_spring','castillo_spring','liana','ui_scroll_lago','ui_scroll_volcan','ui_scroll_cumbre','ui_scroll_gruta','ui_scroll_castillo']);
 // [x, y del suelo, alto del dibujo]
 const SPRINGS_W = {
-  lago:[[160,-470]], volcan:[[1850,600]], cumbre:[[430,600],[1400,150],[3020,600]],
+  lago:[[160,-470]], volcan:[[1850,600]], cumbre:[[430,600],[1195,600,1520],[1400,150],[3020,600]],   /* el de 1195 sube a la repisa de hielo de la jaula: antes no se veía cómo llegar */
   gruta:[[420,600],[2670,600]], castillo:[[410,600],[1190,600]] };
 const SPRING_H = { lago:56, volcan:80, cumbre:56, gruta:86, castillo:100 };
 // [x del ancla, y del suelo de debajo]
@@ -16,7 +16,7 @@ const LIANAS = { bosque:[[1310,600],[2080,600],[5780,600],[6470,600]], gruta:[[2
 const LIA = { len:440, up:640, max:0.86 };
 function placeSaltos(){ if(!L||!L.world) return; let extra=0;
   const S=SPRINGS_W[L.world]; if(S && ok(IMG[L.world+'_spring'])){ const hh=SPRING_H[L.world];
-    S.forEach(s=>{ L.springs.push({x:s[0]-26,y:s[1]-hh+8,w:52,h:hh-8,t:0,ah:hh,gy:s[1]}); for(let i=0;i<3;i++){ L.gems.push({x:s[0],y:s[1]-250-i*52,got:false,t:i}); extra++; } }); }
+    S.forEach(s=>{ L.springs.push({x:s[0]-26,y:s[1]-hh+8,w:52,h:hh-8,t:0,ah:hh,gy:s[1],v:s[2]}); for(let i=0;i<3;i++){ L.gems.push({x:s[0],y:s[1]-250-i*52,got:false,t:i}); extra++; } }); }
   L.lianas=[]; const V=LIANAS[L.world]; if(V && ok(IMG.liana)){
     V.forEach(v=>{ const ay=v[1]-LIA.up; L.lianas.push({ax:v[0],ay,th:0,om:0,on:false,cd:0,idle:Math.random()*6});
       for(const a of [-0.8,-0.4,0,0.4,0.8]){ L.gems.push({x:v[0]+Math.sin(a)*(LIA.len+26),y:ay+Math.cos(a)*(LIA.len+26),got:false,t:a*3}); extra++; } }); }

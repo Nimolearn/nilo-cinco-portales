@@ -9,6 +9,7 @@ function fichaRows(w){ const rows=[], b=save.best&&save.best[w], tot=(L&&L.total
   { const R=(save.retos&&save.retos[w])||[0,0,0], n=R.filter(Boolean).length; rows.push(['Retos del mundo', n+' de 3', n>=3]); }
   if(typeof SEC!=='undefined' && SEC[w]){ const k=!!(save.secrets&&save.secrets[w+'_cueva']); rows.push(['Cueva secreta', k?'encontrada':'falta', k]); }
   if(typeof PUZ!=='undefined' && PUZ[w]){ const k=puzDone(w); rows.push(['Puerta del Enigma', k?'resuelta':'falta', k]); }
+  if(typeof RUEDA_DOOR!=='undefined' && RUEDA_DOOR[w]){ const k=puzDone('rueda'); rows.push(['Rueda de la bola', k?'resuelta':'falta', k]); }
   if(typeof MIR!=='undefined'){ const k=!!(save.mirror&&save.mirror[w]); rows.push(['Mundo espejo', k?'superado':(save.ended?'falta':'al acabar el juego'), k]); }
   const tb=save.tbest&&save.tbest[w]; return {rows, best:tb?fmtTime(tb):null, done:!!save.orbs[w]}; }
 function fichaDraw(x,y,a){ const w=L&&L.id; if(!w||!WORLD_ORDER.includes(w)) return; const F=fichaRows(w), rows=F.rows, n=rows.filter(r=>r[2]).length, cw=372, rh=31, ch=112+rows.length*rh+34;

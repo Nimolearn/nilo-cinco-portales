@@ -59,6 +59,7 @@ function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   else if(D.type==='eco'){ PZ.gw=D.cols; PZ.gh=D.rows; const n=D.cols*D.rows; PZ.seq=[]; for(let k=0;k<D.len;k++){ let v; do{ v=Math.floor(Math.random()*n); }while(k>0 && v===PZ.seq[k-1]); PZ.seq.push(v); } PZ.inp=0; PZ.showT=(PZ.rd||0)>0?-2.4:-0.8; PZ.flash=null; }
   else if(D.type==='luces'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.lit=[...D.map.join('')].map(ch=>ch==='o'?1:0); }
   else if(D.type==='minas'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.cell=[...D.map.join('')]; PZ.flag=PZ.cell.map(()=>0); PZ.nm=PZ.cell.filter(c=>c==='*').length; }
+  else if(D.type==='rueda'){ ruedaReset(D); }
   else { PZ.ord=D.set.slice(); do{ puzShuffle(PZ.ord); }while(PZ.ord.some((v,i)=>v===puzR().sol[i])); } }
 function puzLitMask(i){ const w=PZ.gw, h=PZ.gh, x=i%w, y=Math.floor(i/w); let m=1<<i; if(x>0) m|=1<<(i-1); if(x<w-1) m|=1<<(i+1); if(y>0) m|=1<<(i-w); if(y<h-1) m|=1<<(i+w); return m; }
 function puzMinLuces(){ const n=PZ.gw*PZ.gh, full=(1<<n)-1; let st=0; PZ.lit.forEach((v,i)=>{ if(v) st|=1<<i; }); const need=st^full, masks=[]; for(let i=0;i<n;i++) masks.push(puzLitMask(i)); let best=n;
@@ -92,6 +93,7 @@ function puzTubosFlow(){ const W2=PZ.gw, H2=PZ.gh, out=[]; let x=0, y=PZ.sr, fro
   for(let n=0;n<W2*H2+2;n++){ if(x===W2 && y===PZ.er){ PZ.linked=true; break; } if(x<0||y<0||x>=W2||y>=H2) break; const c=PZ.tub[y*W2+x], e=tubEnds(c); if(!e.includes(from)) break; out.push(y*W2+x); const to=e[0]===from?e[1]:e[0]; x+=TUB_D[to][0]; y+=TUB_D[to][1]; from=(to+2)%4; }
   PZ.flow=out; return out; }
 function puzMin(){ const D=PZ.D;
+  if(D.type==='rueda') return ruedaMin(D,PZ.ru);
   if(D.type==='tubos') return PZ.tmin;
   if(D.type==='eco') return PZ.seq.length;
   if(D.type==='luces') return puzMinLuces();
@@ -101,6 +103,7 @@ function puzMin(){ const D=PZ.D;
   if(D.type==='estatuas') return puzMinSoko();
   return puzCycles(PZ.ord,puzR().sol); }
 function puzSolved(){ const D=PZ.D;
+  if(D.type==='rueda') return PZ.ru.win && !PZ.ru.busy;
   if(D.type==='tubos') return PZ.linked && PZ.ballT>=PZ.flow.length+1;
   if(D.type==='eco') return PZ.inp>=PZ.seq.length;
   if(D.type==='luces') return PZ.lit.every(v=>v);
@@ -111,7 +114,7 @@ function puzSolved(){ const D=PZ.D;
   return PZ.ord.every((v,i)=>v===puzR().sol[i]); }
 function puzWin(){ PZ.won=0.001; Sfx.play('win'); const first=!puzDone(PZ.w); if(first){ (save.puz||(save.puz={}))[PZ.w]=1; save.wallet=(save.wallet||0)+PUZ_GEMS; persist(); } PZ.first=first; }
 // rejilla de cada tipo, en pantalla
-function puzGrid(){ const D=PZ.D; if(D.type==='cuadro'){ const T=D.cols<=2?180:(D.cols===3?(D.rows===2?160:140):132); return {T,x0:640-D.cols*T/2,y0:372-D.rows*T/2,cols:D.cols,rows:D.rows}; }
+function puzGrid(){ const D=PZ.D; if(D.type==='rueda') return {T:1,x0:0,y0:0,cols:1,rows:1}; if(D.type==='cuadro'){ const T=D.cols<=2?180:(D.cols===3?(D.rows===2?160:140):132); return {T,x0:640-D.cols*T/2,y0:372-D.rows*T/2,cols:D.cols,rows:D.rows}; }
   if(D.type==='estatuas'||D.type==='hielo'||D.type==='luces'||D.type==='minas'||D.type==='eco'||D.type==='tubos'){ const T=Math.min((D.type==='luces'||D.type==='eco')?130:84,Math.floor(430/PZ.gh)); return {T,x0:640-PZ.gw*T/2,y0:372-PZ.gh*T/2,cols:PZ.gw,rows:PZ.gh}; }
   const n=D.set.length, T=150; return {T,x0:640-n*T/2,y0:372,cols:n,rows:1}; }
 function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=dx; if(PZ.wall.includes(tx+','+ty)) return false;
@@ -144,11 +147,12 @@ function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5;
     if(click && !dx && !dy){ const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-G.y0)/G.T), ddx=cx-PZ.n.x, ddy=cy-PZ.n.y; if(Math.abs(ddx)>Math.abs(ddy)) dx=Math.sign(ddx); else if(ddy) dy=Math.sign(ddy); }
     if(dx||dy) puzMoveNilo(dx,dy);
     for(const o of PZ.st.concat([PZ.n])){ o.ax+=(o.x-o.ax)*Math.min(1,dt*18); o.ay+=(o.y-o.ay)*Math.min(1,dt*18); } }
+  else if(D.type==='rueda'){ ruedaInput(dt); }
   else { const n=G.cols*G.rows; let s=PZ.sel; if(pressed.left && s%G.cols>0) s--; if(pressed.right && s%G.cols<G.cols-1) s++; if(pressed.up && s>=G.cols) s-=G.cols; if(pressed.down && s<n-G.cols) s+=G.cols; if(s!==PZ.sel){ PZ.sel=s; Sfx.play('select'); }
     if(pressed.act||pressed.jump) puzAct(PZ.sel);
     if(click){ const hh=D.type==='medallas'?G.T+80:G.T, yy=D.type==='medallas'?G.y0-90:G.y0; const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-yy)/hh); if(cx>=0&&cx<G.cols&&cy>=0&&cy<G.rows){ PZ.sel=cy*G.cols+cx; puzAct(PZ.sel); } } }
   if(puzSolved()){ if(D.rounds && (PZ.rd||0)<D.rounds.length-1){ PZ.rd=(PZ.rd||0)+1; PZ.next=2.4; Sfx.play('power'); puzSetRound(); puzReset(); } else puzWin(); }
-  else if(PZ.max && PZ.moves>=PZ.max && !PZ.fail && !(D.type==='tubos' && PZ.linked) && !(D.type==='hielo' && Math.abs(PZ.n.ax-PZ.n.x)+Math.abs(PZ.n.ay-PZ.n.y)>0.05)){ PZ.fail=0.001; PZ.hold=-1; Sfx.play('ko'); } }
+  else if(PZ.max && PZ.moves>=PZ.max && !PZ.fail && !(D.type==='tubos' && PZ.linked) && !(D.type==='rueda' && PZ.ru.busy) && !(D.type==='hielo' && Math.abs(PZ.n.ax-PZ.n.x)+Math.abs(PZ.n.ay-PZ.n.y)>0.05)){ PZ.fail=0.001; PZ.hold=-1; Sfx.play('ko'); } }
 function puzGlow(x,y,w,h,col){ g.save(); g.shadowColor=col; g.shadowBlur=18; g.strokeStyle=col; g.lineWidth=5; rr(x,y,w,h,10); g.stroke(); g.restore(); }
 function puzBtn(x,y,w,t){ if(ok(IMG.ui_plank)) g.drawImage(IMG.ui_plank,x,y,w,44); text(t,x+w/2,y+22,15,C.cream,'center',FONT_T); }
 function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#120f33d0'; g.fillRect(0,0,W,H);
@@ -207,6 +211,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     const things=PZ.st.map(s=>({o:s,k:'s'})).concat([{o:PZ.n,k:'n'}]).sort((a,b)=>a.o.ay-b.o.ay);
     for(const th of things){ const px=G.x0+th.o.ax*T+T/2, py=G.y0+th.o.ay*T+T-6; if(th.k==='s') spr(IMG.puz_statue,px,py,T*1.35); else spr(IMG.nilo_idle,px,py,T*1.05,th.o.face<0); }
     outlined('Empuja cada zorro de piedra hasta una losa del sol',640,624,19,C.cream,'#2a2233','center',5); }
+  else if(D.type==='rueda'){ ruedaDraw(); }
   else { const T=G.T, n=G.cols;
     puzR().clues.forEach((c,i)=>outlined(c,640,160+i*30,19,'#FFF6DE','#2a2233','center',5));
     for(let i=0;i<n;i++){ const cx=G.x0+i*T+T/2, by=G.y0+215, lift=(PZ.hold===i)?-22+Math.sin(gt*8)*3:0; if(ok(IMG.puz_pedestal)) spr(IMG.puz_pedestal,cx,by,150);
