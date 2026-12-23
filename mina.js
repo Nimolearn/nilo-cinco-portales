@@ -20,6 +20,9 @@ const MINA_COURSE=(()=>{ let s=77123; const rn=()=>{ s=(s*1103515245+12345)&0x7f
     z += (hard?60:72)+Math.floor(rn()*16); }
   return {obs,gems}; })();
 const MINA_GEMS=MINA_COURSE.gems.length;
+// Jaula de chispita dentro del trayecto: en el hueco más largo entre obstáculos de la segunda mitad. Se rompe inclinándose hacia ella.
+const MINA_CAGE=(()=>{ const zs=MINA_COURSE.obs.map(o=>o.z).filter(z=>z>MINA_LEN*0.4).sort((a,b)=>a-b); let best=[0,MINA_LEN*0.6]; for(let i=1;i<zs.length;i++){ const gap=zs[i]-zs[i-1]; if(gap>best[0]) best=[gap,(zs[i]+zs[i-1])/2]; } const z=best[1]; const near=MINA_COURSE.gems.filter(gm=>Math.abs(gm.z-z)<14); const l=near.some(gm=>gm.l<0)?1:-1; return {z,l}; })();
+function minaCage(){ return L.cages && L.cages.find(c=>c.inMine); }
 let mina=null;
 function startMina(){ if(mina) return; mina={z:0,speed:14,t:0,lean:0,y:0,vy:0,duck:0,inv:0,shake:0,end:0,dead:0,bob:0,parts:[],arrow:null,swerve:0,msg:null,paused:false,flashC:null};
   L.minaGot=L.minaGot||{}; L.cp={x:3010,y:L.ground-60}; MINA_COURSE.obs.forEach(o=>{ o.hit=null; o.choice=null; o.done=false; }); scene='mina'; Sfx.music('chase'); Sfx.play('slam');
@@ -31,7 +34,7 @@ function minaP(d){ return MINA_F/(MINA_F+d); }
 function minaCurve(z){ return Math.sin(z*0.013)*0.8+Math.sin(z*0.031+2)*0.4; }
 function minaCX(d){ const m=mina; return W/2+(minaCurve(m.z+d)-minaCurve(m.z))*d*22*minaP(d)+m.swerve*d*4*minaP(d)-m.lean*60*minaP(d); }
 function minaY(d){ return MINA_HY+(MINA_GY-MINA_HY)*minaP(d); }
-function minaHurt(txt){ const m=mina; if(m.inv>0) return; if(!window.NILO_PRUEBA) P.hearts--; m.inv=1.3; m.speed*=0.5; m.shake=14; Sfx.play('hurt'); flash=0.2; noteDeath('dark'); if(txt) m.msg={t:txt,life:1.6}; if(P.hearts<=0){ m.dead=0.9; Sfx.play('slam'); } }
+function minaHurt(txt){ const m=mina; if(m.inv>0) return; m.hits=(m.hits||0)+1; m.inv=1.3; m.speed*=0.5; m.shake=14; Sfx.play('hurt'); flash=0.2; noteDeath('dark'); if(txt) m.msg={t:txt,life:1.6}; if(m.hits>=3){ m.dead=0.9; Sfx.play('slam'); banner={title:'¡El vagón se ha roto!',sub:'Tres golpes son demasiados: a empezar el trayecto',t:1.8}; } }   /* el vagón aguanta tres golpes */
 function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0){ m.paused=!m.paused; Sfx.play('check'); } if(m.paused){ if(pressed.album){ mina=null; scene='play'; Sfx.music(L.music||'gruta'); startLevel('hub'); } return; }
   m.t+=dt; if(window.NILO_PRUEBA) P.hearts=P.maxHearts; if(m.msg){ m.msg.life-=dt; if(m.msg.life<=0) m.msg=null; }
   if(m.dead>0){ m.dead-=dt; m.speed=lerp(m.speed,0,dt*4); m.z+=m.speed*dt; if(m.dead<=0) endMina(false); return; }
@@ -44,6 +47,7 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
   for(const p of m.parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=800*dt; p.life-=dt; } m.parts=m.parts.filter(p=>p.life>0);
   P.x=lerp(3120,5880,clamp(m.z/MINA_LEN,0,1)); if(run) run.time+=dt;
   MINA_COURSE.gems.forEach((gm,i)=>{ if(L.minaGot[i]) return; const d=gm.z-m.z; if(d<1.5 && d>-1.5 && Math.abs(gm.l-m.lean)<0.6 && Math.abs(gm.y-m.y)<0.8){ L.minaGot[i]=true; if(run){ run.gems++; run.gemPulse=1; } Sfx.play('gem'); } });
+  { const c=minaCage(); if(c && !c.open){ const d=MINA_CAGE.z-m.z; if(d<1.8 && d>-1.8 && Math.abs(MINA_CAGE.l-m.lean)<0.6){ freeCage(c); m.gotCh=c.i; m.msg={t:'¡Chispita libre! Se viene contigo',life:1.8}; for(let i=0;i<18;i++) m.parts.push({x:MINA_CAGE.l*130+rnd(-50,50),y:rnd(-160,-40),vx:rnd(-260,260),vy:rnd(-380,-80),life:0.7,c:'#FFF3A6',s:rnd(3,7)}); } else if(d<60 && d>20 && !m.msg) m.msg={t:'¡Una chispita enjaulada! Inclínate hacia ella con '+(MINA_CAGE.l<0?'←':'→'),life:1.2}; } }
   if(m.arrow){ m.arrow.t+=dt*3.4; if(m.arrow.t>=1){ const f=m.arrow.f; f.choice=m.arrow.s; m.arrow=null; Sfx.play('check'); m.flashC=f.choice===f.safe?'#8DE08A':'#FF8A7A'; m.msg={t:f.choice===f.safe?'¡Vía libre!':'Esa vía está cortada... ¡cambia!',life:1.2}; } }
   if(m.end<=0) for(const o of MINA_COURSE.obs){ const d=o.z-m.z;
     if(o.kind==='fork'){ if(o.done) continue; if(d<95 && d>7 && !m.arrow){ const s=pressed.left?-1:(pressed.right?1:0); if(s && s!==o.choice){ m.arrow={f:o,s,t:0}; Sfx.play('jump'); } }
@@ -51,7 +55,7 @@ function updateMina(dt){ const m=mina; if(pressed.pause && m.end<=0 && m.dead<=0
       continue; }
     if(d>1.6||d<-1.6||o.hit===m) continue;
     const touch = o.kind==='beam' ? (m.duck<0.6 && m.y<1.3) : (o.kind==='gap' ? m.y<0.12 : (o.s<0 ? m.lean<0.4 : m.lean>-0.4));
-    if(touch && m.inv<=0){ o.hit=m; minaHurt(o.kind==='beam'?'¡Agáchate con ↓!':(o.kind==='gap'?'¡Salta con ESPACIO!':'¡Inclínate al otro lado!')); if(o.kind==='gap'){ m.vy=7; m.y=0.01; } if(m.dead>0) return; } }
+    if(touch && m.inv<=0){ o.hit=m; minaHurt(o.kind==='beam'?'¡Agáchate con ↓!':(o.kind==='gap'?'¡Salta con ESPACIO!':'¡Inclínate al otro lado!')); if(m.dead>0) return; } }
   if(m.z>=MINA_LEN && m.end<=0){ m.end=0.01; banner={title:'¡LUZ AL FONDO!',sub:'La sala de Don Topo está cerca',t:1.6}; Sfx.play('check'); }
   if(m.end>0){ m.end+=dt; if(m.end>1.5) endMina(true); } }
 
@@ -79,12 +83,14 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   const list=[]; const fz0=Math.ceil((m.z-2)/14)*14; for(let fz=fz0; fz<m.z+far; fz+=14) list.push({d:fz-m.z,kind:'frame',n:Math.round(fz/14)});
   for(const o of MINA_COURSE.obs){ const dd=o.z-m.z; if(dd>-2.5 && dd<=far+0.5 && !(o.kind==='fork'&&o.done)) list.push({d:dd,kind:o.kind,o}); }
   MINA_COURSE.gems.forEach((gm,i)=>{ if(L.minaGot[i]) return; const dd=gm.z-m.z; if(dd>-2 && dd<Math.min(far,90)) list.push({d:dd,kind:'gem',gm}); });
+  { const c=minaCage(), dd=MINA_CAGE.z-m.z; if(c && !c.open && dd>-2 && dd<far) list.push({d:dd,kind:'cage',c}); }
   list.push({d:0,kind:'player'}); list.sort((a,b)=>b.d-a.d);
   for(const it of list){ if(it.kind==='player'){ drawMinaCart(); continue; } const dd=it.d, p=minaP(dd), cx=minaCX(dd), y=minaY(dd), w=MINA_TW*p, h=MINA_TH*p, fade=clamp((far+2-dd)/14,0,1)*(dd<-1?clamp((dd+2.5)/1.5,0,1):1), dim=1-clamp(dd/120,0,0.8);
     g.globalAlpha=fade;
     if(it.kind==='frame'){ g.save(); g.filter=`brightness(${0.35+0.65*dim})`; const pw=Math.max(2,34*p); minaFrameWood(cx-w+pw*0.6,y,cx-w+pw*0.6,y-h+pw*0.5,pw); minaFrameWood(cx+w-pw*0.6,y,cx+w-pw*0.6,y-h+pw*0.5,pw); minaFrameWood(cx-w-pw*0.2,y-h+pw*0.6,cx+w+pw*0.2,y-h+pw*0.6,pw*1.1); g.restore();
       if(it.n%2===0){ const lx=cx+(it.n%4===0?-1:1)*w*0.55, ly=y-h+pw*1.2+46*p, fl=0.85+0.15*Math.sin(gt*9+it.n); const gl=g.createRadialGradient(lx,ly,1,lx,ly,170*p*fl); gl.addColorStop(0,'rgba(255,214,120,0.75)'); gl.addColorStop(1,'rgba(255,214,120,0)'); g.fillStyle=gl; g.beginPath(); g.arc(lx,ly,170*p*fl,0,7); g.fill(); g.strokeStyle='#22140c'; g.lineWidth=Math.max(1,3*p); g.beginPath(); g.moveTo(lx,y-h+pw); g.lineTo(lx,ly-14*p); g.stroke(); g.fillStyle='#3a3350'; g.strokeStyle='#17122a'; g.lineWidth=Math.max(1,4*p); rr(lx-13*p,ly-16*p,26*p,34*p,6*p); g.fill(); g.stroke(); g.fillStyle='#FFE08A'; g.beginPath(); g.arc(lx,ly,8*p,0,7); g.fill(); }
       else if(ok(IMG.gruta_crystal)){ const sd=it.n%4===1?-1:1; g.save(); g.filter=`brightness(${0.5+0.5*dim})`; spr(IMG.gruta_crystal,cx+sd*(w-40*p),y+6*p,150*p,sd>0); g.restore(); } }
+    else if(it.kind==='cage'){ const gx=cx+MINA_CAGE.l*150*p, hh=190*p, ci=IMG['chispita'+(it.c.i%3)]; const gl=g.createRadialGradient(gx,y-hh*0.5,2,gx,y-hh*0.5,hh*0.7); gl.addColorStop(0,'rgba(255,246,190,0.7)'); gl.addColorStop(1,'rgba(255,246,190,0)'); g.fillStyle=gl; g.fillRect(gx-hh,y-hh*1.3,hh*2,hh*1.6); if(ok(ci)) spr(ci,gx+Math.sin(gt*7)*3*p,y-hh*0.2+Math.abs(Math.sin(gt*6))*-8*p,hh*0.42); if(ok(IMG.jaula)) spr(IMG.jaula,gx,y+4*p,hh); }
     else if(it.kind==='gem'){ const gx=cx+it.gm.l*150*p, yy=y-(70+it.gm.y*150)*p; if(!spr(IMG.gem,gx,yy+26*p+Math.sin(gt*5+dd)*4*p,56*p)){ g.fillStyle=C.sun; g.beginPath(); g.arc(gx,yy,14*p,0,7); g.fill(); } }
     else if(it.kind==='beam'){ const by=y-250*p, bh=58*p; minaFrameWood(cx-w,by,cx+w,by,bh); g.save(); g.beginPath(); g.rect(cx-w,by-bh/2,w*2,bh); g.clip(); g.fillStyle='#FFC93Ccc'; for(let q=-12;q<12;q+=2){ g.beginPath(); g.moveTo(cx+q*46*p,by-bh/2); g.lineTo(cx+(q+1)*46*p,by-bh/2); g.lineTo(cx+(q)*46*p,by+bh/2); g.lineTo(cx+(q-1)*46*p,by+bh/2); g.fill(); } g.restore(); for(const sd of [-1,1]){ g.strokeStyle='#22140c'; g.lineWidth=Math.max(1,5*p); g.beginPath(); g.moveTo(cx+sd*w*0.7,by-bh/2); g.lineTo(cx+sd*w*0.7,y-h); g.stroke(); }
       if(dd>5 && dd<46){ g.globalAlpha=0.6+0.4*Math.sin(gt*16); outlined('¡AGÁCHATE! ↓',cx,by+bh+26*p+10,20+24*p,'#fff','#3a2f66','center',6); } }
@@ -102,6 +108,8 @@ function drawMina(){ const m=mina, sh=m.shake?rnd(-m.shake,m.shake):0; g.save();
   if(fork && !fork.done){ const dd=fork.z-m.z; if(dd<95 && dd>7 && fork.choice!==fork.safe){ g.globalAlpha=0.75+0.25*Math.sin(gt*10); outlined(isTouch?'¡BIFURCACIÓN! Toca ◀ o ▶ para elegir túnel':'¡BIFURCACIÓN! Pulsa ← o → para elegir túnel',W/2,150,30,'#FFE9A6','#2a1450','center',7); g.globalAlpha=1; outlined('El túnel de luz azul está libre. El de luz roja está cortado',W/2,186,19,'#FFF6DE','#2a1450','center',5); } }
   if(m.msg){ g.globalAlpha=clamp(m.msg.life*3,0,1); outlined(m.msg.t,W/2,208,26,'#fff','#2a1450','center',6); g.globalAlpha=1; }
   if(m.end>0){ g.fillStyle='rgba(255,250,235,'+clamp((m.end-0.5)/0.9,0,1)+')'; g.fillRect(0,0,W,H); }
+  if(m.gotCh!=null){ const ci=IMG['chispita'+(m.gotCh%3)]; if(ok(ci)) spr(ci,W/2+m.lean*110+150+Math.sin(gt*3)*10,MINA_GY-170+Math.sin(gt*5)*12,54,true); }
+  { const left=3-(m.hits||0); outlined('Vagón',W/2-74,112,17,'#FFF6DE','#2a1450','center',5); for(let i=0;i<3;i++){ const on=i<left, im=on?IMG.hud_heart:IMG.hud_heart_empty; if(ok(im)) g.drawImage(im,W/2-34+i*36,97,30,28); } }
   if(m.paused){ g.fillStyle='rgba(20,18,60,0.62)'; g.fillRect(0,0,W,H); outlined('PAUSA',W/2,H/2-40,64,'#FFF6DE','#1F1B5C'); text(isTouch?'Toca ☰ para seguir':'ESC para seguir  ·  Q para salir a la plaza',W/2,H/2+30,22,C.cream,'center'); }
   drawSoundBtns(); }
 function drawMinaFork(o,dd,p,cx,y,w,h){ // pared con dos bocas; la vía libre brilla, la cortada tiene barrera y farol rojo
@@ -118,6 +126,7 @@ function drawMinaFork(o,dd,p,cx,y,w,h){ // pared con dos bocas; la vía libre br
     const pw=Math.max(2,26*p); minaFrameWood(mx-mw,y,mx-mw,y-mh*0.8,pw); minaFrameWood(mx+mw,y,mx+mw,y-mh*0.8,pw); minaFrameWood(mx-mw-pw*0.3,y-mh*0.84,mx+mw+pw*0.3,y-mh*0.84,pw);
     // diana colgada encima
     g.save(); g.translate(mx,y-h*0.98); const sc=p*1.55; g.scale(sc,sc); g.rotate(Math.sin(gt*2+sd)*0.05); const dim=chosen?IMG.gruta_diana_ok:IMG.gruta_diana; if(ok(dim)){ const hh=210, ww=hh*dim.naturalWidth/dim.naturalHeight; g.drawImage(dim,-ww/2,0,ww,hh); } else drawDianaCode(chosen); g.restore();
+    { const lr=Math.max(9,34*p), lx=mx, ly=y-mh-lr*0.2, col=safe?'120,200,255':'255,80,60'; const lg=g.createRadialGradient(lx,ly,1,lx,ly,lr*3); lg.addColorStop(0,'rgba('+col+',0.95)'); lg.addColorStop(0.35,'rgba('+col+',0.55)'); lg.addColorStop(1,'rgba('+col+',0)'); g.fillStyle=lg; g.fillRect(lx-lr*3,ly-lr*3,lr*6,lr*6); g.fillStyle='rgb('+col+')'; g.strokeStyle='#120c26'; g.lineWidth=Math.max(1,4*p); g.beginPath(); g.arc(lx,ly,lr,0,7); g.fill(); g.stroke(); }   /* farol de color visible desde lejos: azul libre, rojo cortado */
     if(dd<95 && dd>7 && !chosen){ const kx=mx, ky=y-h*0.98+230*p*1.55+18; const pu=1+Math.sin(gt*10)*0.08, ks=Math.max(26,54*p); g.fillStyle='#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(kx-ks/2*pu,ky-ks/2*pu,ks*pu,ks*pu,8); g.fill(); g.stroke(); text(sd<0?'←':'→',kx,ky,ks*0.6,'#1F1B5C','center',FONT_T); } }
   // raíles que se abren hacia la vía elegida
   const ch=o.choice===null?0:o.choice; g.strokeStyle='#b0aac4'; g.lineWidth=Math.max(1,6*p); for(const s2 of [-1,1]){ g.beginPath(); g.moveTo(cx+s2*120*p,y+2); g.quadraticCurveTo(cx+s2*120*p+ch*w*0.2,y-10*p,cx+ch*w*0.5+s2*60*p,y-2); g.stroke(); } }

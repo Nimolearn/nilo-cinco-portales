@@ -7,7 +7,7 @@
 //  Flechas mueven, E actúa, R reinicia, ESC sale. También con ratón o dedo.
 //  La primera vez que se resuelve da PUZ_GEMS gemas. Se guarda en save.puz[mundo].
 // ============================================================
-loadImgs(['puz_door','puz_door_open','puz_statue','puz_plate','puz_plate_on','puz_floor','puz_wall','puz_sol','puz_luna','puz_estrella','puz_llama','puz_pedestal','puz_mano']);
+loadImgs(['puz_door','puz_door_open','puz_statue','puz_plate','puz_plate_on','puz_floor','puz_wall','puz_sol','puz_luna','puz_estrella','puz_llama','puz_pedestal','puz_mano','puz_tubo_i','puz_tubo_l']);
 const PUZ_GEMS=40;
 const PUZ = {
   // Cada puerta tiene tres niveles seguidos, de fácil a difícil. Las gemas se ganan al superar el tercero.
@@ -27,11 +27,8 @@ const PUZ = {
             {map:['#########','##..#...#','#.......#','##X.....#','#.#.N...#','#.......#','#########']},
             {map:['##########','#...#....#','#.#..#.#.#','#.....#.X#','#.......##','##......N#','#........#','##########']},
             {map:['###########','#....X.#..#','#......#..#','##.#..#...#','#........##','#..#......#','#.N.#...#.#','###########']}]},
-  gruta:   {type:'luces', x:2885, gy:600, title:'Los cristales dormidos', rounds:[
-            {map:['..o','.o.','o..']},
-            {map:['.oo','o.o','o..']},
-            {map:['.o.o','.o.o','o...','o.oo']}],
-            why:'Cada cristal despierta o duerme a sus vecinos: el orden no importa, solo cuáles tocas.'},
+  gruta:   {type:'tubos', x:2885, gy:600, title:'Las tuberías de la mina', rounds:[{cols:4,rows:3,extra:1,mix:3},{cols:5,rows:4,extra:3,mix:5},{cols:6,rows:4,extra:5,mix:8}],
+            why:'Cada tubo solo tiene dos bocas: si una mira a la roca, la luz no pasa.'},
   castillo:{type:'minas', x:4885, gy:240, title:'Las losas de las serpientes', rounds:[
             {map:['11?0','*?1?','1?2*','??*2']},
             {map:['1**?','?232','???*','0122','?1*?']},
@@ -60,6 +57,8 @@ function puzReset0(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
     else { do{ puzShuffle(PZ.ord); }while(PZ.ord.filter((v,i)=>v===i).length>1); } }
   else if(D.type==='estatuas'||D.type==='hielo'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.st=[]; PZ.pl=[]; PZ.wall=[];
     D.map.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='#') PZ.wall.push(x+','+y); if(ch==='o'||ch==='*') PZ.pl.push({x,y}); if(ch==='S'||ch==='*') PZ.st.push({x,y,ax:x,ay:y}); if(ch==='N') PZ.n={x,y,ax:x,ay:y,face:1}; if(ch==='X') PZ.goal={x,y}; })); }
+  else if(D.type==='tubos'){ puzTubosNew(D); }
+  else if(D.type==='eco'){ PZ.gw=D.cols; PZ.gh=D.rows; const n=D.cols*D.rows; PZ.seq=[]; for(let k=0;k<D.len;k++){ let v; do{ v=Math.floor(Math.random()*n); }while(k>0 && v===PZ.seq[k-1]); PZ.seq.push(v); } PZ.inp=0; PZ.showT=(PZ.rd||0)>0?-2.4:-0.8; PZ.flash=null; }
   else if(D.type==='luces'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.lit=[...D.map.join('')].map(ch=>ch==='o'?1:0); }
   else if(D.type==='minas'){ PZ.gw=D.map[0].length; PZ.gh=D.map.length; PZ.cell=[...D.map.join('')]; PZ.flag=PZ.cell.map(()=>0); PZ.nm=PZ.cell.filter(c=>c==='*').length; }
   else { PZ.ord=D.set.slice(); do{ puzShuffle(PZ.ord); }while(PZ.ord.some((v,i)=>v===puzR().sol[i])); } }
@@ -79,7 +78,24 @@ function puzSlide(x,y,dx,dy){ while(!PZ.wall.includes((x+dx)+','+(y+dy))){ x+=dx
 function puzMinIce(){ const q=[{x:PZ.n.x,y:PZ.n.y,d:0}], seen=new Set([PZ.n.x+','+PZ.n.y]);
   for(let h=0;h<q.length;h++){ const c=q[h]; if(c.x===PZ.goal.x&&c.y===PZ.goal.y) return c.d; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const t=puzSlide(c.x,c.y,dx,dy), k=t.x+','+t.y; if(seen.has(k)) continue; seen.add(k); q.push({x:t.x,y:t.y,d:c.d+1}); } }
   return 20; }
+// Tuberías: 0 arriba, 1 derecha, 2 abajo, 3 izquierda. Recta 'I' une r y r+2; codo 'L' une r y r+1.
+const TUB_D=[[0,-1],[1,0],[0,1],[-1,0]];
+function tubEnds(c){ return c.k==='I'?[c.r%2,(c.r%2+2)%4]:[c.r%4,(c.r+1)%4]; }
+function puzTubosNew(D){ const W2=D.cols, H2=D.rows; PZ.gw=W2; PZ.gh=H2; let path=null;
+  for(let tries=0;tries<400 && !path;tries++){ const sr=Math.floor(Math.random()*H2), er=Math.floor(Math.random()*H2), seen=new Set(), st=[[0,sr]]; seen.add('0,'+sr); let guard=0;
+    const go=(x,y)=>{ if(guard++>4000) return false; if(x===W2-1 && y===er && st.length>=W2+D.extra) return true; const ds=puzShuffle([0,1,2,3]); for(const d of ds){ const nx=x+TUB_D[d][0], ny=y+TUB_D[d][1]; if(nx<0||ny<0||nx>=W2||ny>=H2||seen.has(nx+','+ny)) continue; seen.add(nx+','+ny); st.push([nx,ny]); if(go(nx,ny)) return true; st.pop(); seen.delete(nx+','+ny); } return false; };
+    if(go(0,sr)){ path=st.slice(); PZ.sr=sr; PZ.er=er; } }
+  PZ.tub=[]; for(let i=0;i<W2*H2;i++) PZ.tub.push({k:Math.random()<0.5?'I':'L',r:Math.floor(Math.random()*4),need:-1});
+  const mixSet=new Set(puzShuffle(path.map((c,n)=>n)).slice(0,D.mix||path.length));
+  let min=0; path.forEach((c,n)=>{ const mix=mixSet.has(n); const pv=n?path[n-1]:[-1,c[1]], nx=n<path.length-1?path[n+1]:[W2,c[1]]; const din=TUB_D.findIndex(d=>d[0]===pv[0]-c[0]&&d[1]===pv[1]-c[1]), dout=TUB_D.findIndex(d=>d[0]===nx[0]-c[0]&&d[1]===nx[1]-c[1]); const t=PZ.tub[c[1]*W2+c[0]];
+    if((din+2)%4===dout){ t.k='I'; t.need=din%2; t.r=mix?(t.need+1)%2:t.need; if(mix) min+=1; } else { t.k='L'; t.need=((din+1)%4===dout)?din:dout; const off=mix?1+Math.floor(Math.random()*2):0; t.r=(t.need+4-off)%4; min+=off; } });
+  PZ.tmin=min; PZ.ballT=0; PZ.flow=[]; }
+function puzTubosFlow(){ const W2=PZ.gw, H2=PZ.gh, out=[]; let x=0, y=PZ.sr, from=3; PZ.linked=false;
+  for(let n=0;n<W2*H2+2;n++){ if(x===W2 && y===PZ.er){ PZ.linked=true; break; } if(x<0||y<0||x>=W2||y>=H2) break; const c=PZ.tub[y*W2+x], e=tubEnds(c); if(!e.includes(from)) break; out.push(y*W2+x); const to=e[0]===from?e[1]:e[0]; x+=TUB_D[to][0]; y+=TUB_D[to][1]; from=(to+2)%4; }
+  PZ.flow=out; return out; }
 function puzMin(){ const D=PZ.D;
+  if(D.type==='tubos') return PZ.tmin;
+  if(D.type==='eco') return PZ.seq.length;
   if(D.type==='luces') return puzMinLuces();
   if(D.type==='minas') return PZ.nm;
   if(D.type==='hielo') return puzMinIce();
@@ -87,6 +103,8 @@ function puzMin(){ const D=PZ.D;
   if(D.type==='estatuas') return puzMinSoko();
   return puzCycles(PZ.ord,puzR().sol); }
 function puzSolved(){ const D=PZ.D;
+  if(D.type==='tubos') return PZ.linked && PZ.ballT>=PZ.flow.length+1;
+  if(D.type==='eco') return PZ.inp>=PZ.seq.length;
   if(D.type==='luces') return PZ.lit.every(v=>v);
   if(D.type==='minas') return PZ.cell.every((c,i)=>(c==='*')===!!PZ.flag[i]);
   if(D.type==='hielo') return PZ.n.x===PZ.goal.x && PZ.n.y===PZ.goal.y && Math.abs(PZ.n.ax-PZ.n.x)+Math.abs(PZ.n.ay-PZ.n.y)<0.05;
@@ -96,13 +114,15 @@ function puzSolved(){ const D=PZ.D;
 function puzWin(){ PZ.won=0.001; Sfx.play('win'); const first=!puzDone(PZ.w); if(first){ (save.puz||(save.puz={}))[PZ.w]=1; save.wallet=(save.wallet||0)+PUZ_GEMS; persist(); } PZ.first=first; }
 // rejilla de cada tipo, en pantalla
 function puzGrid(){ const D=PZ.D; if(D.type==='cuadro'){ const T=D.cols<=2?180:(D.cols===3?(D.rows===2?160:140):132); return {T,x0:640-D.cols*T/2,y0:372-D.rows*T/2,cols:D.cols,rows:D.rows}; }
-  if(D.type==='estatuas'||D.type==='hielo'||D.type==='luces'||D.type==='minas'){ const T=Math.min(D.type==='luces'?104:84,Math.floor(430/PZ.gh)); return {T,x0:640-PZ.gw*T/2,y0:372-PZ.gh*T/2,cols:PZ.gw,rows:PZ.gh}; }
+  if(D.type==='estatuas'||D.type==='hielo'||D.type==='luces'||D.type==='minas'||D.type==='eco'||D.type==='tubos'){ const T=Math.min((D.type==='luces'||D.type==='eco')?130:84,Math.floor(430/PZ.gh)); return {T,x0:640-PZ.gw*T/2,y0:372-PZ.gh*T/2,cols:PZ.gw,rows:PZ.gh}; }
   const n=D.set.length, T=150; return {T,x0:640-n*T/2,y0:372,cols:n,rows:1}; }
 function puzMoveNilo(dx,dy){ const n=PZ.n, tx=n.x+dx, ty=n.y+dy; if(dx) n.face=dx; if(PZ.wall.includes(tx+','+ty)) return false;
   const s=PZ.st.find(s=>s.x===tx&&s.y===ty);
   if(s){ const bx=tx+dx, by=ty+dy; if(PZ.wall.includes(bx+','+by) || PZ.st.some(o=>o.x===bx&&o.y===by)){ Sfx.play('ko'); return false; } s.x=bx; s.y=by; Sfx.play('crate'); if(PZ.pl.some(p=>p.x===bx&&p.y===by)) Sfx.play('check'); }
   n.x=tx; n.y=ty; PZ.moves++; return true; }
 function puzAct(i){ const D=PZ.D;
+  if(D.type==='tubos'){ if(PZ.linked) return; const c=PZ.tub[i]; c.r=(c.r+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); puzTubosFlow(); if(PZ.linked) Sfx.play('power'); return; }
+  if(D.type==='eco'){ PZ.moves++; if(i===PZ.seq[PZ.inp]){ PZ.inp++; PZ.flash={i,t:0.35,ok:true}; Sfx.play('gem'); } else { PZ.inp=0; PZ.flash={i,t:0.5,ok:false}; PZ.showT=-0.9; Sfx.play('ko'); PZ.msg='Ese no era. Mira otra vez el orden'; } return; }
   if(D.type==='luces'){ const m=puzLitMask(i); PZ.lit=PZ.lit.map((v,k)=>(m>>k&1)?1-v:v); PZ.moves++; PZ.spin={i,t:1}; Sfx.play('check'); return; }
   if(D.type==='minas'){ if(/[0-9]/.test(PZ.cell[i])){ Sfx.play('ko'); return; } PZ.flag[i]=PZ.flag[i]?0:1; PZ.moves++; Sfx.play(PZ.flag[i]?'crate':'select'); return; }
   if(D.type==='cuadro'){ if(D.mode==='giro'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); }
@@ -114,6 +134,8 @@ function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5;
   if(pressed.pause || (click&&hit(1010,84,110,44))){ click=null; scene='play'; PZ=null; Sfx.music(L.music||'forest'); Sfx.play('select'); return; }
   if(pressed.roll || (click&&hit(880,84,120,44))){ click=null; puzReset(); Sfx.play('select'); return; }
   const G=puzGrid();
+  if(D.type==='tubos'){ puzTubosFlow(); if(PZ.linked){ PZ.ballT+=dt*7; } else PZ.ballT=0; }
+  if(D.type==='eco'){ if(PZ.flash){ PZ.flash.t-=dt; if(PZ.flash.t<=0) PZ.flash=null; } if(PZ.showT!=null){ const k0=Math.floor(PZ.showT/0.7); PZ.showT+=dt; const k1=Math.floor(PZ.showT/0.7); if(k1!==k0 && k1>=0 && k1<PZ.seq.length) Sfx.play('check'); if(PZ.showT>=PZ.seq.length*0.7+0.2){ PZ.showT=null; PZ.msg=null; } click=null; return; } }
   if(D.type==='hielo'){ let dx=0,dy=0; const n=PZ.n, still=Math.abs(n.ax-n.x)+Math.abs(n.ay-n.y)<0.05;
     if(pressed.left) dx=-1; else if(pressed.right) dx=1; else if(pressed.up) dy=-1; else if(pressed.down) dy=1;
     if(click && !dx && !dy){ const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-G.y0)/G.T), ddx=cx-n.x, ddy=cy-n.y; if(Math.abs(ddx)>Math.abs(ddy)) dx=Math.sign(ddx); else if(ddy) dy=Math.sign(ddy); }
@@ -128,7 +150,7 @@ function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5;
     if(pressed.act||pressed.jump) puzAct(PZ.sel);
     if(click){ const hh=D.type==='medallas'?G.T+80:G.T, yy=D.type==='medallas'?G.y0-90:G.y0; const cx=Math.floor((click.x-G.x0)/G.T), cy=Math.floor((click.y-yy)/hh); if(cx>=0&&cx<G.cols&&cy>=0&&cy<G.rows){ PZ.sel=cy*G.cols+cx; puzAct(PZ.sel); } } }
   if(puzSolved()){ if(D.rounds && (PZ.rd||0)<D.rounds.length-1){ PZ.rd=(PZ.rd||0)+1; PZ.next=2.4; Sfx.play('power'); puzSetRound(); puzReset(); } else puzWin(); }
-  else if(PZ.max && PZ.moves>=PZ.max && !PZ.fail && !(D.type==='hielo' && Math.abs(PZ.n.ax-PZ.n.x)+Math.abs(PZ.n.ay-PZ.n.y)>0.05)){ PZ.fail=0.001; PZ.hold=-1; Sfx.play('ko'); } }
+  else if(PZ.max && PZ.moves>=PZ.max && !PZ.fail && !(D.type==='tubos' && PZ.linked) && !(D.type==='hielo' && Math.abs(PZ.n.ax-PZ.n.x)+Math.abs(PZ.n.ay-PZ.n.y)>0.05)){ PZ.fail=0.001; PZ.hold=-1; Sfx.play('ko'); } }
 function puzGlow(x,y,w,h,col){ g.save(); g.shadowColor=col; g.shadowBlur=18; g.strokeStyle=col; g.lineWidth=5; rr(x,y,w,h,10); g.stroke(); g.restore(); }
 function puzBtn(x,y,w,t){ if(ok(IMG.ui_plank)) g.drawImage(IMG.ui_plank,x,y,w,44); text(t,x+w/2,y+22,15,C.cream,'center',FONT_T); }
 function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#120f33d0'; g.fillRect(0,0,W,H);
@@ -148,6 +170,22 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
     { const im=IMG.puz_plate_on, p=PZ.goal, pu=1+Math.sin(gt*4)*0.05; if(ok(im)) g.drawImage(im,G.x0+p.x*T+T/2-(T-6)*pu/2,G.y0+p.y*T+T/2-(T-10)*pu/2,(T-6)*pu,(T-10)*pu); }
     const mv=Math.abs(n.ax-n.x)+Math.abs(n.ay-n.y)>0.05; spr(mv&&ok(IMG.nilo_roll)?IMG.nilo_roll:IMG.nilo_idle,G.x0+n.ax*T+T/2,G.y0+n.ay*T+T-6,T*(mv?0.8:1.05),n.face<0);
     outlined('Nilo resbala hasta chocar. Llévalo a parar justo sobre la losa del sol',640,624,19,C.cream,'#2a2233','center',5); }
+  else if(D.type==='tubos'){ const T=G.T, flow=PZ.flow||[], pI=IMG.puz_tubo_i, pL=IMG.puz_tubo_l;
+    const pipe=(cx,cy,k,r,lit,ang)=>{ g.save(); g.translate(cx,cy); g.rotate((ang!=null?ang:r)*Math.PI/2); const im=k==='I'?pI:pL; if(lit){ g.shadowColor='#9AE6FF'; g.shadowBlur=18; }
+      if(ok(im)){ if(!lit) g.filter='brightness(0.8) saturate(0.7)'; g.drawImage(im,-T/2,-T/2,T,T); }
+      else { g.lineCap='butt'; g.lineJoin='round'; const path=()=>{ g.beginPath(); if(k==='I'){ g.moveTo(0,-T/2); g.lineTo(0,T/2); } else { g.moveTo(0,-T/2); g.quadraticCurveTo(0,0,T/2,0); } }; path(); g.strokeStyle='#17122a'; g.lineWidth=T*0.42; g.stroke(); path(); g.strokeStyle=lit?'#6FD3F5':'#7d7896'; g.lineWidth=T*0.30; g.stroke(); path(); g.strokeStyle=lit?'#D8F6FF':'#b9b4cf'; g.lineWidth=T*0.08; g.stroke(); }
+      g.restore(); };
+    for(let i=0;i<G.cols*G.rows;i++){ const px=G.x0+(i%G.cols)*T, py=G.y0+Math.floor(i/G.cols)*T, c=PZ.tub[i]; if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T); g.fillStyle='rgba(30,20,70,0.45)'; g.fillRect(px,py,T,T); const sp=(PZ.spin&&PZ.spin.i===i)?c.r-PZ.spin.t:null; pipe(px+T/2,py+T/2,c.k,c.r,flow.includes(i),sp); }
+    { const sy=G.y0+PZ.sr*T+T/2, ey=G.y0+PZ.er*T+T/2; pipe(G.x0-T/2,sy,'I',1,true); pipe(G.x0+G.cols*T+T/2,ey,'I',1,PZ.linked); if(ok(IMG.chispa)) spr(IMG.chispa,G.x0-T-6,sy+22,44); if(ok(IMG.gruta_crystal)){ g.save(); if(PZ.linked){ g.shadowColor='#E7C6FF'; g.shadowBlur=26; } else g.filter='brightness(0.45)'; spr(IMG.gruta_crystal,G.x0+G.cols*T+T+34,ey+34,78); g.restore(); }
+      outlined('Entrada',G.x0-T/2,sy-T/2-6,15,'#9AE6FF','#2a2233','center',4); outlined('Salida',G.x0+G.cols*T+T/2,ey-T/2-6,15,'#E7C6FF','#2a2233','center',4); }
+    if(PZ.linked){ const n=flow.length, t=Math.min(PZ.ballT,n+0.99), k=Math.floor(t), f=t-k, pos=(q)=>{ if(q<0) return [G.x0-T/2,G.y0+PZ.sr*T+T/2]; if(q>=n) return [G.x0+G.cols*T+T/2,G.y0+PZ.er*T+T/2]; const i=flow[q]; return [G.x0+(i%G.cols)*T+T/2,G.y0+Math.floor(i/G.cols)*T+T/2]; }, a=pos(k-1), b=pos(k), bx=a[0]+(b[0]-a[0])*f, by=a[1]+(b[1]-a[1])*f; const gl=g.createRadialGradient(bx,by,2,bx,by,26); gl.addColorStop(0,'#FFFFFF'); gl.addColorStop(0.4,'#9AE6FF'); gl.addColorStop(1,'#9AE6FF00'); g.fillStyle=gl; g.fillRect(bx-28,by-28,56,56); }
+    else if(!PZ.won){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-20,y+30+Math.sin(gt*6)*4,46); }
+    outlined('Gira cada tubo con E hasta unir la entrada con la salida: la luz azul te dice hasta dónde llega',640,624,18,C.cream,'#2a2233','center',5); }
+  else if(D.type==='eco'){ const T=G.T, cr=IMG.gruta_crystal, showing=PZ.showT!=null, k=showing?Math.floor(PZ.showT/0.7):-1, litI=(showing && k>=0 && k<PZ.seq.length && (PZ.showT-k*0.7)<0.5)?PZ.seq[k]:-1;
+    for(let i=0;i<G.cols*G.rows;i++){ const px=G.x0+(i%G.cols)*T, py=G.y0+Math.floor(i/G.cols)*T, fl=PZ.flash&&PZ.flash.i===i, on=litI===i || (fl&&PZ.flash.ok) || PZ.won>0; if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T); g.fillStyle=(fl&&!PZ.flash.ok)?'rgba(190,40,40,0.55)':(on?'rgba(120,80,190,0.25)':'rgba(20,14,50,0.62)'); g.fillRect(px,py,T,T);
+      if(ok(cr)){ g.save(); const hue=i*58; if(on){ g.filter='hue-rotate('+hue+'deg)'; g.shadowColor='#F3E0FF'; g.shadowBlur=30; } else g.filter='hue-rotate('+hue+'deg) brightness(0.4) saturate(0.7)'; spr(cr,px+T/2,py+T-10,T*0.78*(on?1.1:1)); g.restore(); } }
+    if(!PZ.won && !showing){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-24,y+36+Math.sin(gt*6)*4,52); }
+    outlined(showing?(PZ.msg||'Mira bien en qué orden se encienden los cristales...'):'Ahora tócalos tú en el mismo orden (E)  ·  llevas '+PZ.inp+' de '+PZ.seq.length,640,624,20,showing?'#FFE9A8':C.cream,'#2a2233','center',5); }
   else if(D.type==='luces'){ const T=G.T, cr=IMG.gruta_crystal;
     for(let i=0;i<G.cols*G.rows;i++){ const px=G.x0+(i%G.cols)*T, py=G.y0+Math.floor(i/G.cols)*T, on=PZ.lit[i]; if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T); g.fillStyle=on?'rgba(120,80,190,0.30)':'rgba(20,14,50,0.62)'; g.fillRect(px,py,T,T);
       if(ok(cr)){ g.save(); if(on){ g.shadowColor='#E7C6FF'; g.shadowBlur=22+Math.sin(gt*5+i)*6; } else { g.filter='grayscale(0.85) brightness(0.42)'; } const k=(PZ.spin&&PZ.spin.i===i)?1+PZ.spin.t*0.15:1; spr(cr,px+T/2,py+T-8,T*0.78*k); g.restore(); } }

@@ -15,7 +15,8 @@ const CAGE_HELP=['¡Socorro!','¡Aquí, aquí!','¡Sácame!','¡Pío, pío!','¡
 function cagesOf(w){ const S=save.cages||(save.cages={}); return S[w]||(S[w]=[0,0,0]); }
 function cagesCount(w){ return cagesOf(w).reduce((a,b)=>a+(b?1:0),0); }
 function placeCages(){ L.cages=[]; L.freed=[]; const C=CAGES[L.world]; if(!C) return; const got=cagesOf(L.world);
-  C.forEach((c,i)=>L.cages.push({i,x:c[0],y:c[1]-CAGE_H,w:CAGE_W,h:CAGE_H,open:!!got[i],t:i*1.3,shake:0,pop:0})); }
+  C.forEach((c,i)=>L.cages.push({i,x:c[0],y:c[1]-CAGE_H,w:CAGE_W,h:CAGE_H,open:!!got[i],t:i*1.3,shake:0,pop:0}));
+  if(L.world==='gruta' && L.cages[1]){ L.cages[1].inMine=true; L.cages[1].x=-99999; }   /* esta jaula va dentro del trayecto de la mina (mina.js) */ }
 function freeCage(c){ c.open=true; c.pop=1; cagesOf(L.world)[c.i]=1; const n=cagesCount(L.world); run.cagesNew=(run.cagesNew||0)+1;
   run.gems+=0; save.wallet=(save.wallet||0)+10; persist();
   Sfx.play('crate'); Sfx.play('card'); addShake(8); const cx=c.x+c.w/2, cy=c.y+c.h/2; burst(cx,cy,22,'#FFF3A6',320,0.7,5,500); burst(cx,cy,10,'#8a6a4a',260,0.6,5,900);

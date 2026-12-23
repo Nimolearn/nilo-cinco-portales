@@ -9,7 +9,9 @@ const JF = {
   gruta:   {helper:'babosa', call:'¡Babosas, a mis túneles!',  sp:'rocks',  spSay:'¡Que tiemble el techo!'},
   castillo:{helper:'reloj',  call:'Relojes... que pase lento.', sp:null,    spSay:''}
 };
-const JF_ABU = ['¡Deberes para ti, zorrito!','¡Cien cuentas para mañana!','Deberes, deberes y más deberes...','Aaaah... copia esto cien veces.'];
+const JF_ABU = ['¡Deberes para ti, zorrito!','¡Cien cuentas para mañana!','Deberes, deberes y más deberes...','Aaaah... copia esto cien veces.','¿Jugar? Qué pérdida de tiempo...','Una ficha gris para el zorro.','Bostezo... ¿todavía sigues ahí?','¡Y para el lunes, otras veinte!','Sin recreo hasta que acabes.','Menos saltos y más copiar.'];
+// lo primero que dice al asomarse, distinto en cada mundo
+const JF_ABU_HI = {bosque:'¡Esa zarza la llené yo de espinas!',lago:'A Farolón le apagué yo la imaginación.',volcan:'¿Valor? Mejor quédate sentado, como Magmo.',cumbre:'Ventisco ya no juega: le di un buen sermón.',gruta:'A Don Topo le quité el ingenio. Y ahora, a ti.',castillo:'Bienvenido a mi clase gris.'};
 function jfKind(b){ return b.kind||'bosque'; }
 // 0 Bosque, 1 Lago, 2 Volcán, 3 Cumbre, 4 Gruta: las peleas se complican a medida que Nilo tiene más poderes
 function jfLv(b){ const i=WORLD_ORDER.indexOf(jfKind(b)), d=typeof diffGet==='function'?diffGet():1; return clamp((i<0?0:i)+(d-1)*2,0,5); }
@@ -66,7 +68,7 @@ function jfAbu(b,dt){ const X=jfX(b), gy=jfGy(b); if(jfKind(b)==='castillo' || j
   for(let i=X.paper.length-1;i>=0;i--){ const p=X.paper[i]; p.d-=dt; if(p.d>0) continue; p.y+=560*dt; p.rot+=dt*7;
     if(Math.hypot(p.x-(P.x+P.w/2),p.y-(P.y+P.h/2))<34){ if(P.rolling>0||P.spin>0){ burst(p.x,p.y,10,C.cream,220); } else hurtPlayer(p.x,'boss'); X.paper.splice(i,1); continue; }
     if(p.y>=gy-10){ burst(p.x,gy,8,'#d9dbe6',200,0.4,4,500); X.paper.splice(i,1); } }
-  if(!X.abu){ if(b.phase>=3 && b.asked && jfFighting(b)){ X.abu={t:0,cd:5.2,out:0,say:{t:'¡Yo hechicé a tu guardián!',life:5}}; Sfx.play('boss'); banner={title:'¡EL SR. ABURRIDO!',sub:'Tira deberes desde arriba: ¡esquívalos!',t:3.2};
+  if(!X.abu){ if(b.phase>=3 && b.asked && jfFighting(b)){ X.abu={t:0,cd:5.2,out:0,say:{t:JF_ABU_HI[L.world]||'¡Yo hechicé a tu guardián!',life:5}}; Sfx.play('boss'); banner={title:'¡EL SR. ABURRIDO!',sub:'Tira deberes desde arriba: ¡esquívalos!',t:3.2};
     if(!save.seenAbu){ save.seenAbu=true; persist(); dialog={i:0,lines:[{who:'aburrido',t:'¡Yo hechicé a tu guardián! Y como sigues jugando... ¡toma DEBERES!'},{who:'chispa',t:'Sus deberes son esas hojas grises que caen de su nube. Cada hoja que te toca te quita un corazón: muévete y esquívalas.'}],done:()=>{}}; scene='dialog'; } } return; }
   const A=X.abu; A.t+=dt; if(A.say){ A.say.life-=dt; if(A.say.life<=0) A.say=null; }
   if(b.dead){ if(!A.out){ A.out=0.001; A.say={t:'¡Bah! Te espero en mi castillo...',life:2.4}; } A.out+=dt; return; }
@@ -74,8 +76,8 @@ function jfAbu(b,dt){ const X=jfX(b), gy=jfGy(b); if(jfKind(b)==='castillo' || j
   if(A.cd<=0){ A.cd=jfLv(b)===2?8.5:6.5; A.n=(A.n||0)+1; A.say={t:JF_ABU[A.n%JF_ABU.length],life:2.4}; A.throwT=0.5; const px=P.x+P.w/2; for(let i=0;i<(jfLv(b)===2?1:2);i++) X.paper.push({x:clamp(px+(i?rnd(140,220)*(Math.random()<0.5?-1:1):0),b.arenaL+50,b.arenaR-50),y:cam.y-40,d:1.0+i*0.35,rot:0}); Sfx.play('ko'); }
   if(A.throwT>0) A.throwT-=dt; }
 function jfAbuPos(b){ const A=b._x.abu, side=(b.x-cam.x>W/2)?-1:1; const bx=W/2-side*(W/2-150), k=Math.min(1,A.t/0.8), e=1-(1-k)*(1-k); return {x:bx,y:-200+e*525+Math.sin(gt*2)*8-(A.out?A.out*A.out*900:0),side}; }
-function jfBubble(t,x,y,a){ g.save(); g.globalAlpha=a; g.font='700 17px "Baloo 2",sans-serif'; const w=Math.min(380,g.measureText(t).width+36); x=clamp(x,w/2+12,W-w/2-12); g.translate(x,y);
-  g.fillStyle='#3B2416'; rr(-w/2-3,-21,w+6,42,18); g.fill(); g.fillStyle='#FFF6DE'; rr(-w/2,-18,w,36,15); g.fill(); text(t,0,6,17,'#3B2416','center'); g.restore(); }
+function jfBubble(t,x,y,a){ g.save(); g.globalAlpha=a; g.font='800 17px '+FONT_T; const w=Math.min(520,g.measureText(t).width+60); x=clamp(x,w/2+12,W-w/2-12); g.translate(x,y);
+  g.fillStyle='#3B2416'; rr(-w/2-3,-25,w+6,50,20); g.fill(); g.fillStyle='#FFF6DE'; rr(-w/2,-22,w,44,17); g.fill(); text(t,0,1,17,'#3B2416','center',FONT_T); g.restore(); }
 function jfPaper(x,y,rot){ g.save(); g.translate(x,y); g.rotate(rot); g.scale(1.7,1.7); g.fillStyle='#3B2416'; rr(-19,-24,38,48,5); g.fill(); g.fillStyle='#F4F1E6'; rr(-16,-21,32,42,3); g.fill();
   g.fillStyle='#3B5BA9'; g.font='800 7px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('DEBERES',0,-15); g.fillStyle='#4a4f66'; g.font='700 6.5px sans-serif'; g.textAlign='left'; ['2+2=','7x8=','9-3='].forEach((t,i)=>g.fillText(t,-12,-5+i*8));
   g.strokeStyle='#9aa0b5'; g.lineWidth=1.2; for(let i=0;i<3;i++){ g.beginPath(); g.moveTo(3,-3+i*8); g.lineTo(12,-3+i*8); g.stroke(); }
