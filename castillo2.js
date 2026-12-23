@@ -63,7 +63,7 @@ function castillo2Tick(lv,dt,G){ const px=P.x+P.w/2; if(lv.falls) c2Falls(lv,dt)
   if(br.on){ if(keys.down || pressed.jump || px<br.x0-6 || px>br.x1+6 || P.onGround){ br.on=false; br.cd=0.45; if(pressed.jump) P.vy=-380; }
     else { P.y=br.y+2; P.vy=0; P.vx=clamp(P.vx,-150,150); P.gliding=true; P.rolling=0; br.sw+=Math.abs(P.vx)*dt*0.03; P.safe=null; } }
   for(const s of lv.snakes){ s.t+=dt; const c=(s.t+s.ph)%s.per; // 0-0.6 aviso, 0.6-0.85 baja, 0.85-1.35 abajo, luego sube
-    let k=0; if(c>0.6 && c<0.85) k=(c-0.6)/0.25; else if(c>=0.85 && c<1.75) k=1; else if(c>=1.75 && c<2.15) k=1-(c-1.75)/0.4; s.warn=c>0.1&&c<=0.6;
+    let k=0; if(c>0.6 && c<0.85) k=(c-0.6)/0.25; else if(c>=0.85 && c<1.75) k=1; else if(c>=1.75 && c<2.15) k=1-(c-1.75)/0.4; { const w0=s.warn; s.warn=c>0.1&&c<=0.6; if(s.warn && !w0 && Math.abs(P.x-s.x)<620) Sfx.play('hiss'); }
     if(k===1 && s.k<1 && Math.abs(s.x-px)<620) Sfx.play('ko'); s.k=k;
     if(k>0.55 && Math.abs(px-s.x)<34 && P.y<br.y+150*k && P.y+P.h>br.y-20){ const was=br.on; br.on=false; br.cd=0.6; if(P.inv<=0) hurtPlayer(s.x,'enemy'); else if(was){ P.vx=(px<s.x?-1:1)*240; P.vy=120; } }   /* aunque parpadees tras un golpe, la serpiente te suelta de la barra */ }
   // ---- cerrojos de pitidos ----
