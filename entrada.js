@@ -28,7 +28,7 @@ function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(!splashGo)
 // ---------------- vídeo de introducción ----------------
 // Cada escena dura lo que su texto; si existe assets/voz_intro.mp3 (CINE_VOICE) manda la voz.
 const CINE_END_VOICE = {src:'assets/voz_final.mp3', cues:[0,6.3,12.42,18.08,21.96]};   // voz de ElevenLabs (Gabriel Jiménez García)
-const CINE_VOICE = {src:'assets/voz_intro.mp3', cues:[0,11.4,18.7,23.9,30.9,37.7]};   // p. ej. {src:'assets/voz_intro.mp3', cues:[0,9.5,17,24,31.5]}
+const CINE_VOICE = {src:'assets/voz_intro.mp3', cues:[0,9.35,16.65,21.85,28.85,35.65]};   // p. ej. {src:'assets/voz_intro.mp3', cues:[0,9.5,17,24,31.5]}
 const CINE = [
   {k:'reino', t:'El Reino de las Ideas brillaba gracias a cinco orbes: Curiosidad, Imaginación, Valor, Constancia e Ingenio.', fx:[[0.6,'gem'],[1.05,'gem'],[1.5,'gem'],[1.95,'gem'],[2.4,'gem']]},
   {k:'gris',  t:'Hasta que un trueno gris partió el cielo. El Sr. Aburrido se llevó los orbes... y el color se apagó.', fx:[[1.0,'slam'],[1.05,'boss'],[1.7,'stomp'],[3.3,'slam'],[2.2,'portal']], hold:1.2},
