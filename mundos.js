@@ -22,7 +22,7 @@ const POWERS = {
   cumbre:{k:'grip',name:'Botas de escarcha',how:'Ya casi no resbalas en el hielo.'},
   gruta:{k:'light',name:'Luz de Chispa',how:'Chispa alumbra mucho más en la oscuridad.'},
 };
-function pw(k){ return !!(save.pw && save.pw[k]); }
+function pw(k){ if(window.NILO_PRUEBA) return true; if(save.pw && save.pw[k]) return true; for(const w in POWERS) if(POWERS[w].k===k && save.orbs && save.orbs[w]) return true; return false; }   /* quien tiene el orbe de un mundo tiene su poder; en la versión de prueba, todos */
 function grantPower(w){ const p=POWERS[w]; if(!p) return null; save.pw=save.pw||{}; if(save.pw[p.k]) return null; save.pw[p.k]=true; return p; }
 function drawPowerDemo(k,x,y,w,h){ const t=(gt%3)/3; g.save(); rr(x,y,w,h,12); g.clip(); const gy=y+h-16;
   const sky=(a,b)=>{ const gr=g.createLinearGradient(0,y,0,y+h); gr.addColorStop(0,a); gr.addColorStop(1,b); g.fillStyle=gr; g.fillRect(x,y,w,h); };
