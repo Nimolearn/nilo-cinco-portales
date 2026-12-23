@@ -10,7 +10,7 @@ const MER_CURIO=['"¿Sabías que jugando se recuerda mejor? Lo que se practica c
  '"Un consejo: si fallas una pregunta, no pasa nada. Vuelve a leerla despacio y verás el truco."','"Las ideas se parecen a las gemas: cuantas más juntas, más brillan."','"Quien explica algo a otro lo aprende dos veces. Cuéntale a Chispa lo que sepas."','"Tres aciertos seguidos y los cofres dan el triple. La calma es tu mejor poder."','"De joven yo corría mucho. Ahora leo mucho, que cansa menos y llega más lejos."','"Cada mundo tiene su truco. Mira primero, salta después."','"Jugar en equipo enseña cosas que ningún libro trae: esperar, ayudar y celebrar."','"Si algo te aburre, cámbiale las reglas. Así nacieron casi todos los juegos."','"Los guardianes no eran malos. Solo habían olvidado su idea. A cualquiera le pasa."','"Un mapa no sirve si no te fijas en el camino. Con los apuntes pasa igual."','"Descansar también es parte de aprender. Hasta mis orejas necesitan siesta."'];
 const MER_PIPA2=['¿Has visto tu ficha arriba a la izquierda en el menú? Pasa el cursor, tócala y cambias de avatar. ¡Yo también salgo!','En tu ficha puedes poner tu país. Y si no está, lo escribes tú.','"¿Sabes qué hay detrás del principio de cada mundo? Yo sí. No te lo digo. Bueno, mira detrás."','"He contado las nubes hasta el castillo. Son muchas. Perdí la cuenta en la tres."','"Si liberas a una chispita, te sigue un rato cantando. Son muy pesadas. Me encantan."','"Vera dice que soy inquieta. No es verdad. ¿Qué decía? ¡Mira, una bellota!"','"El otro día vi al señor Aburrido bostezar. Se le escapó una sonrisa. No se lo cuentes."','"Bombo me hizo un casco de bellota. Me queda grande. Vivo dentro."','"Hay quien rueda con la R. Yo ruedo sin querer. Cuesta abajo, sobre todo."','"Dicen que el halcón de la Cumbre fue pollito. Me cuesta creerlo."','"Guardo nueces para el invierno. Y para el verano. Y por si acaso."','"¿Las gemas se comen? Pregunto por una amiga."','"Una vez acerté tres preguntas seguidas. Eran sobre nueces, eso sí."','"Si ves una jaula, dale un golpe. Dentro siempre hay alguien con prisa por salir."'];
 const MER_PIPA=['"¡Nilo! ¿Has visto mi bellota? Ah, que la tengo en las manos."','"Dicen que bajo el suelo de algunos mundos hay cosas escondidas. Yo no he dicho nada."','"Bombo ronca cuando forja. Bueno, y cuando no forja."','"Una vez subí por las nubes hasta el castillo. Bueno, hasta la segunda nube."','"Si ves una pared rara, dale un buen empujón rodando. A mí me funcionó con una nuez."','"Don Queso lo sabe todo. Yo sé dónde están las nueces, que también es saber."','"¿Te cuento un secreto? Las nubes doradas te devuelven el salto. ¡Chitón!"'];
-const MAPA_PRECIO=900;
+const MAPA_PRECIO=1500;
 const MER_HI={bombo:['¡Hombre, Nilo!','¿Qué te forjo hoy?','¡Pasa, pasa!'], raton:['¡Buenas tardes, Nilo!','¡Qué alegría verte!','¿Vienes a por una idea?'], ardilla:['¡Nilo, Nilo, Nilo!','¡Eh! ¿Tienes nueces?','¡Hola, zorrito!']};
 // frases sin repetir: cada vecino gasta su bolsa entera antes de volver a empezar (se guarda en la partida)
 function merBag(key,n){ const B=save.merBag||(save.merBag={}); let b=B[key]; if(!b||!b.length){ b=[...Array(n).keys()]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } } const k=b.pop(); B[key]=b; if(typeof persist==='function') persist(); return k; }
@@ -20,6 +20,7 @@ function startMercado(from){ merc={t:0, npc:MER_NPC.map(n=>({...n,fs:-1,hop:0,ta
   scene='mercado'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(from==='arch'?MER_ARCH-150:40, MER_FY-P.h); P.face=from==='arch'?-1:1; cam.x=0; cam.y=0; salaZero(); P.rolling=0; }
 function merSay(n,t){ t=String(t).replace(/^"|"$/g,''); merc.say={n,t,ch:0,life:Math.max(3.6,t.length*0.07+1.6)}; n.talk=merc.say.life; n.hop=0.3; Sfx.play('select'); }
 function updateMercado(dt){ const m=merc; m.t+=dt;
+  if(m.deal){ merDealUpdate(dt); return; }
   if(click && hit(W-230,H-62,48,48)){ click=null; m.paused=true; pauseSel=0; scene='pause'; Sfx.play('select'); return; }   /* menú y mochila, igual que en la plaza */
   if(click && hit(W-174,H-62,48,48)){ click=null; openShop('mercado'); return; }
   if(pressed.pause){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; }
@@ -34,9 +35,8 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   if(pressed.act && near){ if(m.say && m.say.n===near && !m.say.greet && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
     if(near.id==='bombo'){ openShop('mercado'); return; }
     if(near.id==='ardilla' && !(save.up&&save.up.mapa)){ const cost=MAPA_PRECIO, have=save.wallet||0;
-      if(!near.offer || near.offer<m.t){ near.offer=m.t+9; near.told=0; merSay(near,'Psst... Vendo mi Mapa de secretos: marca la cueva escondida de cada mundo, con su skin dentro. Cuesta '+cost+' gemas. Pulsa E otra vez y es tuyo.'); return; }
-      near.offer=0; if(have>=cost){ save.wallet=have-cost; (save.up=save.up||{}).mapa=true; persist(); Sfx.play('win'); merSay(near,'¡Trato hecho! En cada mundo verás una señal que te lleva a la cueva secreta. ¡Buena caza, zorrito!'); }
-      else { Sfx.play('ko'); merSay(near,'Uy, te faltan '+(cost-have)+' gemas. Los mapas buenos no son baratos. Vuelve cuando las tengas.'); } return; }
+      m.say=null; m.deal={n:near,t:0,msg:null}; Sfx.play('select'); return; }
+    if(near.id==='ardilla' && !near.mapTold){ near.mapTold=true; merSay(near,MAPA_AYUDA); return; }
     near.told=(near.told||0)+1; if(near.told>2){ merSay(near, near.id==='raton'?'"Por hoy ya está bien de lecciones. Vuelve cuando quieras, aquí estaré."':'"¡Uy, qué tarde! Tengo que esconder esta bellota. Vuelve cuando quieras."'); return; }
     if(near.id==='raton'){ merSay(near, merLiebreLine()); return; }
     merSay(near, merPipaLine()); return; }
@@ -74,3 +74,32 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
 window.__merc={get m(){return merc;}, startMercado, MER_NPC, MER_ARCH};
 
 { const pb=pauseBtns; pauseBtns=function(){ const b=pb(); if(!(merc && merc.paused)) return b; const c=b.filter(x=>x.t!=='Repetir el tutorial'); const st=c.length>8?50:(c.length>6?60:68); c.forEach((x,i)=>{ x.y=(c.length>6?222:238)+i*st; x.h=c.length>8?44:56; }); return c; }; }   /* pausa abierta desde el mercado: al seguir se vuelve al mercado */
+
+/* Trato del mapa: cuadro propio, como la forja del tejón, para que no se confunda con una frase más de Piskis. */
+const MAPA_AYUDA='Ya tienes mi mapa. Funciona solo: en cada mundo sale un cartel "Secreto" con los pasos que faltan y la losa brilla. Rómpela con un culetazo (salta y ↓). En el Lago, con el torpedo (R).';
+const MER_DEAL={x:330,y:120,w:620,h:470};
+function merDealBtns(){ const D=MER_DEAL; return [{x:D.x+70,y:D.y+D.h-104,w:230,h:54,k:'buy'},{x:D.x+320,y:D.y+D.h-104,w:230,h:54,k:'no'}]; }
+function merDealUpdate(dt){ const m=merc, d=m.deal; d.t+=dt; const cost=MAPA_PRECIO, have=save.wallet||0; let k=null;
+  if(click){ for(const b of merDealBtns()) if(hit(b.x,b.y,b.w,b.h)) k=b.k; click=null; }
+  if(pressed.act && d.t>0.25) k='buy'; if(pressed.pause||pressed.spin) k='no';
+  delete pressed.act; delete pressed.pause; delete pressed.spin;
+  if(d.done){ if(k||d.t>d.done+6){ m.deal=null; } return; }
+  if(k==='no'){ m.deal=null; Sfx.play('select'); merSay(d.n,'Sin prisa, zorrito. El mapa te espera aquí.'); return; }
+  if(k==='buy'){ if(have>=cost){ save.wallet=have-cost; (save.up=save.up||{}).mapa=true; persist(); Sfx.play('win'); d.done=d.t; d.n.mapTold=true; }
+    else { Sfx.play('ko'); d.msg='Te faltan '+(cost-have)+' gemas. Vuelve cuando las tengas.'; d.msgT=d.t; } } }
+function merDealDraw(){ const m=merc, d=m.deal, D=MER_DEAL, cost=MAPA_PRECIO, have=save.wallet||0; g.save(); g.fillStyle='rgba(20,12,8,0.55)'; g.fillRect(0,0,W,H);
+  const sc=IMG.ui_scroll; if(ok(sc)) g.drawImage(sc,D.x-70,D.y-40,D.w+140,D.h+80); else { g.fillStyle='#FFF6DE'; rr(D.x,D.y,D.w,D.h,24); g.fill(); }
+  const cx=D.x+D.w/2; text(d.done?'¡El mapa es tuyo!':'Piskis vende su Mapa de secretos',cx,D.y+72,26,'#8A3B2A','center',FONT_T,800);
+  if(ok(IMG.hud_chest)) spr(IMG.hud_chest,cx,D.y+150,64*(1+Math.sin(gt*4)*0.04));
+  const body=d.done?['Funciona solo, no hay que pulsar nada.','En cada mundo verás un cartel "Secreto" con los pasos que faltan.','Al llegar, la losa brilla: rómpela con un culetazo (salta y ↓).','En el Lago se rompe con el torpedo (R). Dentro hay una skin.']
+    :['Marca la cueva escondida de cada mundo.','Dentro de cada cueva hay una skin secreta.','Funciona solo: un cartel te guía hasta la losa.'];
+  let y=D.y+196; for(const l of body){ text(l,cx,y,17,'#3B2414','center',FONT_B,800); y+=26; }
+  if(!d.done){ text('Precio: '+cost+' gemas',cx,y+16,22,'#8A3B2A','center',FONT_T,800); text('Tienes '+have+' gemas',cx,y+42,15,have>=cost?'#2E7D4F':'#B23A2E','center',FONT_B,800);
+    if(d.msg && d.t-d.msgT<3) text(d.msg,cx,y+64,15,'#B23A2E','center',FONT_B,800);
+    const B=merDealBtns(), lab=[isTouch?'Comprar':'Comprar · E',isTouch?'Ahora no':'Ahora no · X']; B.forEach((b,i)=>{ drawPlank(b.x,b.y,b.w,b.h); outlined(lab[i],b.x+b.w/2,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4); }); }
+  else { const b={x:cx-115,y:D.y+D.h-104,w:230,h:54}; drawPlank(b.x,b.y,b.w,b.h); outlined(isTouch?'¡Entendido!':'¡Entendido! · E',cx,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4); }
+  g.restore(); }
+{ const dm=drawMercado; drawMercado=function(){ dm(); const m=merc; if(!m) return;
+    if(m.deal){ merDealDraw(); return; }
+    /* cartelito sobre Piskis mientras no tengas el mapa: se ve de lejos que vende algo */
+    if(!(save.up&&save.up.mapa)){ const n=m.npc.find(q=>q.id==='ardilla'); if(n && !(m.say&&m.say.n===n)){ const y=n.y-n.h-34+Math.sin(gt*3)*3; drawPlank(n.x-84,y-20,168,40); outlined('Vendo mapa · '+MAPA_PRECIO,n.x,y,14,'#FFF6DE','#3B2416','center',4); } } }; }
