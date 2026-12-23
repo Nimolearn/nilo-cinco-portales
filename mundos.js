@@ -537,7 +537,7 @@ addQuestions('lago',[
 ]);
 loadImgs(['lago_bg','lago_orilla'],'jpg');
 loadImgs(['lago_ground','lago_block','lago_spikes','lago_vent','lago_gate','lago_alga','puffer','puffer_atk','puffer_ko','jelly','jelly_atk','jelly_ko','crab','crab_atk','crab_ko','b_lago','b_lago_atk','b_lago_hurt','b_lago_dizzy','b_lago_happy','tragon','tragon_atk','tragon_ko','nilo_swim0','nilo_swim1','nilo_swim2','nilo_swim3']);
-Sfx.addFile('lago','assets/music_lago.mp3'); Sfx.addFile('boss_lago','assets/music_jefe2.mp3');
+Sfx.addFile('lago','assets/music_lago.mp3'); Sfx.addFile('boss_final','assets/music_jefe2.mp3'); Sfx.addFile('dance','assets/music_baile.mp3'); Sfx.addFile('puzzle','assets/music_puzle.mp3');
 SPEAKERS.lago=['Farolón','#7FE3FF'];
 EDEF.puffer={ai:'puffer',w:44,h:40,dh:64,col:'#B48CFF',guard:e=>e.mode==='puff'?2:0,angry:e=>e.mode!=='tired',pose:e=>({sc:e.mode==='puff'?1.5:(e.mode==='warn'?1.05+Math.sin(e.t*40)*0.05:(e.mode==='tired'?0.92:0.82))}),foot:10,wob:5};
 EDEF.jelly={ai:'jelly',w:44,h:44,dh:82,col:'#FF8FC8',guard:e=>e.mode==='zap'?2:0,angry:e=>e.mode==='zap',glow:e=>e.mode==='zap',glowCol:'#FFF27Aaa',noflip:true,foot:26,wob:4};
@@ -545,7 +545,7 @@ EDEF.crab={ai:'bud',w:50,h:36,vx:-60,dh:58,col:'#E8452C',guard:e=>(e.mode==='ale
 
 function makeLago(){
   const lv=baseLevel('lago',8700), b=LB(lv), G=600, S=-420;
-  lv.waterY=S; lv.camTop=-800; lv.music='lago'; lv.bossMusic='boss_lago'; lv.dirt=['#3d6a70','#123040']; lv.rock=['#3f6f78','#1f3d4a','#6fb0b8']; lv.edge='#143040'; lv.gfilt='hue-rotate(120deg) saturate(0.7)'; lv.bgPar=0.1; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
+  lv.waterY=S; lv.camTop=-800; lv.music='lago'; lv.bossMusic='boss'; lv.dirt=['#3d6a70','#123040']; lv.rock=['#3f6f78','#1f3d4a','#6fb0b8']; lv.edge='#143040'; lv.gfilt='hue-rotate(120deg) saturate(0.7)'; lv.bgPar=0.1; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
   // orilla, repisa y fondo
   b.gnd(-400,760,S-50); b.gnd(360,940,100); b.gnd(1300,7500,G); b.block(8440,-700,400,1400);
   b.sign(200,'¡Al agua! Flechas: nadar · ESPACIO: impulso · R: torpedo',S-50);
@@ -669,7 +669,7 @@ function mkRise(lv,o){ // lava que sube
 
 function makeVolcan(){
   const lv=baseLevel('volcan',5300), b=LB(lv), G=600, T=-2400;
-  lv.camTop=-3100; lv.music='volcan'; lv.bossMusic='boss_lago'; lv.dirt=['#6b3a2e','#2a1418']; lv.rock=['#5a3434','#2b1620','#a0584a']; lv.edge='#1c0c12'; lv.gfilt='hue-rotate(-85deg) saturate(0.9) brightness(0.8)'; lv.bgPar=0.08; lv.bgParY=0.04; lv.bgExtra=160; lv.bgOy=120;
+  lv.camTop=-3100; lv.music='volcan'; lv.bossMusic='boss'; lv.dirt=['#6b3a2e','#2a1418']; lv.rock=['#5a3434','#2b1620','#a0584a']; lv.edge='#1c0c12'; lv.gfilt='hue-rotate(-85deg) saturate(0.9) brightness(0.8)'; lv.bgPar=0.08; lv.bgParY=0.04; lv.bgExtra=160; lv.bgOy=120;
   stash(b,lv,G,false);
   // falda del volcán
   b.gnd(-400,1000); b.gnd(820,500); b.gnd(1700,1700); b.block(-460,-600,80,1300);
@@ -761,7 +761,7 @@ function drawAvalanche(ch){ const base=L.ground-cam.y, im=IMG.cumbre_alud;
 
 function makeCumbre(){
   const lv=baseLevel('cumbre',9200), b=LB(lv), G=600;
-  lv.ice=true; lv.camTop=-700; lv.music='cumbre'; lv.bossMusic='boss_lago'; lv.dirt=['#bfe0f5','#5f8fb8']; lv.rock=['#a9d3ee','#5a8fba','#e9f7ff']; lv.edge='#2c4f73'; lv.gfilt='hue-rotate(165deg) saturate(0.55) brightness(1.5)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
+  lv.ice=true; lv.camTop=-700; lv.music='cumbre'; lv.bossMusic='boss'; lv.dirt=['#bfe0f5','#5f8fb8']; lv.rock=['#a9d3ee','#5a8fba','#e9f7ff']; lv.edge='#2c4f73'; lv.gfilt='hue-rotate(165deg) saturate(0.55) brightness(1.5)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
   b.block(-460,-600,80,1300);
   stash(b,lv,G,true);
   // la ladera
@@ -854,7 +854,7 @@ function drawCart(x,y){ if(ok(IMG.gruta_ncart)) return; if(spr(IMG.gruta_cart,x,
 
 function makeGruta(){
   const lv=baseLevel('gruta',8300), b=LB(lv), G=600;
-  lv.dark=0.84; lv.lightR=270; lv.camTop=-500; lv.music='gruta'; lv.bossMusic='boss_lago'; lv.dirt=['#4a3d6b','#1c1530']; lv.rock=['#4b3f78','#231a45','#8d7bd6']; lv.edge='#120c26'; lv.gfilt='hue-rotate(40deg) saturate(0.6) brightness(0.75)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
+  lv.dark=0.84; lv.lightR=270; lv.camTop=-500; lv.music='gruta'; lv.bossMusic='boss'; lv.dirt=['#4a3d6b','#1c1530']; lv.rock=['#4b3f78','#231a45','#8d7bd6']; lv.edge='#120c26'; lv.gfilt='hue-rotate(40deg) saturate(0.6) brightness(0.75)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40;
   b.block(-460,-600,80,1300); b.block(-400,-700,8700,720); // techo de la gruta (y=20)
   b.gnd(-400,1500); b.gnd(1280,1000); b.gnd(2460,1140); b.gnd(3760,640); b.gnd(4580,500); b.gnd(5240,400); b.gnd(5800,2500);
   stash(b,lv,G,false);
@@ -929,7 +929,7 @@ EDEF.reloj={ai:'bud',w:46,h:44,vx:-70,dh:62,col:'#9aa0b5',col2:'#E0245E',guard:e
 const CAST_D=4600;   // tramo nuevo del castillo (castillo2.js), entre la galería y la antesala
 function makeCastillo(){
   const lv=baseLevel('castillo',7900+CAST_D), b=LB(lv), G=600;
-  lv.camTop=-500; lv.music='castillo'; lv.bossMusic='boss'; lv.dirt=['#7d8091','#34363f']; lv.rock=['#7b7f90','#3f4250','#b9bccb']; lv.edge='#23252e'; lv.gfilt='grayscale(1) brightness(0.9)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40; lv.platTop=0.3;
+  lv.camTop=-500; lv.music='castillo'; lv.bossMusic='boss_final'; lv.dirt=['#7d8091','#34363f']; lv.rock=['#7b7f90','#3f4250','#b9bccb']; lv.edge='#23252e'; lv.gfilt='grayscale(1) brightness(0.9)'; lv.bgPar=0.08; lv.bgParY=0.05; lv.bgExtra=80; lv.bgOy=40; lv.platTop=0.3;
   b.block(-460,-600,80,1300);
   const cr=(x,gy=G,ph=0,per=2.6)=>b.haz('crusher',x,gy-340,110,150,{travel:190,per,ph,k:0});
   b.gnd(-400,1200); b.gnd(1000,900); b.gnd(2700,1100); b.gnd(5900+CAST_D,2000); if(typeof castilloExtra==='function') castilloExtra(lv,b,G);

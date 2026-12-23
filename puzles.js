@@ -33,7 +33,7 @@ function puzPicture(w,cols,rows){ const T=150, c=document.createElement('canvas'
   const bs=(w==='bosque')?IMG.boss:IMG['b_'+w]; if(ok(bs)){ const hh=c.height*0.82, ww=hh*bs.naturalWidth/bs.naturalHeight; x.drawImage(bs,c.width*0.5-ww/2,c.height-hh-8,ww,hh); }
   const ni=IMG.nilo_win||IMG.nilo_idle; if(ok(ni)){ const hh=c.height*0.36, ww=hh*ni.naturalWidth/ni.naturalHeight; x.drawImage(ni,c.width*0.12-ww/2+20,c.height-hh-10,ww,hh); }
   return c; }
-function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,t:0,won:0,sel:0,moves:0,msg:null}; puzReset(); scene='puzzle'; Sfx.play('portal'); }
+function openPuzzle(w){ const D=PUZ[w]; if(!D) return; PZ={w,D,t:0,won:0,sel:0,moves:0,msg:null}; puzReset(); scene='puzzle'; Sfx.music('puzzle'); Sfx.play('portal'); }
 function puzR(){ const D=PZ.D; return D.rounds?D.rounds[PZ.rd||0]:D; }
 function puzReset(){ const D=PZ.D; PZ.moves=0; PZ.sel=0; PZ.hold=-1;
   if(D.type==='cuadro'){ const n=D.cols*D.rows; if(!PZ.pic) PZ.pic=puzPicture(PZ.w,D.cols,D.rows); PZ.rot=[]; PZ.ord=[];
@@ -62,8 +62,8 @@ function puzAct(i){ const D=PZ.D;
     else if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ const h=PZ.hold; [PZ.ord[i],PZ.ord[h]]=[PZ.ord[h],PZ.ord[i]]; [PZ.rot[i],PZ.rot[h]]=[PZ.rot[h],PZ.rot[i]]; PZ.moves++; Sfx.play('crate'); } else if(D.mode==='mixto'){ PZ.rot[i]=(PZ.rot[i]+1)%4; PZ.spin={i,t:1}; PZ.moves++; Sfx.play('select'); } PZ.hold=-1; } }
   else if(D.type==='medallas'){ if(PZ.hold<0){ PZ.hold=i; Sfx.play('select'); } else { if(PZ.hold!==i){ [PZ.ord[i],PZ.ord[PZ.hold]]=[PZ.ord[PZ.hold],PZ.ord[i]]; PZ.moves++; Sfx.play('crate'); } PZ.hold=-1; } } }
 function updatePuzzle(dt){ const D=PZ.D; PZ.t+=dt; if(PZ.spin){ PZ.spin.t-=dt*5; if(PZ.spin.t<=0) PZ.spin=null; }
-  if(PZ.won>0){ PZ.won+=dt; if(PZ.won>0.8 && (pressed.act||pressed.jump||pressed.pause||click)){ click=null; scene='play'; PZ=null; } return; }
-  if(pressed.pause || (click&&hit(1010,84,110,44))){ click=null; scene='play'; PZ=null; Sfx.play('select'); return; }
+  if(PZ.won>0){ PZ.won+=dt; if(PZ.won>0.8 && (pressed.act||pressed.jump||pressed.pause||click)){ click=null; scene='play'; PZ=null; Sfx.music(L.music||'forest'); } return; }
+  if(pressed.pause || (click&&hit(1010,84,110,44))){ click=null; scene='play'; PZ=null; Sfx.music(L.music||'forest'); Sfx.play('select'); return; }
   if(pressed.roll || (click&&hit(880,84,120,44))){ click=null; puzReset(); Sfx.play('select'); return; }
   const G=puzGrid();
   if(D.type==='estatuas'){ let dx=0,dy=0; if(pressed.left) dx=-1; else if(pressed.right) dx=1; else if(pressed.up) dy=-1; else if(pressed.down) dy=1;
