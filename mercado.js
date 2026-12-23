@@ -20,6 +20,8 @@ function startMercado(from){ merc={t:0, npc:MER_NPC.map(n=>({...n,fs:-1,hop:0,ta
   scene='mercado'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(from==='arch'?MER_ARCH-150:40, MER_FY-P.h); P.face=from==='arch'?-1:1; cam.x=0; cam.y=0; salaZero(); P.rolling=0; }
 function merSay(n,t){ t=String(t).replace(/^"|"$/g,''); merc.say={n,t,ch:0,life:Math.max(3.6,t.length*0.07+1.6)}; n.talk=merc.say.life; n.hop=0.3; Sfx.play('select'); }
 function updateMercado(dt){ const m=merc; m.t+=dt;
+  if(click && hit(W-230,H-62,48,48)){ click=null; m.paused=true; pauseSel=0; scene='pause'; Sfx.play('select'); return; }   /* menú y mochila, igual que en la plaza */
+  if(click && hit(W-174,H-62,48,48)){ click=null; openShop('mercado'); return; }
   if(pressed.pause){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; }
   if(m.fade>0){ m.fade+=dt*1.6; if(m.fade>=1){ merc=null; if(typeof startSala==='function') startSala(); else startLevel('castillo'); } return; }
   if(typeof pescaUpdate==='function' && pescaUpdate(dt)) return;
@@ -60,11 +62,15 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':'E  ·  Hablar con '+n.name); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
   if(m.archNear && !m.npc.some(n=>n.near)) hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris');
-  { const title='Mercado de la plaza'; g.font=`800 22px ${FONT_T}`; const tw=g.measureText(title).width+56; if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,W/2-tw/2,14,tw,50); else { g.fillStyle='#1F1B5Cdd'; rr(W/2-tw/2,14,tw,50,18); g.fill(); } outlined(title,W/2,39,22,'#FFF6DE','#3B2416','center',6); }
-  { g.font=`800 18px ${FONT_T}`; const t=String(save.wallet||0), tw=g.measureText(t).width+64; g.fillStyle='#1F1B5Ccc'; rr(W-tw-18,18,tw,40,20); g.fill(); if(ok(IMG.gem)) g.drawImage(IMG.gem,W-tw-10,22,32,32); outlined(t,W-34,39,18,'#FFF6DE','#3B2416','right',5); }
+  drawHUD();   /* las mismas barras de la plaza: orbes, cartas y gemas */
+  { const title='Mercado de la plaza'; g.font=`800 22px ${FONT_T}`; const tw=g.measureText(title).width+56; if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,W-tw-18,50,tw,50); else { g.fillStyle='#1F1B5Cdd'; rr(W-tw-18,50,tw,50,18); g.fill(); } outlined(title,W-18-tw/2,75,22,'#FFF6DE','#3B2416','center',6); }
   text('ESC  ·  volver a la plaza',W/2,H-16,15,'#ffffffcc','center');
+  drawSoundBtns();
   if(m.fade>0){ g.fillStyle=`rgba(255,246,222,${clamp(m.fade,0,1)})`; g.fillRect(0,0,W,H); } }
 { const u0=extrasUpdate, r0=extrasRender;
-  extrasUpdate=function(dt){ if(scene==='mercado'){ if(!merc){ scene='play'; return false; } updateMercado(dt); return true; } return u0(dt); };
-  extrasRender=function(){ if(scene==='mercado' && merc){ drawMercado(); return true; } if(scene==='shop' && shopFrom==='mercado' && merc){ drawMercado(); drawShop(); return true; } return r0(); }; }
+  extrasUpdate=function(dt){ if(merc && merc.paused){ if(scene==='play'){ scene='mercado'; merc.paused=false; } else if(scene==='title'){ merc=null; } }
+    if(scene==='mercado'){ if(!merc){ scene='play'; return false; } updateMercado(dt); return true; } return u0(dt); };
+  extrasRender=function(){ if(scene==='mercado' && merc){ drawMercado(); return true; } if(scene==='pause' && merc && merc.paused){ drawMercado(); drawPause(); return true; } if(scene==='shop' && shopFrom==='mercado' && merc){ drawMercado(); drawShop(); return true; } return r0(); }; }
 window.__merc={get m(){return merc;}, startMercado, MER_NPC, MER_ARCH};
+
+{ const pb=pauseBtns; pauseBtns=function(){ const b=pb(); if(!(merc && merc.paused)) return b; const c=b.filter(x=>x.t!=='Repetir el tutorial'); const st=c.length>8?50:(c.length>6?60:68); c.forEach((x,i)=>{ x.y=(c.length>6?222:238)+i*st; x.h=c.length>8?44:56; }); return c; }; }   /* pausa abierta desde el mercado: al seguir se vuelve al mercado */

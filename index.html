@@ -1425,8 +1425,8 @@ function drawHUDArt(){
   if(L.id==='hub'){
     hudFrame(14,10,300,74); for(let i=0;i<5;i++){ const has=!!save.orbs[['bosque','lago','volcan','cumbre','gruta'][i]]; g.globalAlpha=has?1:0.35; if(ok(IMG.orb)) g.drawImage(IMG.orb,42+i*50,26,42,42); g.globalAlpha=1; }
     const nc=Object.keys(save.cards).length; hudFrame(324,10,210,74); g.drawImage(IMG.hud_card,350,22,38,50); hudNum(`${nc}/${QUESTIONS.length}`,398,48,26); hudFrame(544,10,190,74); g.drawImage(IMG.hud_gem,568,27,26,40); hudNum(String(save.wallet||0),604,48);
-    g.font=`800 15px ${FONT_B}`; outlined('Teclas: E hablar · B mochila · Q álbum · ESC menú',W-22,34,16,'#FFF6DE','#3B2416','right',5);
-    { const b=STORYBTN; drawPlank(b.x,b.y,b.w,b.h); if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,b.x+16,b.y+9,40,29); outlined('Historia e ideas',b.x+62,b.y+b.h/2,17,'#FFF6DE','#3B2416','left',5); outlined('H',b.x+b.w-22,b.y+b.h/2,15,'#FFE9A8','#3B2416','center',4); }
+    g.font=`800 15px ${FONT_B}`; outlined(scene==='mercado'?'Teclas: E hablar · ESC volver a la plaza':'Teclas: E hablar · B mochila · Q álbum · ESC menú',W-22,34,16,'#FFF6DE','#3B2416','right',5);
+    if(scene!=='mercado'){ const b=STORYBTN; drawPlank(b.x,b.y,b.w,b.h); if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,b.x+16,b.y+9,40,29); outlined('Historia e ideas',b.x+62,b.y+b.h/2,17,'#FFF6DE','#3B2416','left',5); outlined('H',b.x+b.w-22,b.y+b.h/2,15,'#FFE9A8','#3B2416','center',4); }
     return; }
   // corazones sueltos, con latido
   for(let i=0;i<P.maxHearts;i++){ const full=i<P.hearts; const im=full?IMG.hud_heart:IMG.hud_heart_empty; const pul= full&&i===P.hearts-1 ? 1+Math.max(0,Math.sin(gt*5))*0.06 : 1; const sz=50*pul; g.drawImage(im,40+i*54-sz/2,46-sz/2,sz,sz*im.naturalHeight/im.naturalWidth); }
@@ -1526,7 +1526,7 @@ function drawWorld(){
   if(flash>0){ g.fillStyle=`rgba(255,250,230,${flash})`; g.fillRect(0,0,W,H); }
 }
 
-function drawSoundBtns(){ const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]]; if(scene==='puzzle') items.splice(0,2);
+function drawSoundBtns(){ const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]]; if(scene!=='play' && scene!=='mercado') items.splice(0,2);   /* fuera del juego solo música y sonido: el menú y la mochila ahí no hacen nada */
   for(const [x,ic,off] of items){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,H-62,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,H-38,24,0,7); g.fill(); }
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
 function drawSoundTop(){ for(const [x,ic,off] of [[W-124,'♪',Sfx.musicOff],[W-68,'🔊',Sfx.muted]]){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,14,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,38,24,0,7); g.fill(); } text(ic,x+24,39,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,26); g.lineTo(x+36,50); g.stroke(); g.lineCap='butt'; } } }   /* música y sonido también en la portada, arriba a la derecha */
