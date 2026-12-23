@@ -20,23 +20,43 @@ function dailyDraw(){ return;   /* el reto de hoy lo cuenta Don Queso en el Merc
 const TM={sel:0,w:null,timed:false,t:0,bn:null};
 function tmEnter(from){ if(!L||!run||!WORLD_ORDER.includes(L.id)) return; const w=L.id;
   if(from===w && TM.w===w){ run.timed=TM.timed; return; }   // reintento del mismo mundo: se mantiene lo elegido
-  TM.w=w; TM.timed=false; run.timed=false; TM.pend=!!save.orbs[w]; }
-function tmPoll(){ if(!TM.pend||scene!=='play'||!L||L.id!==TM.w) return; TM.pend=false; TM.sel=0; TM.t=0; TM.bn=banner; banner=null; scene='timeask'; }
+  TM.w=w; TM.timed=false; run.timed=false; TM.pend=true; }   /* el panel de entrada sale en todos los mundos */
+function tmPoll(){ if(!TM.pend||scene!=='play'||!L||L.id!==TM.w) return; TM.pend=false; TM.sel=tmDone()?1:0; TM.t=0; TM.bn=banner; banner=null; scene='timeask'; }
 function tmBoss(){ return !!(atajosOn() && L && L.boss && !L.boss.dead); }   /* con el juego acabado, atajo al guardián */
-function tmBtns(){ return tmBoss()? [{x:W/2-385,y:402,w:250,h:58,t:'Sí, con reloj'},{x:W/2-125,y:402,w:250,h:58,t:'No, a mi ritmo'},{x:W/2+135,y:402,w:250,h:58,t:'Ir al guardián'}] : [{x:W/2-250,y:402,w:240,h:58,t:'Sí, con reloj'},{x:W/2+10,y:402,w:240,h:58,t:'No, a mi ritmo'}]; }
+/* PANEL DE ENTRADA al mundo (Jero, 23/12): recuadro grande a pantalla completa con lo que te falta y, si ya superaste el mundo,
+   la elección de reloj o a tu ritmo (y el atajo al guardián con el juego acabado). No se va solo: lo quita el jugador. */
+const TMP={x:60,y:44,w:W-120,h:H-104};
+function tmDone(){ return !!(L && save.orbs[L.id]); }
+function tmBtns(){ const x=TMP.x+TMP.w-470, w=410, h=62; if(!tmDone()) return [{x,y:430,w,h,t:'¡A jugar!',r:false}];
+  const b=[{x,y:318,w,h,t:'Con reloj',r:true},{x,y:392,w,h,t:'A mi ritmo',r:false}]; if(tmBoss()) b.push({x,y:466,w,h,t:'Ir al guardián',r:'boss'}); return b; }
+function tmX(){ return {x:TMP.x+TMP.w-30,y:TMP.y-18,w:48,h:48}; }
 function tmGoBoss(){ const b=L.boss, y=(b.cpY===undefined?L.ground-60:b.cpY); L.cp={x:b.arenaL+90,y}; L.safe=false; P.safe=null; P.reset(L.cp.x,L.cp.y); if(L.chase) L.chase.active=false; cam.x=clamp(P.x-W/2,0,Math.max(0,(L.w||99999)-W)); banner={title:'Directo al guardián',sub:(b.name||''),t:2}; }
 function tmAnswer(yes){ if(yes==='boss'){ TM.timed=false; run.timed=false; run.time=0; scene='play'; TM.bn=null; Sfx.play('portal'); flash=0.4; tmGoBoss(); return; } TM.timed=!!yes; run.timed=!!yes; run.time=0; scene='play'; banner=yes?{title:'¡Contrarreloj!',sub:GH.best?'Gana a tu fantasma':'Marca tu primer tiempo',t:2.2}:TM.bn; TM.bn=null; Sfx.play(yes?'power':'select'); if(yes) Sfx.music(L.music||'forest'); }
-function updateTimeAsk(dt){ TM.t+=dt; if(pressed.left||pressed.right){ const n=tmBtns().length; TM.sel=(TM.sel+(pressed.right?1:n-1))%n; Sfx.play('select'); }
-  if(TM.t>0.25 && (pressed.act||pressed.jump)){ tmAnswer(TM.sel===2?'boss':TM.sel===0); return; } if(pressed.pause){ tmAnswer(false); return; }
-  if(click){ const B=tmBtns(); for(let i=0;i<B.length;i++) if(hit(B[i].x,B[i].y,B[i].w,B[i].h)){ click=null; tmAnswer(i===2?'boss':i===0); return; } } }
-function drawTimeAsk(){ g.fillStyle='#120f33aa'; g.fillRect(0,0,W,H); const im=IMG['ui_scroll_'+L.world]||IMG.ui_scroll, pw=820, ph=ok(im)?pw*im.naturalHeight/im.naturalWidth:350, px=W/2-pw/2, py=H/2-ph/2-10;
-  if(ok(im)) g.drawImage(im,px,py,pw,ph); else { g.fillStyle='#F3E2B8'; rr(px,py,pw,ph,24); g.fill(); }
-  text('¿Quieres jugar con tiempo?',W/2,py+ph*0.27,34,'#3B2416','center',FONT_T);
-  const rec=save.tbest&&save.tbest[L.id];
-  text('Ya has superado '+WORLDS[L.id].name+'. Con reloj se guarda tu marca.',W/2,py+ph*0.42,19,'#5a3a22','center');
-  text(rec?('Tu récord: '+fmtTime(rec)+(GH.best?'  ·  tu fantasma correrá a tu lado':'')):'La próxima vez con reloj correrá a tu lado tu fantasma.',W/2,py+ph*0.51,18,'#7a5230','center');
-  tmBtns().forEach((b,i)=>{ const sel=i===TM.sel, k=sel?1+Math.sin(gt*6)*0.02:1; g.save(); g.translate(b.x+b.w/2,b.y+b.h/2); g.scale(k,k); if(sel){ g.shadowColor='#FFD166'; g.shadowBlur=18; } drawPlank(-b.w/2,-b.h/2,b.w,b.h); g.shadowBlur=0; outlined(b.t,0,1,21,sel?'#FFF6DE':'#E9D3A8','#3B2416','center',5); g.restore(); });
-  outlined('← → para elegir  ·  E o ESPACIO para aceptar',W/2,py+ph+16,16,'#FFF6DE','#3B2416','center',5); }
+function updateTimeAsk(dt){ TM.t+=dt; const B=tmBtns(), n=B.length;
+  if(n>1 && (pressed.left||pressed.right||pressed.up||pressed.down)){ TM.sel=(TM.sel+((pressed.right||pressed.down)?1:n-1))%n; Sfx.play('select'); }
+  if(typeof CUR!=='undefined' && CUR.mouse && (CUR.x!==TM.mx||CUR.y!==TM.my)){ TM.mx=CUR.x; TM.my=CUR.y; B.forEach((b,i)=>{ if(CUR.x>=b.x&&CUR.x<=b.x+b.w&&CUR.y>=b.y&&CUR.y<=b.y+b.h && TM.sel!==i){ TM.sel=i; Sfx.play('select'); } }); }
+  if(TM.t>0.25 && (pressed.act||pressed.jump)){ tmAnswer(B[TM.sel%n].r); return; } if(pressed.pause){ tmAnswer(false); return; }
+  if(click){ const X=tmX(); if(hit(X.x-6,X.y-6,X.w+12,X.h+12)){ click=null; tmAnswer(false); return; } for(const b of B) if(hit(b.x,b.y,b.w,b.h)){ click=null; tmAnswer(b.r); return; } } }
+function drawTimeAsk(){ g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); const {x,y,w,h}=TMP, F=fichaRows(L.id), rows=F.rows, n=rows.filter(r=>r[2]).length, done=tmDone();
+  g.fillStyle='#3B2416'; rr(x-6,y-6,w+12,h+12,30); g.fill(); g.fillStyle='#24160Ff4'; rr(x,y,w,h,24); g.fill(); g.strokeStyle='#E9C98A'; g.lineWidth=2.5; rr(x+8,y+8,w-16,h-16,18); g.stroke();
+  drawPlank(W/2-250,y-26,500,64); outlined(WORLDS[L.id].name,W/2,y+6,30,'#FFF6DE','#3B2416','center',6);
+  // columna izquierda: lo que llevas y lo que te falta
+  const lx=x+46, lw=560, rh=Math.min(46,(h-190)/rows.length); outlined('Llevas '+n+' de '+rows.length,lx+lw/2,y+78,26,n>=rows.length?'#BFF5C9':C.sun,'#1c120c','center',6);
+  { const by=y+104; g.fillStyle='#00000066'; rr(lx,by,lw,12,6); g.fill(); if(n>0){ g.fillStyle=n>=rows.length?'#7BD88F':'#FFD166'; rr(lx,by,Math.max(12,lw*n/rows.length),12,6); g.fill(); } }
+  rows.forEach((r,i)=>{ const yy=y+150+i*rh; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(lx-10,yy-rh/2+2,lw+20,rh-4,10); g.fill(); }
+    g.fillStyle=r[2]?'#5BD66A':'#00000055'; g.beginPath(); g.arc(lx+16,yy,13,0,7); g.fill(); g.strokeStyle=r[2]?'#E8FFE9':'#E9C98A88'; g.lineWidth=2; g.stroke(); if(r[2]) text('✓',lx+16,yy+1,17,'#fff','center');
+    text(r[0],lx+44,yy+1,21,r[2]?'#E8FFE9':'#FFF6DE','left',FONT_T); text(r[1],lx+lw-6,yy+1,21,r[2]?'#BFF5C9':'#FFD166','right',FONT_T); });
+  // columna derecha: cómo quieres jugar
+  const B=tmBtns(), cx=B[0].x+B[0].w/2; g.fillStyle='#ffffff0d'; rr(B[0].x-24,y+62,B[0].w+48,h-108,18); g.fill();
+  if(done){ outlined('¿Cómo quieres jugar?',cx,y+104,27,C.sun,'#1c120c','center',6); const rec=save.tbest&&save.tbest[L.id];
+    wrapText('Ya has superado este mundo. Con reloj se guarda tu marca'+(GH.best?' y tu fantasma corre a tu lado.':'.'),B[0].w,`800 18px ${FONT_B}`).slice(0,3).forEach((l,i)=>text(l,cx,y+150+i*25,18,'#FFF6DE','center',FONT_B,800));
+    text(rec?'Tu récord: '+fmtTime(rec):'Aún no tienes marca',cx,y+238,19,'#FFD166','center',FONT_T); }
+  else { outlined('Tu misión',cx,y+104,27,C.sun,'#1c120c','center',6);
+    wrapText('Aquí ves todo lo que hay por conseguir en este mundo. Supéralo una vez y podrás jugarlo contrarreloj.',B[0].w,`800 19px ${FONT_B}`).slice(0,5).forEach((l,i)=>text(l,cx,y+164+i*28,19,'#FFF6DE','center',FONT_B,800));
+    text('Puedes volver a verlo en la pausa',cx,y+330,16,'#ffffffaa','center'); }
+  B.forEach((b,i)=>{ const sel=i===TM.sel%B.length, k=sel?1+Math.sin(gt*6)*0.02:1; g.save(); g.translate(b.x+b.w/2,b.y+b.h/2); g.scale(k,k); if(sel){ g.shadowColor='#FFD166'; g.shadowBlur=18; } drawPlank(-b.w/2,-b.h/2,b.w,b.h); g.shadowBlur=0; outlined(b.t,0,1,23,sel?'#FFF6DE':'#E9D3A8','#3B2416','center',5); g.restore(); });
+  { const X=tmX(), cx2=X.x+24, cy=X.y+24; g.fillStyle='#3B2416'; g.beginPath(); g.arc(cx2,cy,24,0,7); g.fill(); g.fillStyle='#E2574C'; g.beginPath(); g.arc(cx2,cy,19,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(cx2-7,cy-7); g.lineTo(cx2+7,cy+7); g.moveTo(cx2+7,cy-7); g.lineTo(cx2-7,cy+7); g.stroke(); }
+  outlined(B.length>1?'↑ ↓ para elegir  ·  E o ESPACIO para aceptar  ·  ESC o la X para cerrar':'E o ESPACIO para empezar  ·  ESC o la X para cerrar',W/2,y+h+26,16,'#FFF6DE','#3B2416','center',5); }
 // ---- fantasma ----
 const GH={rec:null,best:null,n:0};
 function ghKey(w){ return SAVE_KEY+'-fantasma-'+w; }
