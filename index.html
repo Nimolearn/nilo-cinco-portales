@@ -115,7 +115,12 @@ const SHOP = [
  {id:'artico', name:'Skin: zorro ártico', desc:'Pelaje blanco de nieve.', price:30, kind:'skin', filter:'none', paint:'artico'},
  {id:'fuego', name:'Skin: zorro de lava', desc:'Rojo intenso, como las brasas.', price:30, kind:'skin', filter:'hue-rotate(-28deg) saturate(1.8) brightness(0.95)'},
  {id:'noche', name:'Skin: zorro nocturno', desc:'Azul de medianoche.', price:30, kind:'skin', filter:'hue-rotate(200deg) saturate(1.1)'},
+ {id:'c_rosa', name:'Chispa: algodón rosa', desc:'Chispa brilla en rosa chicle.', price:25, kind:'cskin', filter:'hue-rotate(-75deg) saturate(1.25)'},
+ {id:'c_menta', name:'Chispa: menta', desc:'Chispa brilla en verde menta.', price:25, kind:'cskin', filter:'hue-rotate(75deg) saturate(1.1)'},
+ {id:'c_cielo', name:'Chispa: cielo', desc:'Chispa brilla en azul cielo.', price:25, kind:'cskin', filter:'hue-rotate(160deg) saturate(1.15)'},
 ];
+const CSKINF = {}; SHOP.forEach(it=>{ if(it.kind==='cskin') CSKINF[it.id]=it.filter; });
+let shopTab=0; function shopView(){ const v=[]; SHOP.forEach((it,i)=>{ if((it.kind==='up')===(shopTab===0)) v.push(i); }); return v; }
 const SKINF = {clasico:'none'}; SHOP.forEach(it=>{ if(it.kind==='skin') SKINF[it.id]=it.filter; });
 // Skins pintadas: en vez de teñir todo el dibujo, se cambia solo el pelo (naranja) y se respetan bufanda, ojos y contorno.
 const SKIN_PAINT = { artico:(h,s,l)=> ((h>=4 && h<=52) || h>=350) && s>0.3 ? (l>0.3 ? [212, 0.16+0.10*(1-l), Math.min(0.985, 0.60+0.50*l)] : [218, 0.28, l*0.95+0.04]) : null };
@@ -797,21 +802,25 @@ function finishWorld(){
 
 // ---------------- plaza ----------------
 let shopSel=0, shopMsg=null, shopFrom='play';
-function openShop(from){ shopFrom=from; scene='shop'; shopSel=0; Sfx.play('select'); }
-function shopOwned(it){ return it.kind==='skin' ? !!save.skins[it.id] : !!save.up[it.id]; }
+function openShop(from){ shopFrom=from; scene='shop'; shopSel=0; shopTab=0; Sfx.play('select'); }
+function shopOwned(it){ return it.kind==='skin' ? !!save.skins[it.id] : (it.kind==='cskin' ? !!(save.cskins||{})[it.id] : !!save.up[it.id]); }
 function shopBuy(i){ const it=SHOP[i]; if(!it) return;
+  if(it.kind==='cskin'){ const CS=save.cskins||(save.cskins={}); if(CS[it.id]){ save.cskin=save.cskin===it.id?'':it.id; persist(); Sfx.play('select'); shopMsg={t:save.cskin===it.id?'¡Chispa estrena color!':'Chispa vuelve a su dorado',c:'#1E6B4A',life:1.6}; return; }
+    if((save.wallet||0)<it.price){ Sfx.play('ko'); shopMsg={t:`Te faltan ${it.price-save.wallet} gemas. ¡Cruza un portal a por más!`,c:'#A0213F',life:2}; return; } save.wallet-=it.price; CS[it.id]=true; save.cskin=it.id; persist(); Sfx.play('win'); flash=0.2; shopMsg={t:`¡${it.name} conseguido!`,c:'#1E6B4A',life:2}; return; }
   if(shopOwned(it)){ if(it.kind==='skin'){ save.skin = save.skin===it.id?'clasico':it.id; persist(); Sfx.play('select'); shopMsg={t:save.skin===it.id?'¡Skin equipada!':'Vuelves al Nilo clásico',c:'#1E6B4A',life:1.6}; } return; }
   if((save.wallet||0) < it.price){ Sfx.play('ko'); shopMsg={t:`Te faltan ${it.price-save.wallet} gemas. ¡Cruza un portal a por más!`,c:'#A0213F',life:2}; return; }
   save.wallet-=it.price; if(it.kind==='skin'){ save.skins[it.id]=true; save.skin=it.id; } else save.up[it.id]=true; persist(); Sfx.play('win'); flash=0.2; shopMsg={t:`¡${it.name} conseguido!`,c:'#1E6B4A',life:2}; }
 function updateShop(){ if(shopMsg){ shopMsg.life-=1/60; if(shopMsg.life<=0) shopMsg=null; }
   if(pressed.pause||pressed.album||pressed.bag){ scene=shopFrom; return; }
-  if(pressed.right) shopSel=(shopSel+1)%SHOP.length; if(pressed.left) shopSel=(shopSel+SHOP.length-1)%SHOP.length;
-  if(pressed.down) shopSel=Math.min(SHOP.length-1,shopSel+5); if(pressed.up) shopSel=Math.max(0,shopSel-5);
-  if(pressed.act||pressed.jump) shopBuy(shopSel);
-  if(click){ if(hit(1040,40,190,56)){ scene=shopFrom; return; } SHOP.forEach((it,i)=>{ const r=shopRect(i); if(hit(r.x,r.y,r.w,r.h)){ if(shopSel===i||isTouch) shopBuy(i); shopSel=i; } }); } }
+  const V=shopView(), n=V.length; if(pressed.n1||pressed.n2||pressed.spin){ shopTab=pressed.n1?0:(pressed.n2?1:1-shopTab); shopSel=0; Sfx.play('select'); return; }
+  if(pressed.right) shopSel=(shopSel+1)%n; if(pressed.left) shopSel=(shopSel+n-1)%n;
+  if(pressed.down) shopSel=Math.min(n-1,shopSel+5); if(pressed.up) shopSel=Math.max(0,shopSel-5);
+  if(pressed.act||pressed.jump) shopBuy(V[shopSel]);
+  if(click){ if(hit(1040,40,190,56)){ scene=shopFrom; return; } for(let t=0;t<2;t++) if(hit(410+t*240,124,220,46) && shopTab!==t){ shopTab=t; shopSel=0; Sfx.play('select'); return; } V.forEach((si,i)=>{ const r=shopRect(i); if(hit(r.x,r.y,r.w,r.h)){ if(shopSel===i||isTouch) shopBuy(si); shopSel=i; } }); } }
 function shopRect(i){ const col=i%5,row=Math.floor(i/5); return {x:46+col*240,y:176+row*236,w:228,h:224}; }
 function shopIcon(it,x,y){ g.save();
-  if(it.kind==='skin'){ g.filter=it.filter; spr(it.paint?skinPainted(it.paint,'nilo_idle'):(SKIN_ORIG.nilo_idle||IMG.nilo_idle),x,y+40,86); }
+  if(it.kind==='cskin'){ g.filter=it.filter; (window.__chispaRaw||drawChispa)(x,y+6,1.25); }
+  else if(it.kind==='skin'){ g.filter=it.filter; spr(it.paint?skinPainted(it.paint,'nilo_idle'):(SKIN_ORIG.nilo_idle||IMG.nilo_idle),x,y+40,86); }
   else if(it.icon==='dj'){ spr(IMG.nilo_jump,x,y+16,64); g.strokeStyle='#BFF3FF'; g.lineWidth=3; g.beginPath(); g.ellipse(x,y+22,22,5,0,0,7); g.stroke(); g.beginPath(); g.ellipse(x,y+31,14,4,0,0,7); g.stroke(); }
   else if(it.icon==='spin'){ g.translate(x,y); g.rotate(gt*4); spr(IMG.nilo_roll,0,30,60); g.rotate(-gt*4); g.strokeStyle='#BFF3FF'; g.lineWidth=4; g.beginPath(); g.arc(0,0,40,gt*6,gt*6+2.4); g.stroke(); }
   else if(it.icon==='fire'){ const gl=g.createRadialGradient(x,y,2,x,y,38); gl.addColorStop(0,'#FFF6C9'); gl.addColorStop(0.45,'#FFC93C'); gl.addColorStop(1,'#FF4D3C00'); g.fillStyle=gl; g.beginPath(); g.arc(x,y,38+Math.sin(gt*10)*3,0,7); g.fill(); }
@@ -827,18 +836,19 @@ function drawShop(){
   g.fillStyle='#120f33e6'; g.fillRect(0,0,W,H);
   spr(npcImg('bombo',shopMsg?(shopMsg.c==='#A0213F'?'talk':'happy'):(Math.sin(gt*1.3)>0.9?'hi':null)),90,180+(shopMsg&&shopMsg.c!=='#A0213F'?-Math.abs(Math.sin(gt*9))*8:0),150);
   outlined(shopFrom==='title'?'Tu mochila':'La forja de Bombo',W/2,70,48,C.sun,C.ink);
-  text(`Tienes ${SHOP.filter(shopOwned).length} de ${SHOP.length} cosas. Cambia tus gemas por poderes y skins: se guardan para siempre.`,W/2,118,19,C.cream,'center');
+  text(`Tienes ${SHOP.filter(shopOwned).length} de ${SHOP.length} cosas. Se guardan para siempre.`,W/2,108,17,C.cream,'center');
+  ['Poderes','Skins'].forEach((t,k)=>{ const x=410+k*240, on=shopTab===k, hot=ptr&&ptr.x>=x&&ptr.x<=x+220&&ptr.y>=120&&ptr.y<=166; g.save(); if(!on) g.globalAlpha=hot?0.9:0.6; drawPlank(x,120+(on?0:3),220,44); g.restore(); outlined(t,x+110,143+(on?0:3),19,on?'#FFF6DE':'#d9c7a8','#3B2416','center',4); });
   if(ok(IMG.hud_frame)) g.drawImage(IMG.hud_frame,176,38,200,58); g.fillStyle=C.sun; if(ok(IMG.hud_gem)) g.drawImage(IMG.hud_gem,202,50,22,35); else drawGemShape(213,67,13); outlined(String(save.wallet||0),236,68,26,'#FFF6DE','#3B2416','left',6);
   g.fillStyle=C.ink; rr(1040,40,190,56,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1040,40,190,56,20); g.stroke(); text('Cerrar  ✕',1135,68,20,C.cream,'center',FONT_T);
-  SHOP.forEach((it,i)=>{ const r=shopRect(i); const own=shopOwned(it), eq=it.kind==='skin'&&save.skin===it.id, sel=i===shopSel; const afford=(save.wallet||0)>=it.price;
+  shopView().forEach((si,i)=>{ const it=SHOP[si]; const r=shopRect(i); const own=shopOwned(it), eq=(it.kind==='skin'&&save.skin===it.id)||(it.kind==='cskin'&&save.cskin===it.id), sel=i===shopSel; const afford=(save.wallet||0)>=it.price;
     g.fillStyle= own? '#2E6B4F' : '#3B2A55'; rr(r.x,r.y,r.w,r.h,20); g.fill(); g.strokeStyle= sel? C.sun : (own?'#7BD88F':'#6a5a9a'); g.lineWidth= sel?6:3; rr(r.x,r.y,r.w,r.h,20); g.stroke();
     shopIcon(it,r.x+r.w/2,r.y+56);
     text(it.name,r.x+r.w/2,r.y+112,19,C.cream,'center',FONT_T);
     wrapText(it.desc,204,`700 13px ${FONT_B}`).slice(0,3).forEach((l,k)=>text(l,r.x+r.w/2,r.y+134+k*16,13,'#e6dcff','center',FONT_B,700));
-    const lab = own ? (it.kind==='skin' ? (eq?'Equipada ✓':'Equipar') : 'Conseguido ✓') : `${it.price} gemas`;
-    g.fillStyle= own? (it.kind==='skin' && !eq ? '#7CC8FF' : '#7BD88F') : (afford? C.sun : '#8a7fae'); rr(r.x+40,r.y+r.h-34,r.w-80,26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
+    const lab = own ? (it.kind!=='up' ? (eq?'Equipada ✓':'Equipar') : 'Conseguido ✓') : `${it.price} gemas`;
+    g.fillStyle= own? (it.kind!=='up' && !eq ? '#7CC8FF' : '#7BD88F') : (afford? C.sun : '#8a7fae'); rr(r.x+40,r.y+r.h-34,r.w-80,26,13); g.fill(); text(lab,r.x+r.w/2,r.y+r.h-21,15,C.ink,'center',FONT_T); });
   if(shopMsg){ g.globalAlpha=clamp(shopMsg.life*2,0,1); g.fillStyle=C.cream; rr(W/2-330,650,660,46,23); g.fill(); text(shopMsg.t,W/2,673,19,shopMsg.c,'center',FONT_T); g.globalAlpha=1; }
-  else text(isTouch?'Toca una mejora para comprarla':'← → ↑ ↓ elegir · ENTER comprar o equipar · ESC salir',W/2,673,17,'#ffffffaa','center');
+  else text(isTouch?'Toca una mejora para comprarla':'← → ↑ ↓ elegir · ENTER comprar o equipar · 1 y 2 cambian de pestaña · ESC salir',W/2,673,17,'#ffffffaa','center');
 }
 function updateHub(dt){
   if(hubExtra(dt)) return;
@@ -1145,6 +1155,7 @@ function drawPlayer(){
   if(!drawn){ drawNilo(cx,cy,P.face,P.sx,P.sy,P.rolling,a,P.anim); }
 }
 // Chispa sigue a Nilo con un poco de retraso, en todas las pantallas
+{ const raw=drawChispa; window.__chispaRaw=raw; drawChispa=function(...a){ const f=CSKINF[save.cskin]; if(f && scene!=='shop'){ g.save(); g.filter=f; raw(...a); g.restore(); } else raw(...a); }; }
 function drawChispaFollow(){ const tx=P.x+P.w/2-P.face*42, ty=P.y-30; const c=P._ch||(P._ch={x:tx,y:ty}); if(Math.abs(c.x-tx)>500||Math.abs(c.y-ty)>400){ c.x=tx; c.y=ty; } c.x+=(tx-c.x)*0.14; c.y+=(ty-c.y)*0.14; drawChispa(c.x-cam.x,c.y-cam.y+Math.sin(gt*3)*8,0.8); }
 function drawChispa(x,y,s=1){ if(ok(IMG.chispa)){ const h=46*s; const gl=g.createRadialGradient(x,y,2,x,y,h); gl.addColorStop(0,'#FFF6C966'); gl.addColorStop(1,'#FFC93C00'); g.fillStyle=gl; g.fillRect(x-h,y-h,h*2,h*2); spr(IMG.chispa,x,y+h/2,h,P&&P.face<0,1,1,Math.sin(gt*4)*0.08); return; }
   const t=gt; g.save(); g.translate(x,y); g.scale(s,s);
