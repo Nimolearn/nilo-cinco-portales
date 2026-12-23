@@ -1641,7 +1641,9 @@ function drawResults(){
 
 function drawTitle(){
   const t=tTitle;
-  { const z=1.06+Math.sin(t*0.25)*0.03; g.save(); g.translate(W/2,H/2); g.scale(z,z); g.drawImage(IMG.cover,-W/2,-H/2,W,H); g.restore();
+  { const z=1.06+Math.sin(t*0.25)*0.03; g.save(); g.translate(W/2,H/2); g.scale(z,z); g.drawImage(IMG.cover,-W/2,-H/2,W,H);
+    { const V=[['raton_happy',1150,598,168,true,0],['ardilla_happy',104,530,128,false,1.7]]; for(const v of V){ const im=IMG[v[0]]; if(!ok(im)) continue; const vx=v[1]-W/2, vy=v[2]-H/2, bob=Math.sin(t*2.2+v[5])*2; g.fillStyle='rgba(30,20,40,0.32)'; g.beginPath(); g.ellipse(vx,vy+2,v[3]*0.30,v[3]*0.055,0,0,7); g.fill(); spr(im,vx,vy+bob,v[3],v[4]); } }
+    g.restore();
     const sh=g.createLinearGradient(0,0,0,300); sh.addColorStop(0,'#1F1B5Caa'); sh.addColorStop(1,'#1F1B5C00'); g.fillStyle=sh; g.fillRect(0,0,W,300);
     { const bob=Math.sin(t*2)*5; if(ok(IMG.logo)){ const lh=300, lw=lh*IMG.logo.naturalWidth/IMG.logo.naturalHeight, sc=1+Math.sin(t*1.6)*0.015; g.save(); g.translate(W/2,8+lh/2+bob); g.scale(sc,sc); g.drawImage(IMG.logo,-lw/2,-lh/2,lw,lh); g.restore(); }
       else { outlined('NILO',W/2,98+bob,120,C.sun,C.ink,'center',18); outlined('y los Cinco Portales',W/2,178+bob,48,'#FFF6DE',C.ink,'center',10); } }
