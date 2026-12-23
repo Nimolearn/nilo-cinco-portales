@@ -651,7 +651,7 @@ function update(dt){
   if(entradaUpdate(dt)) return;
   skinSync();
   if(typeof extrasUpdate==='function' && extrasUpdate(dt)) return;
-  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
+  if(scene==='title'){ tTitle+=dt; if(Math.floor(tTitle*2)!==Math.floor((tTitle-dt)*2)) Sfx.music('hub');   /* la portada suena con la música de la plaza (arranca con el primer clic o tecla) */ if(licOpen){ if(click||pressed.act||pressed.jump||pressed.pause||pressed.spin){ licOpen=false; Sfx.play('select'); click=null; for(const k in pressed) pressed[k]=false; } return; } if(click && hit(LIC.x,LIC.y,LIC.w,LIC.h)){ Sfx.unlock(); licOpen=true; Sfx.play('select'); click=null; return; } if(click && hit(W-124,14,48,48)){ save.musicOff=Sfx.toggleMusic(); persist(); click=null; } else if(click && hit(W-68,14,48,48)){ Sfx.toggle(); save.sfxOff=Sfx.muted; persist(); click=null; }
     { const s0=titleSel; if(pressed.right) titleSel=Math.min(TBTN.length-1,titleSel+1); if(pressed.left) titleSel=Math.max(0,titleSel-1);
       if(ptr && ptr.moved){ ptr.moved=false; TBTN.forEach((b,i)=>{ if(ptr.x>=b.x && ptr.x<=b.x+b.w && ptr.y>=b.y && ptr.y<=b.y+b.h) titleSel=i; }); }
       if(titleSel!==s0){ Sfx.unlock(); Sfx.play('select'); }
@@ -1651,6 +1651,15 @@ function drawSoundBtns(){ if(TOUCH_UI) return;   /* en táctil, mientras se jueg
   const items=[[W-230,'☰',false],[W-174,'🎒',false],[W-118,'♪',Sfx.musicOff],[W-62,'🔊',Sfx.muted]]; if(scene!=='play' && scene!=='mercado') items.splice(0,2);   /* fuera del juego solo música y sonido: el menú y la mochila ahí no hacen nada */
   for(const [x,ic,off] of items){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,H-62,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,H-38,24,0,7); g.fill(); }
     text(ic,x+24,H-37,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,H-50); g.lineTo(x+36,H-26); g.stroke(); g.lineCap='butt'; } } }
+/* Aviso de licencia en la portada: Creative Commons Reconocimiento-NoComercial 4.0 (CC BY-NC 4.0) */
+const LIC={x:W-124-10-148,y:18,w:148,h:40}, LIC_AUTOR='@NimoLearn'; let licOpen=false;
+function drawLic(){ g.fillStyle='#1F1B5Cdd'; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=2.5; rr(LIC.x,LIC.y,LIC.w,LIC.h,20); g.stroke(); text('CC  BY-NC',LIC.x+LIC.w/2,LIC.y+LIC.h/2+1,17,'#FFF6DE','center',FONT_T);
+  if(!licOpen) return; g.fillStyle='#0b0924cc'; g.fillRect(0,0,W,H); const pw=760, ph=452, px=(W-pw)/2, py=(H-ph)/2; g.fillStyle='#1F1B5C'; rr(px,py,pw,ph,28); g.fill(); g.strokeStyle=C.sun; g.lineWidth=4; rr(px,py,pw,ph,28); g.stroke();
+  outlined('Licencia de uso',W/2,py+50,32,C.sun,C.ink,'center',6); text('Creative Commons Reconocimiento-NoComercial 4.0  (CC BY-NC 4.0)',W/2,py+92,17,'#d9d3f5','center',FONT_B,800);
+  const rows=[['Puedes','compartir el juego y crear obras nuevas a partir de él.'],['Nombrando','siempre a su autor: '+LIC_AUTOR+', "Nilo y los Cinco Portales".'],['Sin','sacar beneficio económico: no se puede vender ni cobrar por él.']]; let y=py+140;
+  for(const [a,b] of rows){ g.fillStyle='#ffffff12'; rr(px+36,y-24,pw-72,62,16); g.fill(); text(a,px+60,y+7,20,C.sun,'left',FONT_T); wrapText(b,pw-270,`700 17px ${FONT_B}`).slice(0,2).forEach((l,i,arr)=>text(l,px+200,y+7+(i-(arr.length-1)/2)*21,17,C.cream,'left',FONT_B,700)); y+=76; }
+  text('Texto completo: creativecommons.org/licenses/by-nc/4.0/deed.es',W/2,py+ph-66,15,'#d9d3f5','center',FONT_B,700);
+  text(isTouch?'Toca para cerrar':'Clic o ENTER para cerrar',W/2,py+ph-32,15,'#ffffffaa','center'); }
 function drawSoundTop(){ for(const [x,ic,off] of [[W-124,'♪',Sfx.musicOff],[W-68,'🔊',Sfx.muted]]){ if(ok(IMG.hud_button)) g.drawImage(IMG.hud_button,x,14,48,48); else { g.fillStyle='#6E4A32'; g.beginPath(); g.arc(x+24,38,24,0,7); g.fill(); } text(ic,x+24,39,22,'#FFF6DE','center',FONT_T); if(off){ g.strokeStyle='#E5484D'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); g.moveTo(x+12,26); g.lineTo(x+36,50); g.stroke(); g.lineCap='butt'; } } }   /* música y sonido también en la portada, arriba a la derecha */
 function drawBanner(){ if(!banner) return; const a=clamp(Math.min(banner.t, 3.2-banner.t)*2.5,0,1); const off=(1-a)*40;
   let ts=52; g.font=`800 ${ts}px ${FONT_T}`; const tw=g.measureText(banner.title||'').width; if(tw>760) ts=Math.floor(ts*760/tw);
@@ -1927,7 +1936,7 @@ function render(){
   if(socialRender()) return;
   if(entradaRender()) return;
   if(typeof extrasRender==='function' && extrasRender()) return;
-  if(scene==='title'){ drawTitle(); drawTitleBtns(); drawProfileChip(18,16); drawSoundTop(); return; }
+  if(scene==='title'){ drawTitle(); drawTitleBtns(); drawProfileChip(18,16); drawSoundTop(); drawLic(); return; }
   if(scene==='shop' && shopFrom==='title'){ drawTitle(); drawShop(); return; }
   if(scene==='intro'){ drawTitle(); g.fillStyle='#120f3399'; g.fillRect(0,0,W,H); drawDialogBox(dialog.lines[dialog.i]); return; }
   if(scene==='results'){ drawResults(); return; }
