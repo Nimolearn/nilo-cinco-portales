@@ -55,6 +55,9 @@ function cineNext(){ cine.i++; cine.t=0; if(cine.i>=cine.sc.length){ closeCine()
 function updateCine(dt){ const t0=cine.t; cine.t += dt; (cine.sc[cine.i].fx||[]).forEach(f=>{ if(f[0]>=t0 && f[0]<cine.t) Sfx.play(f[1]); });
   if(pressed.pause || (click && hit(1090,24,166,48))){ Sfx.play('select'); closeCine(); return; }
   if(cine.t>0.4 && (click||pressed.act||pressed.jump)){ Sfx.play('select'); cineNext(); return; }
+  // Con voz, manda el reloj del audio: las escenas cambian en sus pausas y nunca se salta dentro del audio (se cortaba la voz).
+  const v=cine.voice; if(v && cine.vc.cues && !v.paused && !v.ended && v.currentTime>0){ const c=cine.vc.cues, ct=v.currentTime; let k=0; while(k+1<c.length && ct>=c[k+1]) k++; k=Math.min(k,cine.sc.length-1); if(k>cine.i){ cine.i=k; } if(k===cine.i) cine.t=Math.max(0,ct-c[k]); return; }
+  if(v && v.ended){ if(cine.t>=cineDur(cine.i)+0.6 || cine.i>=cine.sc.length-1 && (cine.endT=(cine.endT||0)+dt)>0.8) closeCine(); return; }
   if(cine.t >= cineDur(cine.i)) cineNext(); }
 function cineBG(im, z, px){ if(!ok(im)){ g.fillStyle='#1F1B5C'; g.fillRect(0,0,W,H); return; } const s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z, w=im.naturalWidth*s, h=im.naturalHeight*s; g.drawImage(im,(W-w)/2+px,(H-h)/2,w,h); }
 function cineGrey(a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.globalCompositeOperation='saturation'; g.fillStyle='#777'; g.fillRect(0,0,W,H); g.globalCompositeOperation='source-over'; g.globalAlpha=a*0.35; g.fillStyle='#3a3a48'; g.fillRect(0,0,W,H); g.restore(); }
