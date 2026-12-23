@@ -28,7 +28,7 @@ function bajoCarve(x,yt){ g.beginPath(); g.rect(x,yt,BJ.RW,BJ.RH+2); g.rect(x+BJ
 function bajoDrawBack(){ const B=L&&L.bajo; if(!B) return; drawGround(B.ghost,L.palette);
   const x=B.x0-cam.x, gy=B.G-cam.y, yt=gy+BJ.CR, fyS=B.fy-cam.y, sx=B.sx-cam.x, BW=BJ.RW+BJ.TW+BJ.CW; if(x>W+160||x+BW<-160) return;
   g.save();
-  if(B.open || P.y+P.h>B.G+20){
+  if(B.open){
     bajoCarve(x,yt); g.fillStyle='#17101f'; g.fill(); g.save(); bajoCarve(x,yt); g.clip();
     { const bt=IMG.gruta_block; if(ok(bt)){ const bw=bt.naturalWidth, bh=bt.naturalHeight; for(let yy=yt-10;yy<fyS+10;yy+=bh-1) for(let xx=x-10;xx<x+BW+10;xx+=bw-1) g.drawImage(bt,Math.round(xx),Math.round(yy)); g.fillStyle='rgba(16,10,24,0.62)'; g.fillRect(x-10,yt-10,BW+20,BJ.RH+20); }
       const sd=g.createLinearGradient(0,yt,0,yt+60); sd.addColorStop(0,'rgba(0,0,0,0.55)'); sd.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=sd; g.fillRect(x,yt,BW,60);
@@ -52,5 +52,5 @@ function bajoDrawBack(){ const B=L&&L.bajo; if(!B) return; drawGround(B.ghost,L.
 { const sl=startLevel, uw=updateWorld, uc=updateCamera, deb=drawExtrasBack;
   startLevel=function(id){ sl(id); try{ bajoPlace(); }catch(e){ console.error(e); } };
   updateWorld=function(dt){ uw(dt); bajoUpdate(dt); };
-  updateCamera=function(dt){ const B=L&&L.bajo; if(!B){ uc(dt); return; } cam.y-=B.off; uc(dt); const inC=P.y+P.h>B.G+30 && P.x+P.w>B.x0-20 && P.x<B.x1+20; B.camK=lerp(B.camK,inC?1:0,dt*4); B.off=B.camK*170; cam.y+=B.off; };
+  updateCamera=function(dt){ const B=L&&L.bajo; if(!B){ uc(dt); return; } cam.y-=B.off; uc(dt); const inC=B.open && P.y+P.h>B.G+30 && P.x+P.w>B.x0-20 && P.x<B.x1+20; B.camK=lerp(B.camK,inC?1:0,dt*4); B.off=B.camK*170; cam.y+=B.off; };
   drawExtrasBack=function(){ bajoDrawBack(); deb(); }; }

@@ -25,6 +25,6 @@ function fichaDraw(x,y,a){ const w=L&&L.id; if(!w||!WORLD_ORDER.includes(w)) ret
   text(F.best?'Tu récord contrarreloj: '+F.best:(F.done?'Contrarreloj: aún sin marca':'Supera el mundo para abrir el contrarreloj'),x+cw/2,y+ch-22,15,'#ffffffcc','center');
   g.restore(); }
 { const sl=startLevel, dh=drawHUD, dp=drawPause;
-  startLevel=function(id){ sl(id); FICHA.t=(L&&WORLD_ORDER.includes(L.id))?FICHA.dur:0; };
-  drawHUD=function(){ dh(); if(FICHA.t>0 && scene==='play' && L && WORLD_ORDER.includes(L.id)){ if(L.boss&&L.boss.active){ FICHA.t=0; return; } FICHA.t-=1/60; const a=clamp(Math.min(FICHA.t*2,(FICHA.dur-FICHA.t)*3),0,1); fichaDraw(W-372-26,150-(1-a)*14,a); if(a>0.9) text('Puedes volver a verlo en la pausa',W-372-26+186,150+112+fichaRows(L.id).rows.length*31+34+22,14,'#ffffffcc','center'); } };
+  startLevel=function(id){ sl(id); FICHA.t=(L&&WORLD_ORDER.includes(L.id))?FICHA.dur:0; FICHA.n=0; };
+  drawHUD=function(){ dh(); if(FICHA.t>0 && scene==='play' && L && WORLD_ORDER.includes(L.id)){ if(L.boss&&L.boss.active){ FICHA.t=0; return; } { const n=performance.now(); FICHA.t-=Math.min(0.25,Math.max(1/60,(n-(FICHA.n||n))/1000)); FICHA.n=n; }   /* por reloj: se va a sus 9 s aunque el equipo vaya lento */ const a=clamp(Math.min(FICHA.t*2,(FICHA.dur-FICHA.t)*3),0,1); fichaDraw(W-372-26,150-(1-a)*14,a); if(a>0.9) text('Puedes volver a verlo en la pausa',W-372-26+186,150+112+fichaRows(L.id).rows.length*31+34+22,14,'#ffffffcc','center'); } };
   drawPause=function(){ dp(); if(L && WORLD_ORDER.includes(L.id)) fichaDraw(868,222,1); }; }
