@@ -132,7 +132,7 @@ const QMAP = Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
 const keys = {}; const pressed = {};
 const KEYMAP = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
   Space:'jump',KeyZ:'jump',KeyR:'roll',KeyK:'roll',KeyX:'spin',KeyV:'spin',KeyE:'act',Enter:'act',KeyJ:'act',
-  Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyH:'story',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
+  Tab:'album',KeyQ:'album',Escape:'pause',KeyP:'pause',KeyH:'story',KeyV:'video',KeyM:'music',KeyB:'bag',KeyI:'bag',KeyN:'mute',KeyF:'fire',KeyC:'fire',KeyL:'fire',Digit1:'n1',Digit2:'n2',Digit3:'n3',Numpad1:'n1',Numpad2:'n2',Numpad3:'n3'};
 const downCodes=new Set();
 function syncMods(e){ if(!e.shiftKey && (downCodes.has('ShiftLeft')||downCodes.has('ShiftRight'))){ downCodes.delete('ShiftLeft'); downCodes.delete('ShiftRight'); if(!downCodes.has('KeyK')) keys.roll=false; } }
 addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); downCodes.add(e.code); syncMods(e); if(!keys[k] && !e.repeat) pressed[k]=true; keys[k]=true; Sfx.unlock();});
@@ -1522,7 +1522,9 @@ const TEMAS=[
  {t:'Gamificación',col:'#FFC93C',img:'b_volcan_happy',donde:'Bosque Brote, Volcán de Brasa y Castillo Gris',intro:'Gamificar es usar piezas de los juegos (retos, puntos, historia) en algo que no es un juego, como una clase. No es lo mismo que jugar.',ideas:['PBL: puntos, insignias y clasificaciones.','ABJ es aprender con juegos completos. Gamificar toma solo sus elementos.','La narrativa da sentido a los retos y engancha.','Jugadores de Bartle: triunfadores, exploradores, socializadores y competidores.','El feedback inmediato ayuda a corregir. Lo que más cuenta es la motivación de dentro: las ganas de aprender.']},
  {t:'Minecraft Education',col:'#3DA9FC',img:'b_cumbre_happy',donde:'Bosque Brote, Cumbre Helada y Castillo Gris',intro:'Es una versión de Minecraft pensada para clase. Trae herramientas para programar, documentar y trabajar en equipo dentro del mundo.',ideas:['El Agente es un robot que programas con bloques o Python en el Code Builder (tecla C).','Cámara y portafolio sirven para documentar lo construido.','Pizarras y PNJ dan instrucciones, enlaces o comandos.','Los bloques de borde marcan la zona de trabajo.','En multijugador alguien aloja el mundo y comparte el código. Hay hasta laboratorio de química.']}];
 function openStory(from,page=0){ storyFrom=from; storyPage=page; scene='story'; Sfx.play('select'); }
-function updateStory(){ const N=TEMAS.length, prev=pressed.left||(click&&hit(BK.x-10,BK.y+BK.h/2-40,70,80)), next=pressed.right||(click&&hit(BK.x+BK.w-60,BK.y+BK.h/2-40,70,80));
+function storyVideo(end){ const back=storyFrom, pg=storyPage; openCine(()=>{ storyFrom=back; storyPage=pg; scene='story'; }, end?CINE_END:undefined); }
+function updateStory(){ if(pressed.video||(click&&hit(20,10,226,50))){ storyVideo(false); return; } if(save.ended && click && hit(254,10,200,50)){ storyVideo(true); return; }
+  const N=TEMAS.length, prev=pressed.left||(click&&hit(BK.x-10,BK.y+BK.h/2-40,70,80)), next=pressed.right||(click&&hit(BK.x+BK.w-60,BK.y+BK.h/2-40,70,80));
   if(prev){ storyPage=(storyPage+N)%(N+1); Sfx.play('select'); return; } if(next){ storyPage=(storyPage+1)%(N+1); Sfx.play('select'); return; }
   if(pressed.act||pressed.jump){ if(storyPage<N){ storyPage++; Sfx.play('select'); } else { scene=storyFrom; Sfx.play('select'); } return; }
   if(pressed.album||pressed.pause||(click&&hit(1100,10,160,50))){ scene=storyFrom; Sfx.play('select'); } }
@@ -1543,6 +1545,7 @@ function drawStory(){
   if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,BK.x,BK.y,BK.w,BK.h);
   outlined(storyPage?`Manual de ideas · ${storyPage} de ${TEMAS.length}`:'La historia de Nilo',W/2,30,36,C.sun,C.ink,'center',7);
   g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
+  drawPlank(20,10,226,50); outlined('▶  Ver la intro  (V)',133,35,17,'#FFF6DE','#3B2416','center',5); if(save.ended){ drawPlank(254,10,200,50); outlined('▶  Ver el final',354,35,17,'#FFF6DE','#3B2416','center',5); }
   if(storyPage>0){ drawTema(storyPage-1); storyNav(); return; }
   const ink='#3B2414'; let y=BKL.y+30; const lx=BKL.x+22, lw=BKL.w-34;
   text('Qué ha pasado',lx+lw/2,y,22,'#8A3B2A','center',FONT_T); y+=30;

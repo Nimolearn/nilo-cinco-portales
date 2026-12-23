@@ -17,10 +17,13 @@ function startSala(phase){ save.knights=save.knights||{};
   sala={phase:phase||'hall', t:0, parts:[], g:SALA_KEYS.map((k,i)=>({st:salaAwake(i)?2:0,t:9,said:0})), door:salaAll()?1:0, doorT:0, msg:null, shake:0, flash:0.6, clouds:null, orbit:0, fade:0};
   scene='sala'; parts=[]; floaters=[]; Sfx.music('hub'); P.reset(90,SALA_FY-P.h); P.face=1; cam.x=0; cam.y=0; salaZero();
   if(sala.phase==='nubes') salaClouds(); }
-function salaZero(){ P.rolling=0; P.swim=false; P.gliding=false; P.pound=false; P.spin=0; P.flipT=0; P.fireT=0; P.charge=0; P.inv=0; P.crouch=false; P.cartOn=false; }
+function salaZero(){ P.swim=false; P.gliding=false; P.pound=false; P.spin=0; P.flipT=0; P.fireT=0; P.charge=0; P.inv=0; P.crouch=false; P.cartOn=false; }
 function salaSay(t,x,col){ sala.msg={t,x,life:t.length>60?5.2:3.4,col:col||'#FFF6DE'}; sala.msg.max=sala.msg.life; }
 function salaBurst(x,y,n,col,spd){ for(let i=0;i<n;i++){ const a=Math.random()*6.283, s=(spd||260)*(0.3+Math.random()*0.7); sala.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.9,max:0.9,col,s:3+Math.random()*5}); } }
-function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.vx=lerp(P.vx,dir*340,Math.min(1,dt*11)); if(dir) P.face=dir; P.x+=P.vx*dt;
+function salaMove(dt,jumpV){ const dir=(keys.right?1:0)-(keys.left?1:0); P.vx=lerp(P.vx,dir*340,Math.min(1,dt*11)); if(dir && !(P.rolling>0)) P.face=dir;
+  P.rollCd=Math.max(0,(P.rollCd||0)-dt); if(pressed.roll && !(P.rolling>0) && P.rollCd<=0){ P.rolling=PHYS.rollT; Sfx.play('roll'); }
+  if(P.rolling>0){ P.rolling-=dt; P.vx=P.face*PHYS.roll*(0.6+0.4*Math.max(0,P.rolling)/PHYS.rollT); if(P.rolling<=0){ P.rolling=0; P.rollCd=PHYS.rollCd; } if(sala && Math.random()<0.5) sala.parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10,vx:-P.face*60,vy:-20,life:0.25,max:0.25,col:'#ffffff',s:4}); }
+  P.x+=P.vx*dt;
   P.vy=Math.min(1500,P.vy+2300*dt); const flip=Math.max(0,(P.flipT||0)-dt); let glide=false;
   if(P.onGround){ P.djUsed=false; P.glideT=0; }
   if((pressed.jump) && P.onGround){ P.vy=-(jumpV||780); P.onGround=false; Sfx.play('jump'); }
