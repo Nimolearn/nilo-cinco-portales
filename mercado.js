@@ -83,9 +83,9 @@ const MAPA_AYUDA='Tus mapas funcionan solos: en ese mundo sale un cartel "Secret
 const MER_DEAL={x:300,y:70,w:680,h:580};
 const MAPA_ART={bosque:'del ',lago:'del ',volcan:'del ',cumbre:'de la ',gruta:'de la ',castillo:'del '};
 function mapaNombre(w){ return 'Mapa '+(MAPA_ART[w]||'de ')+WORLDS[w].name; }
-function merDealRows(){ const D=MER_DEAL; return Object.keys(SEC).map((w,i)=>({w,x:D.x+70,y:D.y+124+i*47,w2:D.w-140,h:42})); }
+function merDealRows(){ const D=MER_DEAL; return Object.keys(SEC).map((w,i)=>({w,x:D.x+70,y:D.y+148+i*45,w2:D.w-140,h:40})); }
 function merDealUpdate(dt){ const m=merc, d=m.deal; d.t+=dt; const R=merDealRows(); let buy=-1;
-  if(click){ R.forEach((r,i)=>{ if(hit(r.x,r.y,r.w2,r.h)){ d.sel=i; buy=i; } }); const D=MER_DEAL; if(hit(D.x+D.w/2-110,D.y+D.h-92,220,50)){ m.deal=null; Sfx.play('select'); click=null; return; } click=null; }
+  if(click){ R.forEach((r,i)=>{ if(hit(r.x,r.y,r.w2,r.h)){ d.sel=i; buy=i; } }); const D=MER_DEAL; if(hit(D.x+D.w/2-110,D.y+D.h-134,220,50)){ m.deal=null; Sfx.play('select'); click=null; return; } click=null; }
   if(pressed.up){ d.sel=(d.sel+R.length-1)%R.length; Sfx.play('select'); } if(pressed.down){ d.sel=(d.sel+1)%R.length; Sfx.play('select'); }
   if(pressed.act && d.t>0.25) buy=d.sel;
   const out=pressed.pause||pressed.spin||pressed.fire&&d.t>0.25; for(const k of ['act','pause','spin','fire','up','down']) delete pressed[k];
@@ -96,16 +96,16 @@ function merDealUpdate(dt){ const m=merc, d=m.deal; d.t+=dt; const R=merDealRows
     else { Sfx.play('ko'); d.msg='Te faltan '+(MAPA_PRECIO-have)+' gemas para ese mapa.'; d.ok=false; } } }
 function merDealDraw(){ const m=merc, d=m.deal, D=MER_DEAL, have=save.wallet||0; g.save(); g.fillStyle='rgba(20,12,8,0.55)'; g.fillRect(0,0,W,H);
   const sc=IMG.ui_scroll; if(ok(sc)) g.drawImage(sc,D.x-80,D.y-84,D.w+160,D.h+146); else { g.fillStyle='#FFF6DE'; rr(D.x,D.y,D.w,D.h,24); g.fill(); }
-  const cx=D.x+D.w/2; text('Tienda de mapas de Piskis',cx,D.y+70,26,'#8A3B2A','center',FONT_T,800);
-  text('Te llevan a la cueva secreta de cada mundo. Tienes '+have+' gemas.',cx,D.y+102,15,'#3B2414','center',FONT_B,800);
+  const cx=D.x+D.w/2; text('Tienda de mapas de Piskis',cx,D.y+96,26,'#8A3B2A','center',FONT_T,800);
+  text('Te llevan a la cueva secreta de cada mundo. Tienes '+have+' gemas.',cx,D.y+126,15,'#3B2414','center',FONT_B,800);
   merDealRows().forEach((r,i)=>{ const own=mapaHas(r.w), found=!!(save.secrets&&save.secrets[r.w+'_cueva']), sel=i===d.sel;
     g.fillStyle=sel?'rgba(138,59,42,0.20)':'rgba(138,59,42,0.07)'; rr(r.x,r.y,r.w2,r.h,12); g.fill(); if(sel){ g.strokeStyle='#8A3B2A'; g.lineWidth=3; rr(r.x,r.y,r.w2,r.h,12); g.stroke(); }
     if(ok(IMG.hud_chest)) spr(IMG.hud_chest,r.x+30,r.y+r.h-6,30);
     text(mapaNombre(r.w),r.x+62,r.y+r.h/2+1,18,'#3B2414','left',FONT_B,800);
     text(found?'Secreto ya encontrado':own?'Ya es tuyo':MAPA_PRECIO+' gemas',r.x+r.w2-16,r.y+r.h/2+1,16,found||own?'#2E7D4F':(have>=MAPA_PRECIO?'#8A3B2A':'#B23A2E'),'right',FONT_B,800); });
-  const fy=D.y+124+6*47+14; if(d.msg && d.t-d.msgT<3.5) text(d.msg,cx,fy,16,d.ok?'#2E7D4F':'#B23A2E','center',FONT_B,800);
+  const fy=D.y+148+6*45+12; if(d.msg && d.t-d.msgT<3.5) text(d.msg,cx,fy,16,d.ok?'#2E7D4F':'#B23A2E','center',FONT_B,800);
   else text(isTouch?'Toca un mapa para comprarlo.':'↑ ↓ para elegir · E para comprar · X o ESC para salir',cx,fy,14,'#6b4a36','center',FONT_B,800);
-  const b={x:cx-110,y:D.y+D.h-92,w:220,h:50}; drawPlank(b.x,b.y,b.w,b.h); outlined(isTouch?'Cerrar':'Cerrar · X',cx,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4);
+  const b={x:cx-110,y:D.y+D.h-134,w:220,h:50}; drawPlank(b.x,b.y,b.w,b.h); outlined(isTouch?'Cerrar':'Cerrar · X',cx,b.y+b.h/2,17,'#FFF6DE','#3B2416','center',4);
   g.restore(); }
 { const dm=drawMercado; drawMercado=function(){ dm(); const m=merc; if(!m) return;
     if(m.deal){ merDealDraw(); return; }
