@@ -31,12 +31,13 @@ function updateMercado(dt){ const m=merc; m.t+=dt;
   salaMove(dt); P.y+=P.vy*dt; if(P.y+P.h>=MER_FY){ P.y=MER_FY-P.h; P.vy=0; P.onGround=true; } else P.onGround=false;
   if(P.x<-34){ merc=null; startLevel('hub'); P.x=W-170; P.face=-1; return; } P.x=Math.min(P.x,W-P.w-18);
   const px=P.x+P.w/2; let near=null;
-  for(const n of m.npc){ const dx=px-n.x, want=dx>=0?1:-1; n.fs+=clamp(want-n.fs,-dt*7,dt*7); n.near=Math.abs(dx)<92; if(n.near) near=n; const close=Math.abs(dx)<215; if(close && !n.greet && !m.say){ n.greet=true; const G0=MER_HI[n.id]; merSay(n,G0[Math.floor(Math.random()*G0.length)]); m.say.life=2.2; m.say.greet=true; } if(!close && Math.abs(dx)>300) n.greet=false; if(n.hop>0) n.hop-=dt; if(n.talk>0) n.talk-=dt; }
+  for(const n of m.npc){ const dx=px-n.x, want=dx>=0?1:-1; n.fs+=clamp(want-n.fs,-dt*7,dt*7); n.near=Math.abs(dx)<92; if(n.near) near=n; const close=Math.abs(dx)<215; if(close && !n.greet && !m.say){ n.greet=true; const G0=MER_HI[n.id]; merSay(n,G0[Math.floor(Math.random()*G0.length)]); m.say.life=2.2; m.say.greet=true; Sfx.npc(n.id,'hola'); } if(!close && Math.abs(dx)>300){ if(n.greet && n.spoke){ Sfx.npc(n.id,'adios'); n.spoke=false; } n.greet=false; } if(n.hop>0) n.hop-=dt; if(n.talk>0) n.talk-=dt; }
   m.archNear=Math.abs(px-MER_ARCH)<70;
   if(m.say){ m.say.ch+=dt*46; m.say.life-=dt; if(m.say.life<=0) m.say=null; }
   { const n=m.npc.find(q=>q.id==='ardilla'); if(n && click && hit(n.x-90,n.y-n.h-60,180,50)){ click=null; m.say=null; m.deal={n,t:0,msg:null,sel:0}; Sfx.play('select'); return; } }
   if(near && near.id==='ardilla' && pressed.fire){ delete pressed.fire; m.say=null; m.deal={n:near,t:0,msg:null,sel:0}; Sfx.play('select'); return; }
   if(pressed.act && near){ if(m.say && m.say.n===near && !m.say.greet && m.say.ch<m.say.t.length){ m.say.ch=999; return; }
+    near.spoke=true; Sfx.npc(near.id,'habla');
     if(near.id==='bombo'){ openShop('mercado'); return; }
     if(near.id==='ardilla' && !near.mapTold){ near.mapTold=true; merSay(near, mapaAny()?MAPA_AYUDA:'Psst... Vendo mapas de secretos, uno por mundo. Pulsa C y te enseño mi tienda.'); return; }
     near.told=(near.told||0)+1; if(near.told>2){ merSay(near, near.id==='raton'?'"Por hoy ya está bien de lecciones. Vuelve cuando quieras, aquí estaré."':'"¡Uy, qué tarde! Tengo que esconder esta bellota. Vuelve cuando quieras."'); return; }
