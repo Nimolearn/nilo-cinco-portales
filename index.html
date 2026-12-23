@@ -149,7 +149,7 @@ addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagN
 addEventListener('keyup',e=>{ downCodes.delete(e.code); syncMods(e); const k=KEYMAP[e.code]; if(!k) return; let held=false; for(const c of downCodes) if(KEYMAP[c]===k) held=true; if(!held) keys[k]=false;});
 // si la ventana pierde el foco (captura de pantalla, cambio de pestaña) se sueltan todas las teclas: así ninguna se queda pegada
 function releaseAll(){ downCodes.clear(); for(const k in keys) keys[k]=false; }
-addEventListener('blur',releaseAll); document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
+addEventListener('blur',releaseAll); addEventListener('focus',releaseAll); addEventListener('pageshow',releaseAll); document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // mando (Gamepad API, disposición estándar)
 const PADMAP={0:'jump',1:'roll',2:'spin',3:'act',4:'album',5:'fire',6:'bag',7:'roll',8:'album',9:'pause',12:'up',13:'down',14:'left',15:'right'};
 const padPrev={}; let padSeen=false, padCal=false;
@@ -366,7 +366,7 @@ let banner = null;       // cartel de llegada / nombre del jefe
 let tTitle=0, gt=0;
 let letterbox=0;
 
-function startLevel(id){
+function startLevel(id){ releaseAll(); /* al cambiar de mundo o volver a la plaza no se hereda ninguna tecla pulsada */
   const WD = WORLDS[id];
   L = id==='tutorial' ? makeTutorial() : (id==='bosque' ? makeForest() : (WD ? WD.make() : makeHub()));
   if(WD){ L.world=id; L.name=WD.name; } pops=[]; tip=null; letterbox=0; P.cartOn=false; P.safe=null; P.air=AIRMAX;
@@ -602,7 +602,7 @@ function updatePlayer(dt){
   if(pressed.roll && P.rolling<=0 && P.rollCd<=0 && !P.cartOn){ P.rolling=PHYS.rollT; P.vx=P.face*PHYS.roll; Sfx.play('roll'); if(P.onGround) dust(P.x+P.w/2,P.y+P.h,P.face); }
   if(P.rolling>0){ P.rolling-=dt; P.vx = P.face*PHYS.roll*(0.6+0.4*(P.rolling/PHYS.rollT)); if(P.rolling<=0) P.rollCd=PHYS.rollCd; if(Math.random()<0.5) parts.push({x:P.x+P.w/2-P.face*20,y:P.y+P.h-10+rnd(-10,10),vx:-P.face*60,vy:0,life:0.25,max:0.25,color:'#fff',size:4,grav:0}); }
   else {
-    const icy = P.onGround && L.ice && !(P.standOn&&P.standOn.noIce); const acc = (P.onGround?PHYS.acc:PHYS.air)*(icy?(pw('grip')?0.7:0.3):1);
+    const icy = P.onGround && L.ice && !(P.standOn&&P.standOn.noIce) && !(P.grace>0); const acc = (P.onGround?PHYS.acc:PHYS.air)*(icy?(pw('grip')?0.7:0.3):1);
     const vmax = P.cartOn?430:(P.crouch?120:PHYS.run*(P.sprint?1.5:1)); if(P.pound) P.vx=0; else if(dir){ P.vx += dir*acc*dt; P.vx=clamp(P.vx,-vmax,vmax); P.face=dir; }
     else { const f=PHYS.fric*dt*(P.onGround?(icy?0.07:1):0.4); if(Math.abs(P.vx)<=f) P.vx=0; else P.vx-=Math.sign(P.vx)*f; }
   }
@@ -634,7 +634,7 @@ function updatePlayer(dt){
   let px=P.x+P.w/2-P.face*8, py=P.y+P.h/2+10;
   for(let i=0;i<P.scarf.length;i++){ const s=P.scarf[i]; const tx=px - P.face*7, ty=py + 2 + Math.sin(gt*10+i)*2; s.x=lerp(s.x,tx,0.5); s.y=lerp(s.y,ty,0.5); px=s.x; py=s.y; }
   // caer al vacío
-  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('hurt'); addShake(8); if(P.hearts<=0){ loseLife(); } else { const rp=(L.safe&&P.safe&&!(L.chase&&L.chase.active))?P.safe:L.cp; P.reset(rp.x,rp.y); P.inv=1.2; if(L.chase&&L.chase.active) restartChase(); levelReset(true); } }
+  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('hurt'); addShake(8); if(P.hearts<=0){ loseLife(); } else { const rp=(L.safe&&P.safe&&!(L.chase&&L.chase.active))?P.safe:L.cp; P.reset(rp.x,rp.y); P.inv=1.6; P.grace=1.8; if(L.chase&&L.chase.active) restartChase(); levelReset(true); } }
 }
 
 function activateCp(cp){ if(cp.on) return; cp.on=true; P.air=AIRMAX; L.cp={x:cp.x,y:(cp.gy||L.ground)-60}; Sfx.play('check'); flash=0.15; burst(cp.x,cp.y+40,28,'#FFD166',300); burst(cp.x,cp.y+40,16,C.mint,220); floatText(cp.x,cp.y-30,'¡Punto de control!',C.sun); if(P.hearts<P.maxHearts) P.hearts=P.maxHearts; }

@@ -49,3 +49,5 @@ function drawCages(){ if(!L.cages) return;
   for(const f of L.freed){ const ci=IMG['chispita'+(f.k%3)]; if(ok(ci)){ const x=f.x-cam.x, y=f.y-cam.y; const gl=g.createRadialGradient(x,y,2,x,y,30); gl.addColorStop(0,'rgba(255,246,200,0.55)'); gl.addColorStop(1,'rgba(255,246,200,0)'); g.save(); g.globalCompositeOperation='lighter'; g.fillStyle=gl; g.beginPath(); g.arc(x,y,30,0,7); g.fill(); g.restore(); spr(ci,x,y+18,36,P.face<0,1,1,Math.sin(gt*6+f.ph)*0.12); } } }
 function drawCageHUD(x,y){ if(!L.cages||!L.cages.length) return; for(let i=0;i<3;i++){ const got=cagesOf(L.world)[i], ci=IMG['chispita'+i]; g.save(); if(!got){ g.globalAlpha=0.5; g.filter='grayscale(1) brightness(0.55)'; } if(ok(ci)) spr(ci,x+i*30,y+26+(got?Math.sin(gt*4+i)*1.5:0),26); g.restore(); } }
 window.__cages={CAGES, freeCage};
+/* Durante el baile Nilo no manda, así que nada puede hacerle daño. */
+{ const hp=hurtPlayer; hurtPlayer=function(fromX,cause){ if(P.dance>0) return; return hp.apply(this,arguments); }; }

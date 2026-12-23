@@ -176,7 +176,8 @@ function prePlayer(dt){
   for(const c of L.crumbles){ if(c.st===0 && P.onGround && P.standOn===c){ c.st=1; c.t=0.55; Sfx.play('crate'); }
     if(c.st===1){ c.t-=dt; if(c.t<=0){ c.st=2; c.t=3.2; c.vy=0; } } else if(c.st===2){ c.vy+=1800*dt; c.y+=c.vy*dt; c.t-=dt; if(c.t<=0){ c.st=0; c.y=c.y0; burst(c.x+c.w/2,c.y,8,'#fff',160,0.3,4,0); } } }
   for(const b of L.blinks){ const c=((gt/b.per+b.ph)%1+1)%1; const was=b.vis; b.vis=c<b.on; b.warn=c>b.on-0.12&&c<b.on; if(b.vis&&!was) burst(b.x+b.w/2,b.y,6,'#d8d0ff',120,0.3,3,0); }
-  if(P.onGround && !P.cartOn && !(P.standOn && (P.standOn.dx!==undefined||P.standOn.st!==undefined||P.standOn.vis!==undefined||P.standOn.alive!==undefined))){ P.safeT=(P.safeT||0)+dt; if(P.safeT>0.35){ let okS=true; for(const z of L.hazards) if(Math.abs(z.x+z.w/2-P.x)<z.w/2+90 && Math.abs(z.y-P.y)<260) okS=false; if(okS) P.safe={x:P.x,y:P.y}; } } else P.safeT=0;
+  if(P.onGround && !P.cartOn && !(P.standOn && (P.standOn.dx!==undefined||P.standOn.st!==undefined||P.standOn.vis!==undefined||P.standOn.alive!==undefined))){ P.safeT=(P.safeT||0)+dt; if(P.safeT>0.35){ let okS=true; for(const z of L.hazards) if(Math.abs(z.x+z.w/2-P.x)<z.w/2+90 && Math.abs(z.y-P.y)<260) okS=false; for(const z of (L.zones||[])) if(z.kind==='wind' && P.x+P.w>z.x && P.x<z.x+z.w && P.y+P.h>z.y && P.y<z.y+z.h) okS=false; if(okS && Math.abs(P.vx)<140){ let sx=P.x; const so=P.standOn; if(so && so.w){ const m=Math.min(34,Math.max(0,(so.w-P.w)/2)); sx=clamp(P.x,so.x+m,so.x+so.w-P.w-m); } P.safe={x:sx,y:P.y}; } } } else P.safeT=0;
+  if(P.grace>0) P.grace-=dt;
   if(L.waterY!==undefined && P.y+P.h*0.5>L.waterY){ updateSwim(dt); return true; }
   if(L.waterY!==undefined) P.air=Math.min(AIRMAX,P.air+dt*14);
   return false;
@@ -250,7 +251,7 @@ function updateExtras(dt,pb,pc){
     else if(z.kind==='spike'){ if(ov(pb,{x:z.x+5,y:z.y+5,w:z.w-10,h:z.h-10})) hazardHit(z,'thorns'); }
   }
   // viento
-  for(const z of L.zones){ if(z.kind==='wind'){ const c=(gt+(z.ph||0))%(z.per||5); z.on=c<(z.dur||2.4); z.warn=c>(z.per||5)-0.8; if(z.on && ov(pb,z)){ pushX(P,z.fx*dt*(P.onGround?(P.crouch?0.12:0.5):0.6)); } z.k=lerp(z.k||0,z.on?1:0,dt*6); if(z.on && Math.random()<0.8) parts.push({x:z.x+rnd(-160,z.w+260),y:z.y+rnd(0,z.h),vx:z.fx*2.4,vy:rnd(-14,14),life:0.6,max:0.6,color:'#ffffffcc',size:rnd(2,6),grav:0}); if(z.on && ov(pb,z) && !z.snd){ z.snd=true; Sfx.play('roll'); floatText(P.x+P.w/2,P.y-34,P.onGround?'¡Viento! Agáchate (↓)':'¡El viento te frena!',C.cream); } if(!z.on) z.snd=false; } }
+  for(const z of L.zones){ if(z.kind==='wind'){ const c=(gt+(z.ph||0))%(z.per||5); z.on=c<(z.dur||2.4); z.warn=c>(z.per||5)-0.8; if(z.on && ov(pb,z) && !(P.grace>0)){ pushX(P,z.fx*dt*(P.onGround?(P.crouch?0.12:0.5):0.6)); } z.k=lerp(z.k||0,z.on?1:0,dt*6); if(z.on && Math.random()<0.8) parts.push({x:z.x+rnd(-160,z.w+260),y:z.y+rnd(0,z.h),vx:z.fx*2.4,vy:rnd(-14,14),life:0.6,max:0.6,color:'#ffffffcc',size:rnd(2,6),grav:0}); if(z.on && ov(pb,z) && !z.snd){ z.snd=true; Sfx.play('roll'); floatText(P.x+P.w/2,P.y-34,P.onGround?'¡Viento! Agáchate (↓)':'¡El viento te frena!',C.cream); } if(!z.on) z.snd=false; } }
   for(const z of L.zones){ if(z.kind==='up' && ov(pb,z) && !P.pound){ const tgt=keys.jump?-z.f:150; P.vy=lerp(P.vy,tgt,dt*5)-PHYS.grav*dt; P.djUsed=false; P.spinUsed=0; if(!P.upS||gt-P.upS>0.45){ P.upS=gt; parts.push({x:P.x+P.w/2+rnd(-20,20),y:P.y+P.h,vx:0,vy:-260,life:0.5,max:0.5,color:'#ffffffcc',size:4,grav:0}); } } }
   // cristales de luz
   for(const l of L.lights){ l.t+=dt; if(!l.on && Math.hypot(l.x-pc.x,l.y-pc.y)<64){ l.on=true; Sfx.play('gem'); Sfx.play('check'); burst(l.x,l.y,18,'#C9B8FF',260,0.5,4,0); floatText(l.x,l.y-40,'¡Luz!',C.sun); } }
