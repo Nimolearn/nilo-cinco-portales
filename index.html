@@ -209,14 +209,18 @@ function touchLayout(){ if(!isTouch) return; const T=document.getElementById('to
   const put=(id,x,y,show)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=x+'px'; e.style.top=y+'px'; e.style.display=show?'':'none'; };
   const inGame=(sc==='play'||sc==='mercado');
   if(side){ const xl=(bar-sz)/2, xr=r.right+(bar-sz)/2, y1=Math.max(8,r.top+8);
-    put('tz',xl,y1,true); put('tg',xl,y1+(sz+gap),inGame); put('tm',xl,y1+2*(sz+gap),inGame);
-    put('tn',xl,y1+3*(sz+gap),true); put('tv',xl,y1+4*(sz+gap),true); }
+    /* botoncitos arriba a la izquierda sin tocar el joystick (Jero, 24/12): de dos en dos si la franja da para ello; si no, en columna y música y sonido pasan a la franja derecha, bajo el de pantalla completa */
+    const Sj=Math.max(58,Math.min(96,innerHeight*0.205)), stTop=innerHeight-Math.max(8,innerHeight*0.026)-2*Sj*0.98-6, two=bar>=2*sz+gap+12, st=sz+gap;
+    if(two){ const xa=(bar-2*sz-gap)/2, xb=xa+sz+gap; put('tz',xa,y1,true); put('tg',xb,y1,inGame); put('tm',xa,y1+st,inGame); put('tn',xb,y1+st,true); put('tv',xa,y1+2*st,true); }
+    else { put('tz',xl,y1,true); put('tg',xl,y1+st,inGame); put('tm',xl,y1+2*st,inGame);
+      if(mode==='' && y1+5*st>stTop){ put('tn',xr,y1+52,true); put('tv',xr,y1+52+st,true); } else { put('tn',xl,y1+3*st,true); put('tv',xl,y1+4*st,true); } } }
   else { ['tz','tg','tm','tn','tv'].forEach((id,i)=>put(id,x0+i*(sz+gap),y0,(id==='tz'||id==='tn'||id==='tv')||inGame)); }
   /* MANDO (Jero, 24/12): jugando, joystick a la izquierda y botones grandes en rombo a la derecha, como un mando: saltar abajo, fuego a la derecha, rodar a la izquierda y giro arriba. OK encima. */
   T.classList.toggle('joy',mode==='');
   if(mode===''){ const S=Math.max(58,Math.min(96,innerHeight*0.205)), d=S*0.74, m=Math.max(8,innerHeight*0.026), cx=innerWidth-m-S/2-d, cy=innerHeight-m-S/2-d;
     const at=(id,x,y,w)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style; st.width=st.height=w+'px'; st.left=(x-w/2)+'px'; st.top=(y-w/2)+'px'; st.right=st.bottom='auto'; st.fontSize=(w*0.34)+'px'; };
-    at('tj',cx,cy+d,S); at('tf',cx+d,cy,S); at('tk',cx-d,cy,S); at('ts',cx,cy-d,S); at('ta',cx+d*1.05,cy-d*1.78,S*0.72); at('tp',cx-d*1.05,cy-d*1.78,S*0.72);
+    at('tj',cx,cy+d,S); document.getElementById('tj').style.fontSize=(S*0.56)+'px';   /* la flecha de saltar, bien grande */
+    at('tf',cx+d,cy,S); at('tk',cx-d,cy,S); at('ts',cx,cy-d,S); at('ta',cx+d*1.05,cy-d*1.78,S*0.72); at('tp',cx-d*1.05,cy-d*1.78,S*0.72);
     STICK.R=S*0.98; STICK.hx=m+STICK.R+6; STICK.hy=innerHeight-m-STICK.R-6; if(STICK.id===null){ STICK.x=STICK.hx; STICK.y=STICK.hy; } stickDraw(); }
   else { ['tj','tf','ts','tk','ta','tp'].forEach(id=>{ const e=document.getElementById(id); if(e){ const st=e.style; st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; } }); }
   const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
