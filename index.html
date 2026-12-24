@@ -650,15 +650,21 @@ const LIFE={cut:15, again:25};
 function lifeBtn(k){ const cx=QSC.ix+QSC.iw/2, w=206, h=34, y=344-h-2; return k==='cut'?{x:cx-QSC.iw/2+2,y,w,h}:{x:cx+QSC.iw/2-w-2,y,w,h}; }
 function lifeBuy(k){ const m=modal; if(!m||m.answered) return; m.gone=m.gone||[false,false,false];
   if(k==='cut'){ if(m.cutUsed) return; if((save.wallet||0)<LIFE.cut){ m.lifeMsg={t:'Te faltan gemas',life:1.4}; Sfx.play('ko'); return; } const wr=[0,1,2].filter(i=>!m.opts[i].ok && !m.gone[i]); if(!wr.length) return; const i=wr[Math.floor(Math.random()*wr.length)]; m.gone[i]=true; m.cutUsed=true; save.wallet-=LIFE.cut; persist(); Sfx.play('check'); if(m.sel===i) m.sel=[0,1,2].find(j=>!m.gone[j]); }
-  else { if(m.again) return; if((save.wallet||0)<LIFE.again){ m.lifeMsg={t:'Te faltan gemas',life:1.4}; Sfx.play('ko'); return; } m.again=1; save.wallet-=LIFE.again; persist(); Sfx.play('check'); } }
-function drawLife(){ const m=modal; if(m.answered) return; for(const k of ['cut','again']){ const b=lifeBtn(k), used=k==='cut'?m.cutUsed:m.again, can=(save.wallet||0)>=LIFE[k];
-    g.save(); g.globalAlpha=used?0.92:(can?1:0.6); g.fillStyle='#3B2414'; rr(b.x-2,b.y-2,b.w+4,b.h+4,19); g.fill(); const gr=g.createLinearGradient(0,b.y,0,b.y+b.h); gr.addColorStop(0,used?'#9BD9B4':'#FFE9A8'); gr.addColorStop(1,used?'#5BBF8A':'#FFC24A'); g.fillStyle=gr; rr(b.x,b.y,b.w,b.h,17); g.fill();
+  else { /* "Otra oportunidad" solo sirve DESPUÉS de fallar (Jero, 24/12): quita la respuesta fallada y deja contestar otra vez */
+    if(m.again) return; if(m.failed==null){ m.lifeMsg={t:'Solo si fallas',life:1.4}; Sfx.play('ko'); return; }
+    if((save.wallet||0)<LIFE.again){ m.lifeMsg={t:'Te faltan gemas',life:1.4}; Sfx.play('ko'); return; }
+    const i=m.failed; m.failed=null; m.again=2; m.gone[i]=true; m.sel=[0,1,2].find(j=>!m.gone[j]); save.wallet-=LIFE.again; persist(); m.lifeMsg={t:'¡Otra oportunidad!',life:1.6}; Sfx.play('check'); } }
+function drawLife(){ const m=modal; if(m.answered) return; for(const k of ['cut','again']){ const b=lifeBtn(k), used=k==='cut'?m.cutUsed:m.again, off=(k==='again'&&m.failed==null&&!used)||(k==='cut'&&m.failed!=null&&!used), can=(save.wallet||0)>=LIFE[k]&&!off, glow=k==='again'&&m.failed!=null&&can;
+    g.save(); g.globalAlpha=used?0.92:(off?0.38:(can?1:0.6)); if(glow){ g.fillStyle='#FFF6DE'; g.globalAlpha=0.55+0.35*Math.sin(gt*8); rr(b.x-6,b.y-6,b.w+12,b.h+12,23); g.fill(); g.globalAlpha=1; } g.fillStyle='#3B2414'; rr(b.x-2,b.y-2,b.w+4,b.h+4,19); g.fill(); const gr=g.createLinearGradient(0,b.y,0,b.y+b.h); gr.addColorStop(0,used?'#9BD9B4':'#FFE9A8'); gr.addColorStop(1,used?'#5BBF8A':'#FFC24A'); g.fillStyle=gr; rr(b.x,b.y,b.w,b.h,17); g.fill();
     const lab=k==='cut'?(used?'Una menos  ✓':'Q · Quitar una'):(used?(m.again===2?'Ya usada':'Otra oportunidad  ✓'):'R · Otra oportunidad'); text(lab,b.x+(used?b.w/2:12),b.y+b.h/2+1,14,'#3B2414',used?'center':'left',FONT_T,800);
     if(!used){ if(ok(IMG.hud_gem)) g.drawImage(IMG.hud_gem,b.x+b.w-50,b.y+5,15,24); text(String(LIFE[k]),b.x+b.w-30,b.y+b.h/2+1,15,'#3B2414','left',FONT_T,800); } g.restore(); }
-  if(m.lifeMsg){ m.lifeMsg.life-=1/60; if(m.lifeMsg.life>0){ const cx=QSC.ix+QSC.iw/2; g.fillStyle='#A0213F'; rr(cx-90,344-66,180,28,14); g.fill(); text(m.lifeMsg.t,cx,344-52,15,'#FFF6DE','center',FONT_T); } else m.lifeMsg=null; } }
-function answer(i){
+  if(m.failed!=null && !m.lifeMsg) m.lifeMsg={t:isTouch?'Has fallado. □ otra oportunidad u OK para seguir':'Has fallado. R: otra oportunidad · E: seguir',life:0.5};
+  if(m.lifeMsg){ m.lifeMsg.life-=1/60; if(m.lifeMsg.life>0){ const cx=QSC.ix+QSC.iw/2; g.font=`800 15px ${FONT_T}`; const mw=Math.max(180,g.measureText(tt(m.lifeMsg.t)).width+30); g.fillStyle='#A0213F'; rr(cx-mw/2,344-66,mw,28,14); g.fill(); text(m.lifeMsg.t,cx,344-52,15,'#FFF6DE','center',FONT_T); } else m.lifeMsg=null; } }
+function answer(i,force){
   if(!modal || modal.answered) return; if(modal.gone && modal.gone[i]) return;
-  if(!modal.opts[i].ok && modal.again===1){ modal.again=2; modal.gone=modal.gone||[false,false,false]; modal.gone[i]=true; modal.sel=[0,1,2].find(j=>!modal.gone[j]); modal.lifeMsg={t:'¡Otra oportunidad!',life:1.6}; Sfx.play('ko'); return; }
+  /* fallo con el comodín sin gastar y gemas para pagarlo: la pregunta espera; R (o su botón) da otra oportunidad, aceptar deja el fallo */
+  if(!modal.opts[i].ok && !force && !modal.again && modal.failed==null && (save.wallet||0)>=LIFE.again){ modal.failed=i; modal.sel=i; modal.t=0; modal.lifeMsg=null; modal.gone=modal.gone||[false,false,false]; Sfx.play('ko'); return; }
+  modal.failed=null;
   const o = modal.opts[i]; modal.answered = {i, ok:o.ok}; modal.t=0;
   if(o.ok){ Sfx.play('ok'); flash=0.15; } else Sfx.play('ko');
   if(o.ok && P.hearts<P.maxHearts){ P.hearts++; modal.lifeMsg={t:'+1 corazón',life:2.2}; }   /* acertar cualquier pregunta devuelve un corazón si falta */
@@ -1080,6 +1086,8 @@ function updateQuestion(dt){
     const step=d=>{ let k=m.sel; for(let n=0;n<3;n++){ k=(k+d+3)%3; if(!(m.gone&&m.gone[k])) break; } m.sel=k; Sfx.play('select'); };
     if(pressed.up||pressed.left) step(-1);
     if(pressed.down||pressed.right) step(1);
+    if(m.failed!=null){ if(pressed.roll||(click&&hit(lifeBtn('again').x,lifeBtn('again').y,206,34))){ click=null; lifeBuy('again'); return; }
+      if(m.t>0.5 && (pressed.act||pressed.jump||click)){ click=null; answer(m.failed,true); } return; }
     if(pressed.album||(click&&hit(lifeBtn('cut').x,lifeBtn('cut').y,206,34))){ lifeBuy('cut'); return; } if(pressed.roll||(click&&hit(lifeBtn('again').x,lifeBtn('again').y,206,34))){ lifeBuy('again'); return; }
     if(pressed.n1) answer(0); else if(pressed.n2) answer(1); else if(pressed.n3) answer(2);
     else if((pressed.act||pressed.jump) && m.t>0.25) answer(m.sel);
@@ -1797,10 +1805,11 @@ function drawQuestion(){
     ml.forEach((l,i)=>text(l,cx,y0+th+8+lh/2+i*lh,17,'#3B2414','center',FONT_B,700));
     g.fillStyle='#3B2414'; rr(cx-115,by,230,bh,bh/2); g.fill(); text(okA?'¡A por más!  ▸':'Seguir  ▸',cx,by+bh/2,19,C.cream,'center',FONT_T);
     if(okA){ const px=cx-QSC.iw/2+2, pw=136, pu=1+Math.max(0,Math.sin(gt*5))*0.04; g.save(); g.translate(px+pw/2,by+bh/2); g.scale(pu,pu); const gr=g.createLinearGradient(0,-17,0,17); gr.addColorStop(0,'#FFE9A8'); gr.addColorStop(1,'#FFC24A'); g.fillStyle=gr; rr(-pw/2,-17,pw,34,17); g.fill(); g.lineWidth=3; g.strokeStyle='#3B2414'; rr(-pw/2,-17,pw,34,17); g.stroke(); if(ok(IMG.hud_card)){ g.save(); g.translate(-pw/2+24,0); g.rotate(-0.16); g.drawImage(IMG.hud_card,-15,-20,30,40); g.restore(); } else drawCardIcon(-pw/2+24,0); text('+1 carta',-pw/2+46,1,17,'#3B2414','left',FONT_T); g.restore(); } }
-  for(let i=0;i<3;i++){ const o=m.opts[i]; const y=QPL.y0+i*QPL.gap, x=QPL.x, w=QPL.w, h=QPL.h; const sel=!m.answered && m.sel===i; g.globalAlpha=(m.gone&&m.gone[i]&&!m.answered)?0.25:1;
-    if(sel){ g.save(); g.shadowColor='#FFD86B'; g.shadowBlur=26; g.fillStyle='#FFD86B'; rr(x+6,y+6,w-12,h-12,16); g.fill(); g.restore(); }
+  for(let i=0;i<3;i++){ const o=m.opts[i]; const y=QPL.y0+i*QPL.gap, x=QPL.x, w=QPL.w, h=QPL.h; const sel=!m.answered && m.sel===i; g.globalAlpha=(m.gone&&m.gone[i]&&!m.answered)?0.25:1; const bad=!m.answered && m.failed===i;
+    if(sel && m.failed==null){ g.save(); g.shadowColor='#FFD86B'; g.shadowBlur=26; g.fillStyle='#FFD86B'; rr(x+6,y+6,w-12,h-12,16); g.fill(); g.restore(); }
     drawPlank(x,y,w,h);
     if(m.answered && (o.ok || m.answered.i===i)){ g.fillStyle=o.ok?'#3fd48a66':'#ff4a5566'; rr(x+14,y+12,w-28,h-24,10); g.fill(); }
+    if(bad){ g.fillStyle='#ff4a5566'; rr(x+14,y+12,w-28,h-24,10); g.fill(); }
     g.fillStyle=sel?'#FFD86B':'#FFF3D6'; g.beginPath(); g.arc(x+52,y+h/2,21,0,7); g.fill(); g.strokeStyle='#3B2414'; g.lineWidth=3; g.stroke(); text(String(i+1),x+52,y+h/2+1,22,'#3B2414','center',FONT_T);
     const ol=wrapText(o.t,w-150,`800 22px ${FONT_T}`); ol.slice(0,2).forEach((l,k)=>outlined(l,x+90,y+h/2+(k-(ol.slice(0,2).length-1)/2)*26,22,'#FFF6DE','#3B2414','left',5));
     if(m.answered && o.ok) outlined('✓',x+w-50,y+h/2,34,'#5BD6A0','#1b3a2a','center',6);
