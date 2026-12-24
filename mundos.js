@@ -425,7 +425,7 @@ function updateBoss2(dt){
     if(!dead && Math.hypot(s.x-(P.x+P.w/2),s.y-(P.y+P.h/2))<(s.r||16)+16){ if(P.rolling>0 || P.spin>0){ burst(s.x,s.y,8,C.cream,200); } else hurtPlayer(s.x,'boss'); dead=true; }
     if(L.fire) for(const f of L.fire) if(Math.hypot(f.x-s.x,f.y-s.y)<30){ dead=true; f.t=9; }
     if(dead){ burst(s.x,s.y,6,s.col||'#9C4DCC',140); b.shots.splice(i,1); } }
-  if(b.state==='stun'){ if(K.stun) K.stun(b,dt); if(b.t<=0){ b.phase++; openQuestion(b.q[b.phase-2],{type:'boss'}); } return; }
+  if(b.state==='stun'){ if(K.stun) K.stun(b,dt); if(b.t<=0){ b.phase++; b.hp=2; b.armor=true; b.state='idle'; b.t=1.2; openQuestion(b.q[b.phase-2],{type:'boss'}); } return; }
   K.think(b,dt,speed,pb);
   if(b.dead||b.state==='stun') return;
   const wk=K.weak(b);
