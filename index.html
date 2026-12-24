@@ -179,7 +179,7 @@ function syncMods(e){ if(!e.shiftKey && (downCodes.has('ShiftLeft')||downCodes.h
 addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); downCodes.add(e.code); syncMods(e); if(!keys[k] && !e.repeat) pressed[k]=true; keys[k]=true; Sfx.unlock();});
 addEventListener('keyup',e=>{ downCodes.delete(e.code); syncMods(e); const k=KEYMAP[e.code]; if(!k) return; let held=false; for(const c of downCodes) if(KEYMAP[c]===k) held=true; if(!held) keys[k]=false;});
 // si la ventana pierde el foco (captura de pantalla, cambio de pestaña) se sueltan todas las teclas: así ninguna se queda pegada
-function releaseAll(){ downCodes.clear(); for(const k in keys) keys[k]=false; }
+function releaseAll(){ downCodes.clear(); for(const k in keys) if(!(typeof TB_HELD!=='undefined' && TB_HELD.has(k))) keys[k]=false; }   /* lo que sujeta un dedo en la pantalla no se suelta */
 addEventListener('blur',releaseAll); addEventListener('focus',releaseAll); addEventListener('pageshow',releaseAll); document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // mando (Gamepad API, disposición estándar)
 const PADMAP={0:'jump',1:'roll',2:'spin',3:'act',4:'album',5:'fire',6:'bag',7:'roll',8:'album',9:'pause',12:'up',13:'down',14:'left',15:'right'};
@@ -222,10 +222,19 @@ document.querySelectorAll('.tb').forEach(b=>{
 });
 /* Varios dedos a la vez (caminar y saltar): en cada cambio se mira qué botón hay bajo CADA dedo. También vale deslizar el dedo de un botón a otro. */
 const TB_TOUCH=('ontouchstart' in window);
-if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')];
-  const sync=e=>{ const act=new Set(); for(const t of e.touches){ const el=document.elementFromPoint(t.clientX,t.clientY), b=el&&el.closest?el.closest('.tb'):null; if(b) act.add(b); }
-    for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock(); } } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
-    const tg=e.target; if(tg && tg.closest && tg.closest('.tb') && e.cancelable) e.preventDefault(); };
+const TB_HELD=new Set();   /* teclas que un dedo mantiene ahora mismo: releaseAll no las suelta */
+if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')], OWN=new Map();   /* OWN: qué botón lleva cada dedo (por su identificador) */
+  /* Botón bajo un punto: el que lo contiene o, si cae en un hueco, el más cercano dentro de un margen generoso. Los pulgares se mueven al apretar con el otro: no se pierde la pulsación. */
+  const pick=(x,y,slack)=>{ let best=null, bd=1e9; for(const b of TBS){ const r=b.getBoundingClientRect(); if(!r.width) continue; const cx=r.left+r.width/2, cy=r.top+r.height/2, d=Math.hypot(x-cx,y-cy)-r.width/2; if(d<bd){ bd=d; best=b; } } return bd<=slack?best:null; };
+  const sync=e=>{ const seen=new Set(); let onBtn=false;
+    for(const t of e.touches){ const id=t.identifier; seen.add(id); const had=OWN.get(id);
+      if(had===undefined){ const b=pick(t.clientX,t.clientY,14); OWN.set(id,b||null); }                 /* dedo nuevo: se queda con su botón (margen de 14 px alrededor) */
+      else if(had){ const b=pick(t.clientX,t.clientY,0); if(b && b!==had) OWN.set(id,b); }              /* deslizar a otro botón lo cambia; salirse a un hueco NO lo suelta */
+      if(OWN.get(id)) onBtn=true; }
+    for(const id of [...OWN.keys()]) if(!seen.has(id)) OWN.delete(id);
+    const act=new Set([...OWN.values()].filter(Boolean)); TB_HELD.clear();
+    for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ TB_HELD.add(k); if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; b.classList.add('on'); Sfx.unlock(); } keys[k]=true; } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
+    const tg=e.target; if(e.cancelable && (onBtn || (tg && tg.closest && tg.closest('.tb')))) e.preventDefault(); };
   for(const t of ['touchstart','touchmove','touchend','touchcancel']) document.addEventListener(t,sync,{passive:false,capture:true}); }
 // clics en el lienzo (menús y preguntas)
 let click = null;
