@@ -64,7 +64,7 @@ function drawMercado(){ const m=merc, bg=IMG.bg_mercado; if(ok(bg)) g.drawImage(
   if(typeof pescaDrawBack==='function') pescaDrawBack();
   drawPlayer(); drawChispaFollow();
   if(typeof pescaDrawFront==='function') pescaDrawFront();
-  for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':(n.id==='ardilla'?(isTouch?'Toca a Piskis: tienda de mapas':'E  ·  Hablar con Piskis      C  ·  Tienda de mapas'):(n.id==='raton' && !isTouch?'E  ·  Hablar con Don Queso      C  ·  Reto de hoy':'E  ·  Hablar con '+n.name))); }
+  for(const n of m.npc){ if(n.near && !(m.say&&m.say.n===n)) hint(n.x,n.y-n.h-22,n.id==='bombo'?'E  ·  La forja de Bombo':(n.id==='ardilla'?'E  ·  Hablar con Piskis      C  ·  Tienda de mapas':(n.id==='raton'?'E  ·  Hablar con Don Queso      C  ·  Reto de hoy':'E  ·  Hablar con '+n.name))); }
   if(m.say) merBubble(m.say.n,m.say.t,m.say.ch);
   if(m.archNear && !m.npc.some(n=>n.near)) { hint(MER_ARCH,372,'↑  ·  Subir al Castillo Gris'); if(atajosOn()) hint(MER_ARCH,332,'E  ·  Atajo: directo al Castillo'); }
   drawHUD();   /* las mismas barras de la plaza: orbes, cartas y gemas */

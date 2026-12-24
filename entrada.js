@@ -292,9 +292,14 @@ function stvToggle(){ if(!STV.ok) return; if(STV.on){ stvStop(); return; } try{ 
   const b=D.createElement('div'); b.id='fsb'; b.setAttribute('role','button'); b.setAttribute('aria-label','Pantalla completa'); b.textContent='⛶';
   b.style.cssText='position:fixed;z-index:60;display:none;width:44px;height:44px;border-radius:50%;border:2px solid #FFC83D;background:#1f1b5ccc;color:#FFF6DE;font:700 22px sans-serif;align-items:center;justify-content:center;touch-action:none';
   D.body.appendChild(b);
-  b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); isFs()?outFs():goFs(); });
-  let asked=false; addEventListener('pointerdown',e=>{ if(asked||e.target===b) return; asked=true; goFs(); },true);
-  function place(){ const r=cv.getBoundingClientRect(), bar=innerWidth-r.right; if(!can()||bar<52){ b.style.display='none'; return; }
-    b.style.display='flex'; b.style.left=(r.right+(bar-44)/2)+'px'; b.style.top=Math.max(8,r.top+8)+'px'; b.textContent=isFs()?'✕':'⛶'; }
+  /* En táctil el permiso de pantalla completa llega al LEVANTAR el dedo, no al apoyarlo: se pide ahí, y se repite en cada toque
+     hasta conseguirlo (dentro de Genially el juego no tiene franjas y los mandos solo caben a pantalla completa). Si el jugador sale con el botón, no se insiste. */
+  let optOut=false;
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); });
+  b.addEventListener('pointerup',e=>{ e.preventDefault(); e.stopPropagation(); if(isFs()){ optOut=true; outFs(); } else { optOut=false; goFs(); } });
+  const tryFs=e=>{ if(optOut||e.target===b||isFs()) return; goFs(); };
+  addEventListener('pointerup',tryFs,true); addEventListener('touchend',tryFs,true); addEventListener('click',tryFs,true);
+  function place(){ const r=cv.getBoundingClientRect(), bar=innerWidth-r.right; if(!can()||(bar<52&&isFs())){ b.style.display='none'; return; }
+    b.style.display='flex'; b.style.left=(bar>=52?r.right+(bar-44)/2:r.right-52)+'px'; b.style.top=Math.max(8,r.top+8)+'px'; b.textContent=isFs()?'✕':'⛶'; }
   setInterval(place,400); addEventListener('resize',place); D.addEventListener('fullscreenchange',()=>setTimeout(()=>{ fit(); place(); },200));
 })();
