@@ -630,7 +630,9 @@ function drawHint(){ if(!tip||tip.t<=0) return; const a=clamp(Math.min(tip.t,7-t
 function loseLife(){
   run && run.falls++; Sfx.play('die');
   P.hearts=P.maxHearts; P.dead=false;
-  P.reset(L.cp.x, L.cp.y); P.air=AIRMAX; P.cartOn=false;
+  /* en plena pelea con el guardián se reaparece a la entrada de su arena: la cámara está fija ahí y, con el punto de control lejos, Nilo quedaba fuera de la vista */
+  if(L.boss && L.boss.state!=='sleep' && !L.boss.dead && L.boss.arenaL!==undefined && !(L.cp.x>=L.boss.arenaL-40 && L.cp.x<=L.boss.arenaR)) L.cp={x:L.boss.arenaL+130, y:(L.boss.gy||L.ground)-60};
+  P.reset(L.cp.x, L.cp.y); P.air=AIRMAX; P.cartOn=false; chaseRearm(L.cp.x);
   floatText(P.x+20,P.y-20,'¡Otra vez!',C.cream);
   if(L.chase && L.chase.active) restartChase();
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead){ // reinicia la fase actual
@@ -818,7 +820,7 @@ function updatePlayer(dt){
   let px=P.x+P.w/2-P.face*8, py=P.y+P.h/2+10;
   for(let i=0;i<P.scarf.length;i++){ const s=P.scarf[i]; const tx=px - P.face*7, ty=py + 2 + Math.sin(gt*10+i)*2; s.x=lerp(s.x,tx,0.5); s.y=lerp(s.y,ty,0.5); px=s.x; py=s.y; }
   // caer al vacío
-  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('fall'); addShake(8); if(P.hearts<=0){ loseLife(); } else { const rp=(L.safe&&P.safe&&P.safe.x>=L.cp.x-30&&!(L.chase&&L.chase.active))?P.safe:L.cp;   /* nunca por detrás del último punto de control roto */ P.reset(rp.x,rp.y); P.inv=1.6; P.grace=1.8; if(L.chase&&L.chase.active) restartChase(); levelReset(true); } }
+  if(P.y > L.kill){ run && (run.falls++); noteDeath(L.chase&&L.chase.active?'chase':'pit'); P.hearts--; Sfx.play('fall'); addShake(8); if(P.hearts<=0){ loseLife(); } else { const rp=(L.safe&&P.safe&&P.safe.x>=L.cp.x-30&&!(L.chase&&L.chase.active))?P.safe:L.cp;   /* nunca por detrás del último punto de control roto */ P.reset(rp.x,rp.y); P.inv=1.6; P.grace=1.8; if(L.chase&&L.chase.active) restartChase(); else chaseRearm(rp.x); levelReset(true); } }
 }
 
 function activateCp(cp){ if(cp.on) return; cp.on=true; P.air=AIRMAX; L.cp={x:cp.x,y:(cp.gy||L.ground)-60}; P.safe=null; P.safeT=0; Sfx.play('check'); flash=0.15; burst(cp.x,cp.y+40,28,'#FFD166',300); burst(cp.x,cp.y+40,16,C.mint,220); floatText(cp.x,cp.y-30,'¡Punto de control!',C.sun); if(P.hearts<P.maxHearts) P.hearts=P.maxHearts; }
@@ -924,6 +926,8 @@ function dropEnergy(x,y){ if(!save.up.fire||!L||L.id==='hub') return; (L.eorbs=L
 function killEnemy(e){ if(e.hidden || (e.guard&&e.guard(e)===2)){ if(!e.clinkT||gt-e.clinkT>0.4){ e.clinkT=gt; burst(e.x+e.w/2,e.y+e.h/2,6,'#fff',180,0.25,3,0); } return; } e.alive=false; e.squash=0; dropEnergy(e.x+e.w/2,e.y+e.h/2); const d=Math.sign((e.x+e.w/2)-(P.x+P.w/2))||1; e.ko={x:e.x+e.w/2,y:e.y+e.h,vx:d*rnd(140,260),vy:-620,rot:0,vr:d*rnd(6,10)}; floatText(e.x+e.w/2,e.y-20,['¡Paf!','¡Toma!','¡Bien!'][Math.floor(Math.random()*3)],C.sun); burst(e.x+e.w/2,e.y+e.h/2,12,e.type==='wasp'?C.sun:C.leaf,260); addShake(3); Sfx.play('stomp'); spawnGemPop(e.x+e.w/2,e.y,true); }
 
 // ---------------- persecución del tronco ----------------
+/* si Nilo reaparece ANTES del tramo de persecución ya superado, la persecución vuelve a estar lista y se repite al pasar */
+function chaseRearm(x){ const ch=L&&L.chase; if(!ch || !ch.done || x>ch.start) return; ch.done=false; ch.roll=false; ch.fall=null; ch.active=false; ch.restart=0; ch.x=0; ch.speed=ch.v0||300; }
 function restartChase(){ const ch=L.chase; ch.active=false; ch.restart=1.1; }
 function updateChase(dt){
   const ch=L.chase;
