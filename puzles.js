@@ -165,7 +165,7 @@ function drawPuzzle(){ if(!PZ) return; const D=PZ.D, G=puzGrid(); g.fillStyle='#
       const lift=(PZ.hold===i)?-8:0; g.save(); g.translate(cx,cy+lift); g.rotate(a); g.drawImage(PZ.pic,(src%G.cols)*S,Math.floor(src/G.cols)*S,S,S,-T/2+2,-T/2+2,T-4,T-4); g.restore();
       if(PZ.hold===i) puzGlow(cx-T/2+2,cy-T/2+2+lift,T-4,T-4,'#8DE08A'); }
     if(!PZ.won){ const i=PZ.sel, x=G.x0+(i%G.cols)*T, y=G.y0+Math.floor(i/G.cols)*T; puzGlow(x+2,y+2,T-4,T-4,'#FFD86B'); if(ok(IMG.puz_mano)) spr(IMG.puz_mano,x+T-26,y+34+Math.sin(gt*6)*4,54); }
-    outlined(D.help+'  ·  E',640,624,19,C.cream,'#2a2233','center',5); }
+    outlined(D.help+'  ·  '+(isTouch?'OK':'E'),640,624,19,C.cream,'#2a2233','center',5); }
   else if(D.type==='hielo'){ const T=G.T, wi=IMG.cumbre_block, n=PZ.n;
     for(let y=0;y<G.rows;y++) for(let x=0;x<G.cols;x++){ const px=G.x0+x*T, py=G.y0+y*T, q=ok(wi)?Math.min(wi.naturalWidth,wi.naturalHeight):0; if(q) g.drawImage(wi,0,0,q,q,px,py,T,T); else if(ok(IMG.puz_floor)) g.drawImage(IMG.puz_floor,px,py,T,T);
       if(PZ.wall.includes(x+','+y) && ok(IMG.puz_wall)){ g.drawImage(IMG.puz_wall,px,py,T,T); g.fillStyle='rgba(120,170,230,0.28)'; g.fillRect(px,py,T,T); } }
