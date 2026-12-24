@@ -19,7 +19,7 @@ let splashT = 0, splashGo = false, splashJ = null; let splashKey=false; addEvent
 // La sintonía de Nimolearn necesita un gesto del jugador (los navegadores no dejan sonar nada antes): primero "Pulsa para empezar".
 function updateSplash(dt){ if(!assetsReady) return; if(!splashGo){ splashT += dt; if(splashT<0.3) splashKey=false; if(splashKey||click||pressed.act||pressed.jump){ splashGo=true; splashT=0; try{ Sfx.unlock&&Sfx.unlock(); splashJ=new Audio('assets/nimolearn_jingle.mp3'); splashJ.volume=0.9; splashJ.muted=Sfx.muted; splashJ.play().catch(()=>{}); }catch(e){} } return; }
   splashT += dt; if(splashT>4.3 || (splashT>0.5 && (click||pressed.act||pressed.jump||pressed.pause))){ scene='title'; tTitle=0; } }
-function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(!splashGo){ const im=IMG.nimolearn; g.globalAlpha=0.22; if(ok(im)){ const h=400, w=h*im.naturalWidth/im.naturalHeight; g.drawImage(im,W/2-w/2,296-h/2,w,h); } g.globalAlpha=0.7+0.3*Math.sin(splashT*4); outlined(isTouch?'Toca para empezar':'Pulsa cualquier tecla para empezar',W/2,600,30,C.cream,'#120f33','center',6); g.globalAlpha=1; outlined('JUEGO PARA PC',W/2,650,22,C.sun,'#120f33','center',5); return; }
+function drawSplash(){ g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(!splashGo){ const im=IMG.nimolearn; g.globalAlpha=0.22; if(ok(im)){ const h=400, w=h*im.naturalWidth/im.naturalHeight; g.drawImage(im,W/2-w/2,296-h/2,w,h); } g.globalAlpha=0.7+0.3*Math.sin(splashT*4); outlined(isTouch?'Toca para empezar':'Pulsa cualquier tecla para empezar',W/2,600,30,C.cream,'#120f33','center',6); g.globalAlpha=1; outlined('JUEGO PARA PC Y MÓVIL',W/2,650,22,C.sun,'#120f33','center',5); return; }
   const t=splashT, a=clamp(t/0.6,0,1)*clamp((4.3-t)/0.5,0,1), k=0.92+0.08*(1-Math.pow(1-clamp(t/1.2,0,1),3));
   g.globalAlpha=a; const gr=g.createRadialGradient(W/2,250,30,W/2,290,520); gr.addColorStop(0,'#4A42B8'); gr.addColorStop(0.55,'#241F6E'); gr.addColorStop(1,'#120f3300'); g.fillStyle=gr; g.fillRect(0,0,W,H);
   const im=IMG.nimolearn; if(ok(im)){ const h=430*k, w=h*im.naturalWidth/im.naturalHeight; g.imageSmoothingQuality='high'; g.drawImage(im,W/2-w/2,296-h/2,w,h); }
@@ -165,14 +165,14 @@ function makeTutorial(){
   // 1. moverse
   gnd(-400,1320); sign(330, tutKey('← → para caminar','Cruceta o palanca para caminar','◀ ▶ para caminar')); gemRow(470,G-40,6);
   // 2. saltar: un hueco pequeño y una plataforma
-  sign(780, tutKey('ESPACIO para saltar. Si mantienes, saltas más alto','✕ para saltar. Si mantienes, saltas más alto','⤒ para saltar. Si mantienes, saltas más alto'));
+  sign(780, tutKey('ESPACIO para saltar. Si mantienes, saltas más alto','✕ para saltar. Si mantienes, saltas más alto','✕ para saltar. Si mantienes, saltas más alto'));
   gnd(1040,760); gemRow(900,G-110,4,44,50); plat(1240,G-130,170); gemRow(1262,G-170,4);
   // 3. enemigos
   sign(1480,'Salta encima de los enemigos para derrotarlos');
   lv.enemies.push({type:'bud',x:1640,y:G-40,w:46,h:40,vx:-60,alive:true,t:0,x0:1640,y0:G-40,squash:0,mode:'calm',mt:0,cd:1});
   // 4. girar y rodar: cajas
   gnd(1920,900); gemRow(1812,G-120,3,40,50);
-  sign(2030, tutKey('X para girar y R para rodar: rompen las cajas','□ para girar y ○ para rodar: rompen las cajas','🌀 para girar y ⟳ para rodar: rompen las cajas'));
+  sign(2030, tutKey('X para girar y R para rodar: rompen las cajas','□ para girar y ○ para rodar: rompen las cajas','△ para girar y □ para rodar: rompen las cajas'));
   for(let i=0;i<3;i++) for(let j=0;j<2;j++) crate(2230+i*46,G-46-j*46,(j===0)?2:0);
   // 5. caja de control
   { const cp={x:2560,y:G-90,on:false}; lv.checkpoints.push(cp); lv.crates.push({x:2535,y:G-50,w:50,h:50,alive:true,gems:3,cp}); sign(2450,'Caja con bellota: rómpela y guardas tu avance'); }

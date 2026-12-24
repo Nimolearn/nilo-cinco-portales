@@ -56,7 +56,7 @@ function drawTimeAsk(){ g.fillStyle='#120f33cc'; g.fillRect(0,0,W,H); const {x,y
     text('Puedes volver a verlo en la pausa',cx,y+330,16,'#ffffffaa','center'); }
   B.forEach((b,i)=>{ const sel=i===TM.sel%B.length, k=sel?1+Math.sin(gt*6)*0.02:1; g.save(); g.translate(b.x+b.w/2,b.y+b.h/2); g.scale(k,k); if(sel){ g.shadowColor='#FFD166'; g.shadowBlur=18; } drawPlank(-b.w/2,-b.h/2,b.w,b.h); g.shadowBlur=0; outlined(b.t,0,1,23,sel?'#FFF6DE':'#E9D3A8','#3B2416','center',5); g.restore(); });
   { const X=tmX(), cx2=X.x+24, cy=X.y+24; g.fillStyle='#3B2416'; g.beginPath(); g.arc(cx2,cy,24,0,7); g.fill(); g.fillStyle='#E2574C'; g.beginPath(); g.arc(cx2,cy,19,0,7); g.fill(); g.strokeStyle='#FFF6DE'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(cx2-7,cy-7); g.lineTo(cx2+7,cy+7); g.moveTo(cx2+7,cy-7); g.lineTo(cx2-7,cy+7); g.stroke(); }
-  outlined(B.length>1?'↑ ↓ para elegir  ·  E o ESPACIO para aceptar  ·  ESC o la X para cerrar':'E o ESPACIO para empezar  ·  ESC o la X para cerrar',W/2,y+h+26,16,'#FFF6DE','#3B2416','center',5); }
+  outlined(isTouch?(B.length>1?'Toca cómo quieres jugar  ·  La X roja cierra el panel':'Toca ¡A jugar!  ·  La X roja cierra el panel'):(B.length>1?'↑ ↓ para elegir  ·  E o ESPACIO para aceptar  ·  ESC o la X para cerrar':'E o ESPACIO para empezar  ·  ESC o la X para cerrar'),W/2,y+h+26,16,'#FFF6DE','#3B2416','center',5); }
 // ---- fantasma ----
 const GH={rec:null,best:null,n:0};
 function ghKey(w){ return SAVE_KEY+'-fantasma-'+w; }

@@ -16,7 +16,7 @@
       color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}
   .tb.on{background:#fff6}
   /* cruceta a la izquierda, como las flechas del teclado: ▲ arriba en el centro y debajo ◀ ▼ ▶ */
-  #touch{--d:calc(var(--b)*0.88)} #tl,#tr,#tu,#td,#tp{width:var(--d);height:var(--d)}
+  #touch{--d:calc(var(--b)*1.04)} #tl,#tr,#tu,#td,#tp{width:var(--d);height:var(--d)}
   #tl{left:var(--m);bottom:var(--m)}#td{left:calc(var(--m) + var(--d) + var(--g));bottom:var(--m)}#tr{left:calc(var(--m) + 2*var(--d) + 2*var(--g));bottom:var(--m)}
   #tu{left:calc(var(--m) + var(--d) + var(--g));bottom:calc(var(--m) + var(--d) + var(--g))}
   #tp{left:calc(var(--m) + 2*var(--d) + 2*var(--g));bottom:calc(var(--m) + var(--d) + var(--g))}
@@ -29,6 +29,11 @@
   .tb.sm{width:var(--s,44px);height:var(--s,44px);font-size:calc(var(--s,44px)*0.42);border-width:2px;background:#1f1b5caa}
   .tb.sm.x:after{content:"";position:absolute;left:18%;right:18%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#E5484D;transform:rotate(45deg)}
   #touch.nav .tb:not(.nv){display:none !important} #touch.off .tb{display:none !important}
+  /* joystick (móvil, jugando): base y bola; con él no se ven las flechas */
+  #stick{position:absolute;display:none;border-radius:50%;background:#ffffff1c;border:3px solid #ffffff66;box-sizing:border-box;pointer-events:none}
+  #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#ffffff66;border:3px solid #ffffffcc;box-sizing:border-box}
+  .tb.pad{font-family:system-ui,sans-serif;font-weight:900;line-height:1;text-shadow:0 2px 3px #0009} #tj{color:#8FB8FF} #tf{color:#FF8A8E} #tk{color:#F0A6E6} #ts{color:#7FE3B4} .tb.pad:after{content:attr(data-i);position:absolute;right:8%;bottom:6%;font-size:42%;opacity:.95}
+  #touch.joy #stick{display:block} #touch.joy #tl,#touch.joy #tr,#touch.joy #tu,#touch.joy #td{display:none !important}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
   #rot .ph:after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#FFF6DE}
@@ -40,9 +45,10 @@
 <body>
 <div id="wrap"><canvas id="c" width="1280" height="720" aria-label="Juego Nilo y los Cinco Portales"></canvas></div>
 <div id="touch">
+  <div id="stick"><div id="knob"></div></div>
   <div class="tb nv" id="tl" data-k="left">◀</div><div class="tb nv" id="tr" data-k="right">▶</div><div class="tb nv" id="tu" data-k="up">▲</div>
-  <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb nv" id="td" data-k="down">▼</div>
-  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
+  <div class="tb pad" id="tj" data-k="jump" data-i="⤒">✕</div><div class="tb pad" id="tk" data-k="roll" data-i="⟳">□</div><div class="tb pad" id="ts" data-k="spin" data-i="🌀">△</div><div class="tb nv" id="td" data-k="down">▼</div>
+  <div class="tb pad" id="tf" data-k="fire" data-i="🔥">○</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
 </div>
 <div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
@@ -94,10 +100,14 @@ const ov = (a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 /* En táctil no hay teclado: los textos que nombran una tecla nombran el botón de pantalla. */
-const TT_ON=('ontouchstart' in window)||navigator.maxTouchPoints>0, TT_MAP={E:'OK',C:'🔥',F:'🔥',X:'🌀',R:'⟳',G:'G',B:'🎒',Q:'▤',H:'▤'}, TT_C=new Map();
+const TT_ON=('ontouchstart' in window)||navigator.maxTouchPoints>0, TT_C=new Map();
+/* Mando del móvil (Jero, 24/12): ✕ saltar, ○ fuego, □ rodar, △ giro, OK acción; ▤ álbum, 🎒 mochila y ☰ menú son los botoncitos de arriba. En PC no cambia nada. */
+const TT_MAP={E:'OK',ENTER:'OK',C:'○',F:'○',X:'△',R:'□',ESPACIO:'✕',ESC:'☰',B:'🎒',Q:'▤',M:'♪',N:'🔊',G:'G',H:'▤'};
 function tt(t){ if(!TT_ON || typeof t!=='string' || t.length<3) return t; let r=TT_C.get(t); if(r!==undefined) return r;
-  r=t.replace(/↑ o tecla E/g,'▲ u OK').replace(/[Tt]ecla G/g,'toca la etiqueta').replace(/\b([Tt])ecla ([ECFXRBQH])\b/g,(m,c,k)=>(c==='T'?'Botón ':'botón ')+TT_MAP[k]).replace(/\bpulsa X\b/g,'pulsa 🌀').replace(/\bESPACIO\b/g,'⤒').replace(/\bESC\b/g,'☰');
-  if(r.startsWith('Teclas:')) r='Botones:'+r.slice(7).replace(/(^|· | )([ECBQ])(?= [a-záéíóú])/g,(m,p,k)=>p+TT_MAP[k]);
+  if(/Code Builder|teclado/.test(t)) r=t;   /* preguntas sobre teclas de otros programas: no se tocan */
+  else { r=t.replace(/↑ o tecla E/g,'▲ u OK').replace(/[Tt]ecla G/g,'toca la etiqueta').replace(/G(?=\s+·\s+Mundo espejo)/g,'Toca').replace(/X o ESC/g,'ESC').replace(/con la R\b/g,'con el □').replace(/[Cc]on las flechas/g,'con el joystick').replace(/^Flechas:/,'Joystick:').replace(/← →(?= para moverte)/,'Joystick').replace(/Clic o ENTER/g,'Toca').replace(/Mira las teclas/g,'Mira los botones').replace(/\b(ESPACIO|ESC|ENTER)(?=[!?]|$)/g,(m,k)=>TT_MAP[k]).replace(/^Teclas:/,'Botones:').replace(/\bla tecla (?=[ECFXRBQ]\b)/g,'el botón ').replace(/\bLa tecla (?=[ECFXRBQ]\b)/g,'El botón ').replace(/\b(el|El|del|al|un) botón ([ECFXRBQ])\b/g,(m,a,k)=>a+' botón '+TT_MAP[k])
+      .replace(/\b([Tt])ecla ([ECFXRBQH])\b/g,(m,c,k)=>(c==='T'?'Botón ':'botón ')+TT_MAP[k])
+      .replace(/(?<![\wáéíóúñÁÉÍÓÚÑ"“])(?<!\b[Ll]a )(ESPACIO|ESC|ENTER|[ECFXRBQMN])(?![\wáéíóúñÁÉÍÓÚÑ'"”])(?=\)|\s+·|\s*:|\s+o\s|\s+y\s|\s+\/|\s+\(|\s+[a-záéíóúñ¡¿]|,|\.)/g,(m,k)=>TT_MAP[k]); }
   if(TT_C.size>4000) TT_C.clear(); TT_C.set(t,r); return r; }
 function wrapText(t,maxW,font){t=tt(t);g.font=font;const words=t.split(' ');const lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w;if(g.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;}if(l)lines.push(l);return lines;}
 const VOFF={};
@@ -179,7 +189,7 @@ function syncMods(e){ if(!e.shiftKey && (downCodes.has('ShiftLeft')||downCodes.h
 addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k=KEYMAP[e.code]; if(!k) return; e.preventDefault(); downCodes.add(e.code); syncMods(e); if(!keys[k] && !e.repeat) pressed[k]=true; keys[k]=true; Sfx.unlock();});
 addEventListener('keyup',e=>{ downCodes.delete(e.code); syncMods(e); const k=KEYMAP[e.code]; if(!k) return; let held=false; for(const c of downCodes) if(KEYMAP[c]===k) held=true; if(!held) keys[k]=false;});
 // si la ventana pierde el foco (captura de pantalla, cambio de pestaña) se sueltan todas las teclas: así ninguna se queda pegada
-function releaseAll(){ downCodes.clear(); for(const k in keys) keys[k]=false; }
+function releaseAll(){ downCodes.clear(); for(const k in keys) if(!(typeof TB_HELD!=='undefined' && TB_HELD.has(k))) keys[k]=false; }   /* lo que sujeta un dedo en la pantalla no se suelta */
 addEventListener('blur',releaseAll); addEventListener('focus',releaseAll); addEventListener('pageshow',releaseAll); document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // mando (Gamepad API, disposición estándar)
 const PADMAP={0:'jump',1:'roll',2:'spin',3:'act',4:'album',5:'fire',6:'bag',7:'roll',8:'album',9:'pause',12:'up',13:'down',14:'left',15:'right'};
@@ -195,22 +205,29 @@ if(isTouch) document.getElementById('touch').style.display='block';
 setInterval(()=>{ const e=document.getElementById('tp'); if(e) e.style.display=(isTouch&&save.up&&save.up.run)?'':'none'; },800);
 /* Táctil: los botones solo salen mientras se juega; en menús y ventanas se toca la pantalla. La fila pequeña va en el hueco libre del marcador. */
 let TOUCH_UI=false;
+const STICK={id:null,x:0,y:0,hx:0,hy:0,R:70,dx:0,dy:0};   /* joystick táctil: dedo que lo lleva, centro de la base, radio y desvío de la bola */
+function stickDraw(){ const b=document.getElementById('stick'), k=document.getElementById('knob'); if(!b||!k) return; const R=STICK.R; b.style.width=b.style.height=(2*R)+'px'; b.style.left=(STICK.x-R)+'px'; b.style.top=(STICK.y-R)+'px'; k.style.transform='translate('+STICK.dx+'px,'+STICK.dy+'px)'; k.style.background=STICK.id===null?'#ffffff66':'#ffffffaa'; }
 function touchLayout(){ if(!isTouch) return; const T=document.getElementById('touch'); if(!T) return; const sc=(typeof scene!=='undefined')?scene:'';
   const mode=['play','ride','mina','mercado','sala'].includes(sc)?'':(sc==='puzzle'?'nav':'off'); T.className=mode; TOUCH_UI=(mode==='');
   const r=cv.getBoundingClientRect(), k=r.width/W, sz=Math.max(36,Math.min(56,48*k)), gap=Math.max(6,8*k), x0=r.left+Math.max(8,18*k), y0=r.top+92*k;   /* bajo los corazones, a la izquierda: ahí no tapan ni el marcador ni la rama de progreso */
   const bar=r.left, side=bar>=sz+12;   /* con franjas a los lados (móvil), los botones pequeños van en ellas y no tapan nada del juego */
   const put=(id,x,y,show)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=x+'px'; e.style.top=y+'px'; e.style.display=show?'':'none'; };
-  const inGame=(sc==='play'||sc==='mercado');
+  const inGame=(sc==='play'||sc==='mercado'||sc==='sala');
   if(side){ const xl=(bar-sz)/2, xr=r.right+(bar-sz)/2, y1=Math.max(8,r.top+8);
-    put('tz',xl,y1,true); put('tg',xl,y1+(sz+gap),inGame); put('tm',xl,y1+2*(sz+gap),inGame);
-    put('tn',xl,y1+3*(sz+gap),true); put('tv',xl,y1+4*(sz+gap),true); }
+    /* botoncitos arriba a la izquierda sin tocar el joystick (Jero, 24/12): de dos en dos si la franja da para ello; si no, en columna y música y sonido pasan a la franja derecha, bajo el de pantalla completa */
+    const Sj=Math.max(58,Math.min(96,innerHeight*0.205)), stTop=innerHeight-Math.max(8,innerHeight*0.026)-2*Sj*0.98-6, two=bar>=2*sz+gap+12, st=sz+gap;
+    if(two){ const xa=(bar-2*sz-gap)/2, xb=xa+sz+gap; put('tz',xa,y1,true); put('tg',xb,y1,inGame); put('tm',xa,y1+st,inGame); put('tn',xb,y1+st,true); put('tv',xa,y1+2*st,true); }
+    else { put('tz',xl,y1,true); put('tg',xl,y1+st,inGame); put('tm',xl,y1+2*st,inGame);
+      if(mode==='' && y1+5*st>stTop){ put('tn',xr,y1+52,true); put('tv',xr,y1+52+st,true); } else { put('tn',xl,y1+3*st,true); put('tv',xl,y1+4*st,true); } } }
   else { ['tz','tg','tm','tn','tv'].forEach((id,i)=>put(id,x0+i*(sz+gap),y0,(id==='tz'||id==='tn'||id==='tv')||inGame)); }
-  /* acciones: con franja a la derecha van en columna DENTRO de la franja (saltar abajo), sin tapar el juego */
-  { const ids=['tj','tf','ts','tk','ta'], col=side && bar>=58, top=Math.max(8,r.top+8)+52, m=Math.max(8,innerHeight*0.026), g=6;
-    const s=col?Math.min(bar-12,(innerHeight-top-m-4*g)/5.18):0; let y=innerHeight-m;
-    ids.forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style;
-      if(!col||s<34){ st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; return; }
-      const w=i?s:s*1.18; y-=w; st.width=st.height=w+'px'; st.left=(r.right+(bar-w)/2)+'px'; st.top=y+'px'; st.right=st.bottom='auto'; st.fontSize=(s*0.3)+'px'; y-=g; }); }
+  /* MANDO (Jero, 24/12): jugando, joystick a la izquierda y botones grandes en rombo a la derecha, como un mando: saltar abajo, fuego a la derecha, rodar a la izquierda y giro arriba. OK encima. */
+  T.classList.toggle('joy',mode==='');
+  if(mode===''){ const S=Math.max(58,Math.min(96,innerHeight*0.205)), d=S*0.74, m=Math.max(8,innerHeight*0.026), cx=innerWidth-m-S/2-d, cy=innerHeight-m-S/2-d;
+    const at=(id,x,y,w)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style; st.width=st.height=w+'px'; st.left=(x-w/2)+'px'; st.top=(y-w/2)+'px'; st.right=st.bottom='auto'; st.fontSize=(w*(e.classList.contains('pad')?0.52:0.34))+'px'; };
+    at('tj',cx,cy+d,S);
+    at('tf',cx+d,cy,S); at('tk',cx-d,cy,S); at('ts',cx,cy-d,S); at('ta',cx+d*1.05,cy-d*1.78,S*0.72); at('tp',cx-d*1.05,cy-d*1.78,S*0.72);
+    STICK.R=S*0.98; STICK.hx=m+STICK.R+6; STICK.hy=innerHeight-m-STICK.R-6; if(STICK.id===null){ STICK.x=STICK.hx; STICK.y=STICK.hy; } stickDraw(); }
+  else { ['tj','tf','ts','tk','ta','tp'].forEach(id=>{ const e=document.getElementById(id); if(e){ const st=e.style; st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; } }); }
   const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
 setInterval(touchLayout,300);
 document.querySelectorAll('.tb').forEach(b=>{
@@ -222,10 +239,33 @@ document.querySelectorAll('.tb').forEach(b=>{
 });
 /* Varios dedos a la vez (caminar y saltar): en cada cambio se mira qué botón hay bajo CADA dedo. También vale deslizar el dedo de un botón a otro. */
 const TB_TOUCH=('ontouchstart' in window);
-if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')];
-  const sync=e=>{ const act=new Set(); for(const t of e.touches){ const el=document.elementFromPoint(t.clientX,t.clientY), b=el&&el.closest?el.closest('.tb'):null; if(b) act.add(b); }
-    for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; keys[k]=true; b.classList.add('on'); Sfx.unlock(); } } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
-    const tg=e.target; if(tg && tg.closest && tg.closest('.tb') && e.cancelable) e.preventDefault(); };
+const TB_HELD=new Set();   /* teclas que un dedo mantiene ahora mismo: releaseAll no las suelta */
+if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')], OWN=new Map();   /* OWN: qué botón lleva cada dedo (por su identificador) */
+  /* Botón bajo un punto: el que lo contiene o, si cae en un hueco, el más cercano dentro de un margen generoso. Los pulgares se mueven al apretar con el otro: no se pierde la pulsación. */
+  const pick=(x,y,slack)=>{ let best=null, bd=1e9; for(const b of TBS){ const r=b.getBoundingClientRect(); if(!r.width) continue; const cx=r.left+r.width/2, cy=r.top+r.height/2, d=Math.hypot(x-cx,y-cy)-r.width/2; if(d<bd){ bd=d; best=b; } } return bd<=slack?best:null; };
+  const JK=['left','right','up','down']; let joyWas=false;
+  const sync=e=>{ const seen=new Set(); let onBtn=false; const joy=document.getElementById('touch').classList.contains('joy'); let st=null;
+    if(!joy && STICK.id!==null) STICK.id=null;
+    for(const t of e.touches){ const id=t.identifier; seen.add(id);
+      if(joy && STICK.id===id){ st=t; onBtn=true; continue; }
+      const had=OWN.get(id);
+      if(had===undefined){ let b=pick(t.clientX,t.clientY,joy?4:22);
+        /* dedo nuevo en la zona izquierda de abajo (y no sobre un botón): coge el joystick, que se centra donde cae el pulgar si queda lejos de su sitio */
+        if(!b && joy && STICK.id===null && t.clientX<innerWidth*0.42 && t.clientY>innerHeight*0.30){ STICK.id=id; const R=STICK.R; if(Math.hypot(t.clientX-STICK.hx,t.clientY-STICK.hy)>R*0.75){ STICK.x=clamp(t.clientX,R+4,innerWidth*0.42); STICK.y=clamp(t.clientY,R+4,innerHeight-R-4); } else { STICK.x=STICK.hx; STICK.y=STICK.hy; } st=t; onBtn=true; OWN.set(id,null); continue; }
+        if(!b && joy) b=pick(t.clientX,t.clientY,26);
+        OWN.set(id,b||null); }
+      else if(had){ const b=pick(t.clientX,t.clientY,0); if(b && b!==had) OWN.set(id,b); }              /* deslizar a otro botón lo cambia; salirse a un hueco NO lo suelta */
+      if(OWN.get(id)) onBtn=true; }
+    for(const id of [...OWN.keys()]) if(!seen.has(id)) OWN.delete(id);
+    if(STICK.id!==null && !st){ STICK.id=null; STICK.x=STICK.hx; STICK.y=STICK.hy; }
+    const act=new Set([...OWN.values()].filter(Boolean)); TB_HELD.clear();
+    for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ TB_HELD.add(k); if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; b.classList.add('on'); Sfx.unlock(); } keys[k]=true; } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
+    /* joystick: izquierda y derecha con poco recorrido; arriba y abajo solo empujando claramente en vertical (para no entrar en puertas ni agacharse sin querer) */
+    if(st){ const R=STICK.R; let dx=st.clientX-STICK.x, dy=st.clientY-STICK.y; const mg=Math.hypot(dx,dy); if(mg>R){ const k=(mg-R)/mg; STICK.x=clamp(STICK.x+dx*k,R*0.5,innerWidth*0.55); STICK.y=clamp(STICK.y+dy*k,R*0.5,innerHeight-R*0.5); dx=st.clientX-STICK.x; dy=st.clientY-STICK.y; const m2=Math.hypot(dx,dy); if(m2>R){ dx*=R/m2; dy*=R/m2; } } STICK.dx=dx; STICK.dy=dy; const on={left:false,right:false,up:false,down:false};
+      const m3=Math.hypot(dx,dy); if(m3>Math.max(7,R*0.11)){ const nx=dx/m3, ny=dy/m3; if(nx<-0.3) on.left=true; if(nx>0.3) on.right=true; if(ny<-0.8 && m3>R*0.4) on.up=true; if(ny>0.8 && m3>R*0.4) on.down=true; }
+      for(const k of JK){ if(on[k]){ TB_HELD.add(k); if(!keys[k]) pressed[k]=true; keys[k]=true; } else if(!act.has(TBS.find(b=>b.dataset.k===k))) keys[k]=false; } joyWas=true; Sfx.unlock(); stickDraw(); }
+    else if(joyWas){ joyWas=false; STICK.dx=STICK.dy=0; for(const k of JK) if(!TB_HELD.has(k)) keys[k]=false; stickDraw(); }
+    const tg=e.target; if(e.cancelable && (onBtn || (tg && tg.closest && tg.closest('.tb')))) e.preventDefault(); };
   for(const t of ['touchstart','touchmove','touchend','touchcancel']) document.addEventListener(t,sync,{passive:false,capture:true}); }
 // clics en el lienzo (menús y preguntas)
 let click = null;
@@ -413,7 +453,7 @@ function makeForest(){
   const sign=(x,txt,y=G)=>lv.signs.push({x,y,txt});
 
   // --- Tramo 1: aprender a saltar (0 - 1500)
-  gnd(-400,1300); sign(260,isTouch?'◀ ▶ para moverte · ⤒ para saltar':'← → para moverte · ESPACIO para saltar');
+  gnd(-400,1300); sign(260,isTouch?'Joystick para moverte · ✕ para saltar':'← → para moverte · ESPACIO para saltar');
   gemRow(420,G-40,5); plat(700,G-130,180); gemRow(720,G-170,4);
   gnd(1000,600); enemy('bud',1150,G-40); gemRow(1060,G-120,4,46,40);
   chest(1420,G,'q1'); sign(1300,'Los cofres guardan cartas para tu álbum');
@@ -1408,8 +1448,8 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
   if(p.near){ hint(x+p.w/2,y-60,p.open?(isTouch?'▲ u OK para entrar':'↑ o tecla E para entrar'):'Cerrado: falta el orbe anterior'); } }
 function atajosOn(){ return !!(save.ended || window.NILO_PRUEBA); }
 function hintBubble(x,y){ g.fillStyle=C.cream; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); text('!',x,y+1,20,C.danger,'center',FONT_T); }
-const TOUCH_KEYS={E:'OK',C:'🔥',F:'🔥',G:'Toca',X:'🌀',R:'⟳',ESC:'☰',ESPACIO:'⤒','↑':'▲','↓':'▼','←':'◀','→':'▶'};
-function hint(x,y,t){ if(isTouch) t=String(t).replace(/(^|\s{2,})(ESPACIO|ESC|[ECFGXR↑↓←→])(?=\s+·)/g,(m,a,k)=>a+TOUCH_KEYS[k]);   /* en táctil, el nombre del botón de pantalla en vez de la tecla */
+const TOUCH_KEYS={E:'OK',C:'○',F:'○',G:'Toca',X:'△',R:'□',Q:'▤',ESC:'☰',ESPACIO:'✕','↑':'▲','↓':'▼','←':'◀','→':'▶'};
+function hint(x,y,t){ if(isTouch) t=String(t).replace(/(^|\s{2,})(ESPACIO|ESC|[ECFGXRQ↑↓←→])(?=\s+·)/g,(m,a,k)=>a+TOUCH_KEYS[k]);   /* en táctil, el nombre del botón de pantalla en vez de la tecla */
   g.font=`800 16px ${FONT_B}`; const tw=g.measureText(t).width+26; x=clamp(x,tw/2+10,W-tw/2-10); y=clamp(y,26,H-26); g.fillStyle=C.ink; rr(x-tw/2,y-16,tw,32,16); g.fill(); text(t,x,y,16,C.cream,'center'); }
 
 function drawBoss(){
@@ -1783,31 +1823,32 @@ function updateAlbum(){
 }
 // ---------------- manual de controles ----------------
 let ctrlFrom='play', ctrlTab=0;
-const CTRL_TABS=['Teclado','Mando','Móvil'];
+const CTRL_TABS=['Ordenador','Móvil'];   /* sin pestaña de mando (Jero, 24/12): columna 0 = teclado, columna 2 = móvil */
+const ctrlCol=()=>ctrlTab?2:0;
 const CTRL_ROWS=[
- ['Moverse',            ['←','→','~o','A','D'],            ['~Cruceta o palanca izquierda'],      ['◀','▶']],
- ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['⤒']],
- ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','⤒']],
- ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['⤒','~en el aire']],
- ['Carrera (forja)',    ['~Dos veces','←','~o','→'],       ['~Dos veces','←','~o','→'],           ['»','~con','◀','▶']],
- ['Salto de pared',['ESPACIO','~al tocar la pared'], ['@x','~pegado a la pared'],           ['⤒','~en la pared']],
- ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
- ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['🌀']],
- ['Agacharse y gatear', ['↓','~y camina'],                 ['~Cruceta','↓','~y camina'],          ['▼','~y camina']],
- ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
- ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['⤒','⤒','~y','▼']],
- ['Jabalí y vagoneta: acelerar', ['↑','~o','W'],             ['~Cruceta','↑'],                      ['▲']],
- ['Puertas y arcos',    ['↑','~o','E'],                    ['~Cruceta','↑','~o','@t'],            ['▲','~o','OK']],
- ['Jabalí: frenar',     ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
+ ['Moverse',            ['←','→','~o','A','D'],            ['~Cruceta o palanca izquierda'],      ['~Joystick']],
+ ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['@x']],
+ ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','@x']],
+ ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['@x','~en el aire']],
+ ['Carrera (forja)',    ['~Dos veces','←','~o','→'],       ['~Dos veces','←','~o','→'],           ['»','~y joystick']],
+ ['Salto de pared',['ESPACIO','~al tocar la pared'], ['@x','~pegado a la pared'],           ['@x','~en la pared']],
+ ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['@s']],
+ ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['@t']],
+ ['Agacharse y gatear', ['↓','~y camina'],                 ['~Cruceta','↓','~y camina'],          ['~Joystick','▼','~y camina']],
+ ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['~Joystick','▼','~en el aire']],
+ ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['@x','@x','~y joystick','▼']],
+ ['Jabalí y vagoneta: acelerar', ['↑','~o','W'],             ['~Cruceta','↑'],                      ['~Joystick','▲']],
+ ['Puertas y arcos',    ['↑','~o','E'],                    ['~Cruceta','↑','~o','@t'],            ['~Joystick','▲','~o','OK']],
+ ['Jabalí: frenar',     ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['~Joystick','▼']],
  ['Hablar y entrar',    ['E','~o','ENTER'],                ['@t'],                                ['OK']],
- ['Fuego · Reto y mapas',['F','~o','C','~mantén: carga'],     ['R1','~mantén: carga'],               ['🔥','~mantén: carga']],
+ ['Fuego · Reto y mapas',['F','~o','C','~mantén: carga'],     ['R1','~mantén: carga'],               ['@o','~mantén: carga']],
  ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
  ['Pausa · Cerrar ventana',['ESC','~·','X'],                           ['OPTIONS'],                           ['☰','~·','~toca Cerrar ✕']],
 ];
 const PAD_BTN=[['t',0.76,0.226],['s',0.69,0.33],['o',0.828,0.33],['x',0.76,0.434]];
-function openControls(from){ ctrlFrom=from; ctrlTab = padSeen?1:(isTouch?2:0); scene='controls'; Sfx.play('select'); }
-function updateControls(){ if(pressed.spin){ scene=ctrlFrom; Sfx.play('select'); return; } if(pressed.left){ ctrlTab=(ctrlTab+2)%3; Sfx.play('select'); } if(pressed.right){ ctrlTab=(ctrlTab+1)%3; Sfx.play('select'); }
-  if(click){ for(let i=0;i<3;i++) if(hit(60+i*176,96,164,50)){ ctrlTab=i; Sfx.play('select'); return; } if(hit(1100,10,160,50)){ scene=ctrlFrom; Sfx.play('select'); } return; }
+function openControls(from){ ctrlFrom=from; ctrlTab = isTouch?1:0; scene='controls'; Sfx.play('select'); }
+function updateControls(){ if(pressed.spin){ scene=ctrlFrom; Sfx.play('select'); return; } if(pressed.left||pressed.right){ ctrlTab=ctrlTab?0:1; Sfx.play('select'); }
+  if(click){ for(let i=0;i<2;i++) if(hit(60+i*254,96,246,50)){ ctrlTab=i; Sfx.play('select'); return; } if(hit(1100,10,160,50)){ scene=ctrlFrom; Sfx.play('select'); } return; }
   if(pressed.pause||pressed.act||pressed.jump||pressed.album){ scene=ctrlFrom; Sfx.play('select'); } }
 function padSym(x,y,k){ const col={x:'#3F7BE0',o:'#E5484D',s:'#C652B5',t:'#1E9E6A'}[k]; g.fillStyle='#b9a98a'; g.beginPath(); g.arc(x,y+1.5,14,0,7); g.fill(); g.fillStyle='#FFF6DE'; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=col; g.lineWidth=3.2; g.lineJoin='round'; g.beginPath();
   if(k==='x'){ g.moveTo(x-5,y-5); g.lineTo(x+5,y+5); g.moveTo(x+5,y-5); g.lineTo(x-5,y+5); } else if(k==='o'){ g.arc(x,y,6,0,7); } else if(k==='s'){ g.rect(x-5.5,y-5.5,11,11); } else { g.moveTo(x,y-7); g.lineTo(x+6.5,y+5); g.lineTo(x-6.5,y+5); g.closePath(); } g.stroke(); }
@@ -1818,15 +1859,15 @@ function drawControls(){
   g.fillStyle='#120f33'; g.fillRect(0,0,W,H); if(ok(IMG.cover)){ g.globalAlpha=0.2; g.drawImage(IMG.cover,0,0,W,H); g.globalAlpha=1; }
   outlined('Cómo se juega',W/2,40,40,C.sun,C.ink,'center',7);
   g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
-  CTRL_TABS.forEach((t,i)=>{ const x=60+i*176, sel=i===ctrlTab; g.fillStyle=sel?C.sun:'#3B2A55'; rr(x,96,164,50,18); g.fill(); if(!sel){ g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(x,96,164,50,18); g.stroke(); } text(t,x+82,121,21,sel?C.ink:C.cream,'center',FONT_T); });
+  CTRL_TABS.forEach((t,i)=>{ const x=60+i*254, sel=i===ctrlTab; g.fillStyle=sel?C.sun:'#3B2A55'; rr(x,96,246,50,18); g.fill(); if(!sel){ g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(x,96,246,50,18); g.stroke(); } text(t,x+123,121,21,sel?C.ink:C.cream,'center',FONT_T); });
   // dibujo del aparato
-  const im=IMG[['ctrl_keys','ctrl_pad','ctrl_phone'][ctrlTab]]; g.fillStyle='#1F1B5Ccc'; rr(60,166,500,474,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(60,166,500,474,24); g.stroke();
-  if(ok(im)){ const mw=440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); if(ctrlTab===1){ for(const [k,fx,fy] of PAD_BTN) padSym(ix+fx*w,iy+fy*h,k); } }
-  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta los botones salen en pantalla mientras juegas. En los menús, toca directamente lo que quieras. Juega en horizontal.'][ctrlTab];
+  const im=IMG[['ctrl_keys','ctrl_pad','ctrl_phone'][ctrlCol()]]; g.fillStyle='#1F1B5Ccc'; rr(60,166,500,474,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(60,166,500,474,24); g.stroke();
+  if(ok(im)){ const mw=ctrlTab===1?476:440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); }
+  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil, joystick a la izquierda y cuatro botones a la derecha: ✕ saltar, ○ fuego, □ rodar y △ giro. En los menús, toca lo que quieras. Juega en horizontal.'][ctrlCol()];
   wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
   // tabla de acciones
   const px=590, py=92, pw=630, rh=30; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
-  CTRL_ROWS.forEach((r,i)=>{ const y=py+12+i*rh+rh/2; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(px+10,y-rh/2+2,pw-20,rh-4,10); g.fill(); } text(r[0],px+26,y,17,C.cream,'left',FONT_T); ctrlTokens(r[1+ctrlTab],px+268,y); });
+  CTRL_ROWS.forEach((r,i)=>{ const y=py+12+i*rh+rh/2; if(i%2===0){ g.fillStyle='#ffffff0d'; rr(px+10,y-rh/2+2,pw-20,rh-4,10); g.fill(); } text(r[0],px+26,y,17,C.cream,'left',FONT_T); ctrlTokens(r[1+ctrlCol()],px+268,y); });
   text(isTouch?'Toca una pestaña para cambiar · Toca "Cerrar ✕" para volver':'← → o toca una pestaña para cambiar · ENTER para cerrar',isTouch?310:W/2,H-18,15,'#ffffffaa','center');
 }
 let storyFrom='play';
@@ -1867,7 +1908,7 @@ function drawStory(){
   if(ok(IMG.ui_book)) g.drawImage(IMG.ui_book,BK.x,BK.y,BK.w,BK.h);
   outlined(storyPage?`Manual de ideas · ${storyPage} de ${TEMAS.length}`:'La historia de Nilo',W/2,30,36,C.sun,C.ink,'center',7);
   g.fillStyle=C.ink; rr(1100,10,160,50,20); g.fill(); g.strokeStyle=C.cream; g.lineWidth=3; rr(1100,10,160,50,20); g.stroke(); text('Cerrar  ✕',1180,35,19,C.cream,'center',FONT_T);
-  drawPlank(20,H-62,226,50); outlined('▶  Ver la intro  (V)',133,H-37,17,'#FFF6DE','#3B2416','center',5); if(save.ended){ drawPlank(254,H-62,200,50); outlined('▶  Ver el final',354,H-37,17,'#FFF6DE','#3B2416','center',5); }
+  drawPlank(20,H-62,226,50); outlined('▶  Ver la intro'+(isTouch?'':'  (V)')+'',133,H-37,17,'#FFF6DE','#3B2416','center',5); if(save.ended){ drawPlank(254,H-62,200,50); outlined('▶  Ver el final',354,H-37,17,'#FFF6DE','#3B2416','center',5); }
   if(typeof albumFlip!=='undefined' && albumFlip){ const half=albumFlip.t<0.5; if(half){ drawAlbumFlip(); storyNav(); return; } }
   if(storyPage>0){ drawTema(storyPage-1); if(typeof drawAlbumFlip==='function') drawAlbumFlip(); storyNav(); return; }
   const ink='#3B2414'; let y=BKL.y+30; const lx=BKL.x+22, lw=BKL.w-34;
@@ -1957,7 +1998,7 @@ function pauseHover(){ if(typeof CUR==='undefined' || !CUR.mouse || !CUR.vis) re
   for(const [x,y,w,h,r] of zs) if(CUR.x>=x&&CUR.x<=x+w&&CUR.y>=y&&CUR.y<=y+h){ g.save(); g.fillStyle='#ffffff38'; rr(x,y,w,h,r); g.fill(); g.strokeStyle='#FFFFFF'; g.lineWidth=3; rr(x-3,y-3,w+6,h+6,r+3); g.stroke(); g.restore(); } }
 function pauseBtns(){ const b=[{t:'Seguir jugando',act:()=>{ scene='play'; }},{t:'Controles',act:()=>openControls('pause')},{t:'La historia',act:()=>openStory('pause')},{t:'Manual de ideas',act:()=>openStory('pause',1)},{t:'Clasificación',act:()=>openRank('pause')}]; if(L && L.id==='hub') b.push({t:'Repetir el tutorial',act:()=>startTutorial()}); if(L && L.id!=='hub') b.push({t:'Volver a la plaza',act:()=>{ bankRun(); startLevel('hub'); }}); b.push({t:'Menú principal',act:()=>{ bankRun(); if(L && L.id!=='hub') startLevel('hub'); tTitle=0; scene='title'; }}); if((save.ended||window.NILO_PRUEBA) && L && L.id==='hub'){ b.splice(b.length-1,0,{t:'Mi recompensa',act:()=>openReward('pause')}); b.splice(b.length-1,0,{t:'Mapa de secretos',act:()=>openSmap('pause')}); } const st=b.length>8?50:(b.length>6?60:68); b.forEach((x,i)=>{ x.y=(b.length>6?222:238)+i*st; x.h=b.length>8?44:56; }); return b; }
 function drawPause(){ g.fillStyle='#120f33dd'; g.fillRect(0,0,W,H); outlined('Pausa',W/2,96,64,C.sun,C.ink);
-  text('¿No recuerdas los botones? Entra en "Controles": teclado, mando y móvil.',W/2,178,19,C.cream,'center');
+  text('¿No recuerdas los botones? Entra en "Controles": ordenador y móvil.',W/2,178,19,C.cream,'center');
   pauseBtns().forEach((b,i)=>{ const sel=i===pauseSel; g.fillStyle=sel?C.sun:C.cream; const bh=b.h||56; rr(470,b.y,340,bh,18); g.fill(); if(sel){ g.strokeStyle=C.ink; g.lineWidth=4; rr(470,b.y,340,bh,18); g.stroke(); } text(b.t,640,b.y+bh/2,bh<50?20:23,C.ink,'center',FONT_T); });
   drawDiff();
   text('↑ ↓ para elegir · ENTER para aceptar · ESC para seguir',W/2,H-22,15,'#ffffffaa','center'); }

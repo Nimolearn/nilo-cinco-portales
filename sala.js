@@ -108,8 +108,8 @@ function drawHall(){ const s=sala, bg=IMG.sala_bg; if(ok(bg)){ g.drawImage(bg,-c
     if(s.door>=1){ g.save(); g.globalCompositeOperation='lighter'; for(let i=0;i<7;i++){ const a=-1.2+i*0.4+Math.sin(gt*0.8+i)*0.06; const gr=g.createLinearGradient(x,y+dh*0.6,x+Math.sin(a)*520,y+dh*0.6+Math.cos(a)*520); gr.addColorStop(0,'rgba(255,233,166,0.20)'); gr.addColorStop(1,'rgba(255,233,166,0)'); g.fillStyle=gr; g.beginPath(); g.moveTo(x-40,y+dh*0.55); g.lineTo(x+40,y+dh*0.55); g.lineTo(x+Math.sin(a)*560+90,y+dh*0.6+Math.cos(a)*560); g.lineTo(x+Math.sin(a)*560-90,y+dh*0.6+Math.cos(a)*560); g.fill(); } g.restore(); }
     if(ok(im)) g.drawImage(im,x-dw/2+sk,y,dw,dh); else { g.fillStyle='#6b4a2b'; g.fillRect(x-150,y+80,300,dh-80); }
     SALA_SOCK.forEach((p,i)=>{ const on=salaAwake(i); if(on) salaOrb(x-dw/2+p[0]*dw+sk,y+p[1]*dh,dw*0.036,SALA_COLS[i],true); });
-    if(s.atDoor && s.door>=1){ const lab=salaCanFly() && !isTouch;   /* con etiqueta de teclas no hay flecha suelta, y la etiqueta va bajo la fila de orbes para no pisarla */
-      if(lab) hint(x,y-14,'↑ subir por las nubes  ·  E volar directo al castillo'+(save.ended?'  ·  Q modo espejo'+((save.mirror&&save.mirror.castillo)?' ✓':''):''));
+    if(s.atDoor && s.door>=1){ const lab=salaCanFly();   /* con etiqueta de teclas no hay flecha suelta, y la etiqueta va bajo la fila de orbes para no pisarla */
+      if(lab) hint(x,y-14,(isTouch?'▲ subir por las nubes  ·  OK volar directo al castillo':'↑ subir por las nubes  ·  E volar directo al castillo')+(save.ended?(isTouch?'  ·  ▤ modo espejo':'  ·  Q modo espejo')+((save.mirror&&save.mirror.castillo)?' ✓':''):''));
       else { const pu=1+Math.sin(gt*8)*0.08; g.fillStyle='#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(x-22*pu,y-52-22*pu+40,44*pu,44*pu,10); g.fill(); g.stroke(); text(isTouch?'▲':'↑',x,y-11,24,'#1F1B5C','center',FONT_T); } } }
   // guardianes
   s.g.forEach((k,i)=>{ const x=SALA_GX[i]-cam.x; if(x<-260||x>W+260) return; const col=SALA_COLS[i], on=k.st===2;
