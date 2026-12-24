@@ -270,7 +270,7 @@ if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')], OWN=new Map();   
 // clics en el lienzo (menús y preguntas)
 let click = null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());   /* el botón derecho no abre el menú del navegador ni cuenta como clic */
-cv.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse' && e.button!==0) return; const r=cv.getBoundingClientRect(); click={x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; Sfx.unlock();});
+cv.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse' && e.button!==0){ if(e.button===2){ pressed.pause=true; Sfx.unlock(); } return; }   /* clic derecho = pausa (Jero, 24/12) */ const r=cv.getBoundingClientRect(); click={x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; Sfx.unlock();});
 let ptr=null; cv.addEventListener('pointermove',e=>{ const r=cv.getBoundingClientRect(); ptr={x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height, moved:true}; });
 function hit(x,y,w,h){return click && click.x>=x && click.x<=x+w && click.y>=y && click.y<=y+h;}
 
@@ -1854,6 +1854,7 @@ const CTRL_ROWS=[
  ['Fuego · Reto y mapas',['F','~o','C','~mantén: carga'],     ['R1','~mantén: carga'],               ['@o','~mantén: carga']],
  ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
  ['Pausa · Cerrar ventana',['ESC','~·','X'],                           ['OPTIONS'],                           ['☰','~·','~toca Cerrar ✕']],
+ ['Ratón',              ['~Clic izquierdo: elegir','~·','~Derecho: pausa'], ['~Clic izquierdo: elegir'],       ['~Toca con el dedo para elegir']],
 ];
 const PAD_BTN=[['t',0.76,0.226],['s',0.69,0.33],['o',0.828,0.33],['x',0.76,0.434]];
 function openControls(from){ ctrlFrom=from; ctrlTab = isTouch?1:0; scene='controls'; Sfx.play('select'); }
