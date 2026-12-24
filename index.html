@@ -32,6 +32,7 @@
   /* joystick (móvil, jugando): base y bola; con él no se ven las flechas */
   #stick{position:absolute;display:none;border-radius:50%;background:#ffffff1c;border:3px solid #ffffff66;box-sizing:border-box;pointer-events:none}
   #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#ffffff66;border:3px solid #ffffffcc;box-sizing:border-box}
+  .tb.pad{font-family:system-ui,sans-serif;font-weight:900;line-height:1;text-shadow:0 2px 3px #0009} #tj{color:#8FB8FF} #tf{color:#FF8A8E} #tk{color:#F0A6E6} #ts{color:#7FE3B4} .tb.pad:after{content:attr(data-i);position:absolute;right:8%;bottom:6%;font-size:42%;opacity:.95}
   #touch.joy #stick{display:block} #touch.joy #tl,#touch.joy #tr,#touch.joy #tu,#touch.joy #td{display:none !important}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
@@ -46,8 +47,8 @@
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div class="tb nv" id="tl" data-k="left">◀</div><div class="tb nv" id="tr" data-k="right">▶</div><div class="tb nv" id="tu" data-k="up">▲</div>
-  <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb nv" id="td" data-k="down">▼</div>
-  <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
+  <div class="tb pad" id="tj" data-k="jump" data-i="⤒">✕</div><div class="tb pad" id="tk" data-k="roll" data-i="⟳">□</div><div class="tb pad" id="ts" data-k="spin" data-i="🌀">△</div><div class="tb nv" id="td" data-k="down">▼</div>
+  <div class="tb pad" id="tf" data-k="fire" data-i="🔥">○</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
 </div>
 <div id="rot"><div class="ph"></div><div>Gira el móvil para jugar</div><small>Nilo y los Cinco Portales se juega en horizontal, a pantalla completa.</small><button id="rotBtn" type="button">Girar y pantalla completa</button></div>
 <script>
@@ -99,10 +100,14 @@ const ov = (a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 /* En táctil no hay teclado: los textos que nombran una tecla nombran el botón de pantalla. */
-const TT_ON=('ontouchstart' in window)||navigator.maxTouchPoints>0, TT_MAP={E:'OK',C:'🔥',F:'🔥',X:'🌀',R:'⟳',G:'G',B:'🎒',Q:'▤',H:'▤'}, TT_C=new Map();
+const TT_ON=('ontouchstart' in window)||navigator.maxTouchPoints>0, TT_C=new Map();
+/* Mando del móvil (Jero, 24/12): ✕ saltar, ○ fuego, □ rodar, △ giro, OK acción; ▤ álbum, 🎒 mochila y ☰ menú son los botoncitos de arriba. En PC no cambia nada. */
+const TT_MAP={E:'OK',ENTER:'OK',C:'○',F:'○',X:'△',R:'□',ESPACIO:'✕',ESC:'☰',B:'🎒',Q:'▤',M:'♪',N:'🔊',G:'G',H:'▤'};
 function tt(t){ if(!TT_ON || typeof t!=='string' || t.length<3) return t; let r=TT_C.get(t); if(r!==undefined) return r;
-  r=t.replace(/↑ o tecla E/g,'▲ u OK').replace(/[Tt]ecla G/g,'toca la etiqueta').replace(/\b([Tt])ecla ([ECFXRBQH])\b/g,(m,c,k)=>(c==='T'?'Botón ':'botón ')+TT_MAP[k]).replace(/\bpulsa X\b/g,'pulsa 🌀').replace(/\bESPACIO\b/g,'⤒').replace(/\bESC\b/g,'☰');
-  if(r.startsWith('Teclas:')) r='Botones:'+r.slice(7).replace(/(^|· | )([ECBQ])(?= [a-záéíóú])/g,(m,p,k)=>p+TT_MAP[k]);
+  if(/Code Builder|teclado/.test(t)) r=t;   /* preguntas sobre teclas de otros programas: no se tocan */
+  else { r=t.replace(/↑ o tecla E/g,'▲ u OK').replace(/[Tt]ecla G/g,'toca la etiqueta').replace(/G(?=\s+·\s+Mundo espejo)/g,'Toca').replace(/X o ESC/g,'ESC').replace(/con la R\b/g,'con el □').replace(/[Cc]on las flechas/g,'con el joystick').replace(/^Flechas:/,'Joystick:').replace(/← →(?= para moverte)/,'Joystick').replace(/Clic o ENTER/g,'Toca').replace(/Mira las teclas/g,'Mira los botones').replace(/\b(ESPACIO|ESC|ENTER)(?=[!?]|$)/g,(m,k)=>TT_MAP[k]).replace(/^Teclas:/,'Botones:').replace(/\bla tecla (?=[ECFXRBQ]\b)/g,'el botón ').replace(/\bLa tecla (?=[ECFXRBQ]\b)/g,'El botón ').replace(/\b(el|El|del|al|un) botón ([ECFXRBQ])\b/g,(m,a,k)=>a+' botón '+TT_MAP[k])
+      .replace(/\b([Tt])ecla ([ECFXRBQH])\b/g,(m,c,k)=>(c==='T'?'Botón ':'botón ')+TT_MAP[k])
+      .replace(/(?<![\wáéíóúñÁÉÍÓÚÑ"“])(?<!\b[Ll]a )(ESPACIO|ESC|ENTER|[ECFXRBQMN])(?![\wáéíóúñÁÉÍÓÚÑ'"”])(?=\)|\s+·|\s*:|\s+o\s|\s+y\s|\s+\/|\s+\(|\s+[a-záéíóúñ¡¿]|,|\.)/g,(m,k)=>TT_MAP[k]); }
   if(TT_C.size>4000) TT_C.clear(); TT_C.set(t,r); return r; }
 function wrapText(t,maxW,font){t=tt(t);g.font=font;const words=t.split(' ');const lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w;if(g.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;}if(l)lines.push(l);return lines;}
 const VOFF={};
@@ -207,7 +212,7 @@ function touchLayout(){ if(!isTouch) return; const T=document.getElementById('to
   const r=cv.getBoundingClientRect(), k=r.width/W, sz=Math.max(36,Math.min(56,48*k)), gap=Math.max(6,8*k), x0=r.left+Math.max(8,18*k), y0=r.top+92*k;   /* bajo los corazones, a la izquierda: ahí no tapan ni el marcador ni la rama de progreso */
   const bar=r.left, side=bar>=sz+12;   /* con franjas a los lados (móvil), los botones pequeños van en ellas y no tapan nada del juego */
   const put=(id,x,y,show)=>{ const e=document.getElementById(id); if(!e) return; e.style.setProperty('--s',sz+'px'); e.style.left=x+'px'; e.style.top=y+'px'; e.style.display=show?'':'none'; };
-  const inGame=(sc==='play'||sc==='mercado');
+  const inGame=(sc==='play'||sc==='mercado'||sc==='sala');
   if(side){ const xl=(bar-sz)/2, xr=r.right+(bar-sz)/2, y1=Math.max(8,r.top+8);
     /* botoncitos arriba a la izquierda sin tocar el joystick (Jero, 24/12): de dos en dos si la franja da para ello; si no, en columna y música y sonido pasan a la franja derecha, bajo el de pantalla completa */
     const Sj=Math.max(58,Math.min(96,innerHeight*0.205)), stTop=innerHeight-Math.max(8,innerHeight*0.026)-2*Sj*0.98-6, two=bar>=2*sz+gap+12, st=sz+gap;
@@ -218,8 +223,8 @@ function touchLayout(){ if(!isTouch) return; const T=document.getElementById('to
   /* MANDO (Jero, 24/12): jugando, joystick a la izquierda y botones grandes en rombo a la derecha, como un mando: saltar abajo, fuego a la derecha, rodar a la izquierda y giro arriba. OK encima. */
   T.classList.toggle('joy',mode==='');
   if(mode===''){ const S=Math.max(58,Math.min(96,innerHeight*0.205)), d=S*0.74, m=Math.max(8,innerHeight*0.026), cx=innerWidth-m-S/2-d, cy=innerHeight-m-S/2-d;
-    const at=(id,x,y,w)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style; st.width=st.height=w+'px'; st.left=(x-w/2)+'px'; st.top=(y-w/2)+'px'; st.right=st.bottom='auto'; st.fontSize=(w*0.34)+'px'; };
-    at('tj',cx,cy+d,S); document.getElementById('tj').style.fontSize=(S*0.56)+'px';   /* la flecha de saltar, bien grande */
+    const at=(id,x,y,w)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style; st.width=st.height=w+'px'; st.left=(x-w/2)+'px'; st.top=(y-w/2)+'px'; st.right=st.bottom='auto'; st.fontSize=(w*(e.classList.contains('pad')?0.52:0.34))+'px'; };
+    at('tj',cx,cy+d,S);
     at('tf',cx+d,cy,S); at('tk',cx-d,cy,S); at('ts',cx,cy-d,S); at('ta',cx+d*1.05,cy-d*1.78,S*0.72); at('tp',cx-d*1.05,cy-d*1.78,S*0.72);
     STICK.R=S*0.98; STICK.hx=m+STICK.R+6; STICK.hy=innerHeight-m-STICK.R-6; if(STICK.id===null){ STICK.x=STICK.hx; STICK.y=STICK.hy; } stickDraw(); }
   else { ['tj','tf','ts','tk','ta','tp'].forEach(id=>{ const e=document.getElementById(id); if(e){ const st=e.style; st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; } }); }
@@ -448,7 +453,7 @@ function makeForest(){
   const sign=(x,txt,y=G)=>lv.signs.push({x,y,txt});
 
   // --- Tramo 1: aprender a saltar (0 - 1500)
-  gnd(-400,1300); sign(260,isTouch?'◀ ▶ para moverte · ⤒ para saltar':'← → para moverte · ESPACIO para saltar');
+  gnd(-400,1300); sign(260,isTouch?'Joystick para moverte · ✕ para saltar':'← → para moverte · ESPACIO para saltar');
   gemRow(420,G-40,5); plat(700,G-130,180); gemRow(720,G-170,4);
   gnd(1000,600); enemy('bud',1150,G-40); gemRow(1060,G-120,4,46,40);
   chest(1420,G,'q1'); sign(1300,'Los cofres guardan cartas para tu álbum');
@@ -1443,8 +1448,8 @@ function drawPortal(p){ const x=p.x-cam.x, y=p.y-cam.y; if(x<-200||x>W+200) retu
   if(p.near){ hint(x+p.w/2,y-60,p.open?(isTouch?'▲ u OK para entrar':'↑ o tecla E para entrar'):'Cerrado: falta el orbe anterior'); } }
 function atajosOn(){ return !!(save.ended || window.NILO_PRUEBA); }
 function hintBubble(x,y){ g.fillStyle=C.cream; g.beginPath(); g.arc(x,y,14,0,7); g.fill(); g.strokeStyle=C.ink; g.lineWidth=3; g.stroke(); text('!',x,y+1,20,C.danger,'center',FONT_T); }
-const TOUCH_KEYS={E:'OK',C:'🔥',F:'🔥',G:'Toca',X:'🌀',R:'⟳',ESC:'☰',ESPACIO:'⤒','↑':'▲','↓':'▼','←':'◀','→':'▶'};
-function hint(x,y,t){ if(isTouch) t=String(t).replace(/(^|\s{2,})(ESPACIO|ESC|[ECFGXR↑↓←→])(?=\s+·)/g,(m,a,k)=>a+TOUCH_KEYS[k]);   /* en táctil, el nombre del botón de pantalla en vez de la tecla */
+const TOUCH_KEYS={E:'OK',C:'○',F:'○',G:'Toca',X:'△',R:'□',Q:'▤',ESC:'☰',ESPACIO:'✕','↑':'▲','↓':'▼','←':'◀','→':'▶'};
+function hint(x,y,t){ if(isTouch) t=String(t).replace(/(^|\s{2,})(ESPACIO|ESC|[ECFGXRQ↑↓←→])(?=\s+·)/g,(m,a,k)=>a+TOUCH_KEYS[k]);   /* en táctil, el nombre del botón de pantalla en vez de la tecla */
   g.font=`800 16px ${FONT_B}`; const tw=g.measureText(t).width+26; x=clamp(x,tw/2+10,W-tw/2-10); y=clamp(y,26,H-26); g.fillStyle=C.ink; rr(x-tw/2,y-16,tw,32,16); g.fill(); text(t,x,y,16,C.cream,'center'); }
 
 function drawBoss(){
@@ -1820,22 +1825,22 @@ function updateAlbum(){
 let ctrlFrom='play', ctrlTab=0;
 const CTRL_TABS=['Teclado','Mando','Móvil'];
 const CTRL_ROWS=[
- ['Moverse',            ['←','→','~o','A','D'],            ['~Cruceta o palanca izquierda'],      ['◀','▶']],
- ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['⤒']],
- ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','⤒']],
- ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['⤒','~en el aire']],
- ['Carrera (forja)',    ['~Dos veces','←','~o','→'],       ['~Dos veces','←','~o','→'],           ['»','~con','◀','▶']],
- ['Salto de pared',['ESPACIO','~al tocar la pared'], ['@x','~pegado a la pared'],           ['⤒','~en la pared']],
- ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['⟳']],
- ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['🌀']],
- ['Agacharse y gatear', ['↓','~y camina'],                 ['~Cruceta','↓','~y camina'],          ['▼','~y camina']],
- ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['▼','~en el aire']],
- ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['⤒','⤒','~y','▼']],
- ['Jabalí y vagoneta: acelerar', ['↑','~o','W'],             ['~Cruceta','↑'],                      ['▲']],
- ['Puertas y arcos',    ['↑','~o','E'],                    ['~Cruceta','↑','~o','@t'],            ['▲','~o','OK']],
- ['Jabalí: frenar',     ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['▼']],
+ ['Moverse',            ['←','→','~o','A','D'],            ['~Cruceta o palanca izquierda'],      ['~Joystick']],
+ ['Saltar',             ['ESPACIO','~o','Z'],              ['@x'],                                ['@x']],
+ ['Saltar más alto',    ['~Mantén','ESPACIO'],             ['~Mantén','@x'],                      ['~Mantén','@x']],
+ ['Doble salto (forja)',['ESPACIO','~en el aire'],         ['@x','~en el aire'],                  ['@x','~en el aire']],
+ ['Carrera (forja)',    ['~Dos veces','←','~o','→'],       ['~Dos veces','←','~o','→'],           ['»','~y joystick']],
+ ['Salto de pared',['ESPACIO','~al tocar la pared'], ['@x','~pegado a la pared'],           ['@x','~en la pared']],
+ ['Rodar',              ['R','~o','K'],                ['@o','~o','R2'],                      ['@s']],
+ ['Giro (rompe cajas)', ['X'],                             ['@s'],                                ['@t']],
+ ['Agacharse y gatear', ['↓','~y camina'],                 ['~Cruceta','↓','~y camina'],          ['~Joystick','▼','~y camina']],
+ ['Culetazo',           ['↓','~en el aire'],               ['↓','~en el aire'],                   ['~Joystick','▼','~en el aire']],
+ ['Culetazo meteoro',   ['~Doble salto y','↓'],            ['@x','@x','~y','↓'],                  ['@x','@x','~y joystick','▼']],
+ ['Jabalí y vagoneta: acelerar', ['↑','~o','W'],             ['~Cruceta','↑'],                      ['~Joystick','▲']],
+ ['Puertas y arcos',    ['↑','~o','E'],                    ['~Cruceta','↑','~o','@t'],            ['~Joystick','▲','~o','OK']],
+ ['Jabalí: frenar',     ['↓','~o','S'],                    ['~Cruceta','↓'],                      ['~Joystick','▼']],
  ['Hablar y entrar',    ['E','~o','ENTER'],                ['@t'],                                ['OK']],
- ['Fuego · Reto y mapas',['F','~o','C','~mantén: carga'],     ['R1','~mantén: carga'],               ['🔥','~mantén: carga']],
+ ['Fuego · Reto y mapas',['F','~o','C','~mantén: carga'],     ['R1','~mantén: carga'],               ['@o','~mantén: carga']],
  ['Álbum · Mochila',    ['Q','~·','B'],                    ['L1','~·','L2'],                      ['▤','~·','🎒']],
  ['Pausa · Cerrar ventana',['ESC','~·','X'],                           ['OPTIONS'],                           ['☰','~·','~toca Cerrar ✕']],
 ];
@@ -1856,8 +1861,8 @@ function drawControls(){
   CTRL_TABS.forEach((t,i)=>{ const x=60+i*176, sel=i===ctrlTab; g.fillStyle=sel?C.sun:'#3B2A55'; rr(x,96,164,50,18); g.fill(); if(!sel){ g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(x,96,164,50,18); g.stroke(); } text(t,x+82,121,21,sel?C.ink:C.cream,'center',FONT_T); });
   // dibujo del aparato
   const im=IMG[['ctrl_keys','ctrl_pad','ctrl_phone'][ctrlTab]]; g.fillStyle='#1F1B5Ccc'; rr(60,166,500,474,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(60,166,500,474,24); g.stroke();
-  if(ok(im)){ const mw=440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); if(ctrlTab===1){ for(const [k,fx,fy] of PAD_BTN) padSym(ix+fx*w,iy+fy*h,k); } }
-  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil o la tableta los botones salen en pantalla mientras juegas. En los menús, toca directamente lo que quieras. Juega en horizontal.'][ctrlTab];
+  if(ok(im)){ const mw=ctrlTab===2?476:440, mh=330, k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; const ix=310-w/2, iy=350-h/2+Math.sin(gt*1.6)*4; g.drawImage(im,ix,iy,w,h); if(ctrlTab===1){ for(const [k,fx,fy] of PAD_BTN) padSym(ix+fx*w,iy+fy*h,k); } }
+  const tip=['Con el teclado se juega con una mano en las flechas y otra en ESPACIO, R y X.','Enchufa cualquier mando y pulsa un botón: el juego lo reconoce solo. Vale el de Play, el de Xbox o uno genérico.','En el móvil, joystick a la izquierda y cuatro botones a la derecha: ✕ saltar, ○ fuego, □ rodar y △ giro. En los menús, toca lo que quieras. Juega en horizontal.'][ctrlTab];
   wrapText(tip,440,`700 16px ${FONT_B}`).forEach((l,i)=>text(l,310,560+i*22,16,C.cream,'center',FONT_B,700));
   // tabla de acciones
   const px=590, py=92, pw=630, rh=30; g.fillStyle='#1F1B5Ccc'; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.fill(); g.strokeStyle='#6a5a9a'; g.lineWidth=3; rr(px,py,pw,CTRL_ROWS.length*rh+24,24); g.stroke();
