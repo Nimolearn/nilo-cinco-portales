@@ -16,7 +16,7 @@
       color:#fff;font:800 calc(var(--b)*0.3) Nunito,sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}
   .tb.on{background:#fff6}
   /* cruceta a la izquierda, como las flechas del teclado: ▲ arriba en el centro y debajo ◀ ▼ ▶ */
-  #touch{--d:calc(var(--b)*0.88)} #tl,#tr,#tu,#td,#tp{width:var(--d);height:var(--d)}
+  #touch{--d:calc(var(--b)*1.04)} #tl,#tr,#tu,#td,#tp{width:var(--d);height:var(--d)}
   #tl{left:var(--m);bottom:var(--m)}#td{left:calc(var(--m) + var(--d) + var(--g));bottom:var(--m)}#tr{left:calc(var(--m) + 2*var(--d) + 2*var(--g));bottom:var(--m)}
   #tu{left:calc(var(--m) + var(--d) + var(--g));bottom:calc(var(--m) + var(--d) + var(--g))}
   #tp{left:calc(var(--m) + 2*var(--d) + 2*var(--g));bottom:calc(var(--m) + var(--d) + var(--g))}
@@ -29,6 +29,10 @@
   .tb.sm{width:var(--s,44px);height:var(--s,44px);font-size:calc(var(--s,44px)*0.42);border-width:2px;background:#1f1b5caa}
   .tb.sm.x:after{content:"";position:absolute;left:18%;right:18%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#E5484D;transform:rotate(45deg)}
   #touch.nav .tb:not(.nv){display:none !important} #touch.off .tb{display:none !important}
+  /* joystick (móvil, jugando): base y bola; con él no se ven las flechas */
+  #stick{position:absolute;display:none;border-radius:50%;background:#ffffff1c;border:3px solid #ffffff66;box-sizing:border-box;pointer-events:none}
+  #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#ffffff66;border:3px solid #ffffffcc;box-sizing:border-box}
+  #touch.joy #stick{display:block} #touch.joy #tl,#touch.joy #tr,#touch.joy #tu,#touch.joy #td{display:none !important}
   #rot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#120f33;color:#FFF6DE;font:800 22px "Baloo 2",Nunito,system-ui,sans-serif;text-align:center;padding:24px}
   #rot .ph{width:74px;height:124px;border:6px solid #FFF6DE;border-radius:16px;position:relative;animation:rotph 2.2s ease-in-out infinite}
   #rot .ph:after{content:"";position:absolute;left:50%;bottom:7px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#FFF6DE}
@@ -40,6 +44,7 @@
 <body>
 <div id="wrap"><canvas id="c" width="1280" height="720" aria-label="Juego Nilo y los Cinco Portales"></canvas></div>
 <div id="touch">
+  <div id="stick"><div id="knob"></div></div>
   <div class="tb nv" id="tl" data-k="left">◀</div><div class="tb nv" id="tr" data-k="right">▶</div><div class="tb nv" id="tu" data-k="up">▲</div>
   <div class="tb" id="tj" data-k="jump">⤒</div><div class="tb" id="tk" data-k="roll">⟳</div><div class="tb" id="ts" data-k="spin">🌀</div><div class="tb nv" id="td" data-k="down">▼</div>
   <div class="tb" id="tf" data-k="fire">🔥</div><div class="tb" id="tp" data-k="sprint" style="display:none">»</div><div class="tb nv" id="ta" data-k="act">OK</div><div class="tb sm" id="tz" data-k="pause">☰</div><div class="tb sm" id="tg" data-k="bag">🎒</div><div class="tb sm" id="tm" data-k="album">▤</div><div class="tb sm" id="tn" data-k="music">♪</div><div class="tb sm" id="tv" data-k="mute">🔊</div>
@@ -195,6 +200,8 @@ if(isTouch) document.getElementById('touch').style.display='block';
 setInterval(()=>{ const e=document.getElementById('tp'); if(e) e.style.display=(isTouch&&save.up&&save.up.run)?'':'none'; },800);
 /* Táctil: los botones solo salen mientras se juega; en menús y ventanas se toca la pantalla. La fila pequeña va en el hueco libre del marcador. */
 let TOUCH_UI=false;
+const STICK={id:null,x:0,y:0,hx:0,hy:0,R:70,dx:0,dy:0};   /* joystick táctil: dedo que lo lleva, centro de la base, radio y desvío de la bola */
+function stickDraw(){ const b=document.getElementById('stick'), k=document.getElementById('knob'); if(!b||!k) return; const R=STICK.R; b.style.width=b.style.height=(2*R)+'px'; b.style.left=(STICK.x-R)+'px'; b.style.top=(STICK.y-R)+'px'; k.style.transform='translate('+STICK.dx+'px,'+STICK.dy+'px)'; k.style.background=STICK.id===null?'#ffffff66':'#ffffffaa'; }
 function touchLayout(){ if(!isTouch) return; const T=document.getElementById('touch'); if(!T) return; const sc=(typeof scene!=='undefined')?scene:'';
   const mode=['play','ride','mina','mercado','sala'].includes(sc)?'':(sc==='puzzle'?'nav':'off'); T.className=mode; TOUCH_UI=(mode==='');
   const r=cv.getBoundingClientRect(), k=r.width/W, sz=Math.max(36,Math.min(56,48*k)), gap=Math.max(6,8*k), x0=r.left+Math.max(8,18*k), y0=r.top+92*k;   /* bajo los corazones, a la izquierda: ahí no tapan ni el marcador ni la rama de progreso */
@@ -205,12 +212,13 @@ function touchLayout(){ if(!isTouch) return; const T=document.getElementById('to
     put('tz',xl,y1,true); put('tg',xl,y1+(sz+gap),inGame); put('tm',xl,y1+2*(sz+gap),inGame);
     put('tn',xl,y1+3*(sz+gap),true); put('tv',xl,y1+4*(sz+gap),true); }
   else { ['tz','tg','tm','tn','tv'].forEach((id,i)=>put(id,x0+i*(sz+gap),y0,(id==='tz'||id==='tn'||id==='tv')||inGame)); }
-  /* acciones: con franja a la derecha van en columna DENTRO de la franja (saltar abajo), sin tapar el juego */
-  { const ids=['tj','tf','ts','tk','ta'], col=side && bar>=58, top=Math.max(8,r.top+8)+52, m=Math.max(8,innerHeight*0.026), g=6;
-    const s=col?Math.min(bar-12,(innerHeight-top-m-4*g)/5.18):0; let y=innerHeight-m;
-    ids.forEach((id,i)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style;
-      if(!col||s<34){ st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; return; }
-      const w=i?s:s*1.18; y-=w; st.width=st.height=w+'px'; st.left=(r.right+(bar-w)/2)+'px'; st.top=y+'px'; st.right=st.bottom='auto'; st.fontSize=(s*0.3)+'px'; y-=g; }); }
+  /* MANDO (Jero, 24/12): jugando, joystick a la izquierda y botones grandes en rombo a la derecha, como un mando: saltar abajo, fuego a la derecha, rodar a la izquierda y giro arriba. OK encima. */
+  T.classList.toggle('joy',mode==='');
+  if(mode===''){ const S=Math.max(58,Math.min(96,innerHeight*0.205)), d=S*0.74, m=Math.max(8,innerHeight*0.026), cx=innerWidth-m-S/2-d, cy=innerHeight-m-S/2-d;
+    const at=(id,x,y,w)=>{ const e=document.getElementById(id); if(!e) return; const st=e.style; st.width=st.height=w+'px'; st.left=(x-w/2)+'px'; st.top=(y-w/2)+'px'; st.right=st.bottom='auto'; st.fontSize=(w*0.34)+'px'; };
+    at('tj',cx,cy+d,S); at('tf',cx+d,cy,S); at('tk',cx-d,cy,S); at('ts',cx,cy-d,S); at('ta',cx+d*1.05,cy-d*1.78,S*0.72); at('tp',cx-d*1.05,cy-d*1.78,S*0.72);
+    STICK.R=S*0.98; STICK.hx=m+STICK.R+6; STICK.hy=innerHeight-m-STICK.R-6; if(STICK.id===null){ STICK.x=STICK.hx; STICK.y=STICK.hy; } stickDraw(); }
+  else { ['tj','tf','ts','tk','ta','tp'].forEach(id=>{ const e=document.getElementById(id); if(e){ const st=e.style; st.left=st.top=st.right=st.bottom=st.width=st.height=st.fontSize=''; } }); }
   const cn=document.getElementById('tn'), cs=document.getElementById('tv'); if(cn) cn.classList.toggle('x',!!Sfx.musicOff); if(cs) cs.classList.toggle('x',!!Sfx.muted); }
 setInterval(touchLayout,300);
 document.querySelectorAll('.tb').forEach(b=>{
@@ -226,14 +234,28 @@ const TB_HELD=new Set();   /* teclas que un dedo mantiene ahora mismo: releaseAl
 if(TB_TOUCH){ const TBS=[...document.querySelectorAll('.tb')], OWN=new Map();   /* OWN: qué botón lleva cada dedo (por su identificador) */
   /* Botón bajo un punto: el que lo contiene o, si cae en un hueco, el más cercano dentro de un margen generoso. Los pulgares se mueven al apretar con el otro: no se pierde la pulsación. */
   const pick=(x,y,slack)=>{ let best=null, bd=1e9; for(const b of TBS){ const r=b.getBoundingClientRect(); if(!r.width) continue; const cx=r.left+r.width/2, cy=r.top+r.height/2, d=Math.hypot(x-cx,y-cy)-r.width/2; if(d<bd){ bd=d; best=b; } } return bd<=slack?best:null; };
-  const sync=e=>{ const seen=new Set(); let onBtn=false;
-    for(const t of e.touches){ const id=t.identifier; seen.add(id); const had=OWN.get(id);
-      if(had===undefined){ const b=pick(t.clientX,t.clientY,14); OWN.set(id,b||null); }                 /* dedo nuevo: se queda con su botón (margen de 14 px alrededor) */
+  const JK=['left','right','up','down']; let joyWas=false;
+  const sync=e=>{ const seen=new Set(); let onBtn=false; const joy=document.getElementById('touch').classList.contains('joy'); let st=null;
+    if(!joy && STICK.id!==null) STICK.id=null;
+    for(const t of e.touches){ const id=t.identifier; seen.add(id);
+      if(joy && STICK.id===id){ st=t; onBtn=true; continue; }
+      const had=OWN.get(id);
+      if(had===undefined){ let b=pick(t.clientX,t.clientY,joy?4:22);
+        /* dedo nuevo en la zona izquierda de abajo (y no sobre un botón): coge el joystick, que se centra donde cae el pulgar si queda lejos de su sitio */
+        if(!b && joy && STICK.id===null && t.clientX<innerWidth*0.42 && t.clientY>innerHeight*0.30){ STICK.id=id; const R=STICK.R; if(Math.hypot(t.clientX-STICK.hx,t.clientY-STICK.hy)>R*0.75){ STICK.x=clamp(t.clientX,R+4,innerWidth*0.42); STICK.y=clamp(t.clientY,R+4,innerHeight-R-4); } else { STICK.x=STICK.hx; STICK.y=STICK.hy; } st=t; onBtn=true; OWN.set(id,null); continue; }
+        if(!b && joy) b=pick(t.clientX,t.clientY,26);
+        OWN.set(id,b||null); }
       else if(had){ const b=pick(t.clientX,t.clientY,0); if(b && b!==had) OWN.set(id,b); }              /* deslizar a otro botón lo cambia; salirse a un hueco NO lo suelta */
       if(OWN.get(id)) onBtn=true; }
     for(const id of [...OWN.keys()]) if(!seen.has(id)) OWN.delete(id);
+    if(STICK.id!==null && !st){ STICK.id=null; STICK.x=STICK.hx; STICK.y=STICK.hy; }
     const act=new Set([...OWN.values()].filter(Boolean)); TB_HELD.clear();
     for(const b of TBS){ const k=b.dataset.k; if(act.has(b)){ TB_HELD.add(k); if(!b._t){ b._t=true; if(!keys[k]) pressed[k]=true; b.classList.add('on'); Sfx.unlock(); } keys[k]=true; } else if(b._t){ b._t=false; keys[k]=false; b.classList.remove('on'); } }
+    /* joystick: izquierda y derecha con poco recorrido; arriba y abajo solo empujando claramente en vertical (para no entrar en puertas ni agacharse sin querer) */
+    if(st){ const R=STICK.R; let dx=st.clientX-STICK.x, dy=st.clientY-STICK.y; const mg=Math.hypot(dx,dy); if(mg>R){ dx*=R/mg; dy*=R/mg; } STICK.dx=dx; STICK.dy=dy; const on={left:false,right:false,up:false,down:false};
+      if(mg>R*0.2){ const ux=dx/Math.min(mg,R), uy=dy/Math.min(mg,R), nx=dx/mg, ny=dy/mg; if(nx<-0.42) on.left=true; if(nx>0.42) on.right=true; if(ny<-0.8 && mg>R*0.45) on.up=true; if(ny>0.8 && mg>R*0.45) on.down=true; }
+      for(const k of JK){ if(on[k]){ TB_HELD.add(k); if(!keys[k]) pressed[k]=true; keys[k]=true; } else if(!act.has(TBS.find(b=>b.dataset.k===k))) keys[k]=false; } joyWas=true; Sfx.unlock(); stickDraw(); }
+    else if(joyWas){ joyWas=false; STICK.dx=STICK.dy=0; for(const k of JK) if(!TB_HELD.has(k)) keys[k]=false; stickDraw(); }
     const tg=e.target; if(e.cancelable && (onBtn || (tg && tg.closest && tg.closest('.tb')))) e.preventDefault(); };
   for(const t of ['touchstart','touchmove','touchend','touchcancel']) document.addEventListener(t,sync,{passive:false,capture:true}); }
 // clics en el lienzo (menús y preguntas)
