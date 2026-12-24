@@ -632,11 +632,12 @@ function loseLife(){
   P.hearts=P.maxHearts; P.dead=false;
   /* en plena pelea con el guardián se reaparece a la entrada de su arena: la cámara está fija ahí y, con el punto de control lejos, Nilo quedaba fuera de la vista */
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead && L.boss.arenaL!==undefined && !(L.cp.x>=L.boss.arenaL-40 && L.cp.x<=L.boss.arenaR)) L.cp={x:L.boss.arenaL+130, y:(L.boss.gy||L.ground)-60};
-  P.reset(L.cp.x, L.cp.y); P.air=AIRMAX; P.cartOn=false; chaseRearm(L.cp.x);
+  P.reset(L.cp.x, L.cp.y); for(const c of (L.crates||[])) if(c.alive && P.x<c.x+c.w+6 && P.x+P.w>c.x-6 && P.y<c.y+c.h && P.y+P.h>c.y-80) P.x=c.x+c.w+10;   /* nunca dentro de una caja ni encerrado tras ella */
+  P.air=AIRMAX; P.cartOn=false; chaseRearm(L.cp.x);
   floatText(P.x+20,P.y-20,'¡Otra vez!',C.cream);
   if(L.chase && L.chase.active) restartChase();
   if(L.boss && L.boss.state!=='sleep' && !L.boss.dead){ // reinicia la fase actual
-    const b=L.boss; b.state='idle'; b.t=1.5; b.vine=null; b.seeds=[]; b.hp = b.armor?2:1; b.asked=false; b._bar=null; b._say=null; b._lowSaid=false; if(b.reset) b.reset(b); }
+    const b=L.boss; b.state='idle'; b.t=1.5; b.vine=null; b.seeds=[]; b.hp = b.armor?2:1; b._min=null; b._bar=null; b._say=null; b._lowSaid=false; if(b.reset) b.reset(b); }
   levelReset();
 }
 
@@ -993,7 +994,7 @@ function updateBoss(dt){
       P.vy=-760; b.hitT=0.6; b.hp--; Sfx.play('stomp'); addShake(12); burst(v.x,bulb.y,30,'#FF7BD5',320); floatText(v.x,bulb.y-30, b.armor? '¡Golpe!' : '¡Golpe de idea!', C.sun);
       if(b.hp<=0){ bossPhaseEnd(); return; } }
     if(b.t<=0){ b.vine=null; b.state='idle'; b.t=0.8/speed; } }
-  else if(b.state==='stun'){ if(b.t<=0){ b.phase++; const qid = b.phase===2?'q7':'q8'; openQuestion(qid,{type:'boss'}); } }
+  else if(b.state==='stun'){ if(b.t<=0){ b.phase++; b.hp=2; b.armor=true; b.state='idle'; b.t=1.2; const qid = b.phase===2?'q7':'q8'; openQuestion(qid,{type:'boss'}); } }
 }
 function bossPhaseEnd(){
   const b=L.boss; b.vine=null; b.seeds=[];
@@ -1541,7 +1542,7 @@ function drawBossSay(b){ const sy0=b._say; if(!sy0) return; sy0.life-=1/60; if(s
 // Tres preguntas seguras por guardián: una al empezar la pelea y otra al superar cada fase.
 function bossFirstQ(b,pre){ if(b.asked) return; const ids=[1,2,3,4,5,6].map(n=>pre+n).filter(id=>QMAP[id]); if(ids.length) openQuestion(ids[Math.floor(Math.random()*ids.length)],{type:'boss'}); }
 function bossLife(b){ if(b.dead) return 0; if(b.state==='stun') return Math.max(0,(3-b.phase)*3);   /* fase recién superada: la barra no vuelve a subir */
-  const cur = b.asked ? Math.max(0,b.hp) : Math.min(3,Math.max(0,b.hp)+1); const v=Math.max(0,(3-b.phase)*3 + cur); b._min=Math.min(b._min==null?9:b._min,v); return b._min; }
+  const cur = b.asked ? Math.max(0,b.hp) : 3;   /* antes de la pregunta de la fase, el tramo está entero */ const v=Math.max(0,(3-b.phase)*3 + cur); b._min=Math.min(b._min==null?9:b._min,v); return b._min; }
 const BOSS_FACE={bosque:[0.32,0.50,0.46],lago:[0.40,0.50,0.50],volcan:[0.50,0.33,0.52],cumbre:[0.50,0.30,0.64],gruta:[0.50,0.36,0.56],castillo:[0.50,0.50,0.66]};
 function bossBar(b,name,col,tip,face){ const life=bossLife(b), bw=372, bx=W/2-bw/2-8, by=120, bh=22;
   if(b._bar==null){ b._bar=life; b._lag=life; b._drop=0; }
