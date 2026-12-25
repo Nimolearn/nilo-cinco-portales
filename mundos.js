@@ -233,7 +233,7 @@ function hazardHit(z,cause){ hurtPlayer(z.x+z.w/2,cause); }
 function updateExtras(dt,pb,pc){
   P.gliding=false;
   if(P.onGround||P.swim) P.glideT=0;
-  { const cl=upLv('cape'), sup=cl>0, cap=[170,155,142,130][cl], maxT=[0.8,1.1,1.4,1.7][cl];   /* planeo con aguante: no sirve para saltarse tramos enteros */ if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && L.id!=='hub' && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.vx=clamp(P.vx,-270,270); P.gliding=true; P.capeSup=sup; P.glideMax=maxT; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
+  { const cl=upLv('cape'), sup=cl>0, cap=[170,155,142,130][cl], maxT=[0.8,1.1,1.4,1.7][cl];   /* planeo con aguante: no sirve para saltarse tramos enteros */ if(pw('glide') && !P.onGround && !P.swim && keys.jump && P.vy>=cap && !P.pound && (P.glideT||0)<maxT){ P.glideT=(P.glideT||0)+dt; P.vy=cap; P.vx=clamp(P.vx,-270,270); P.gliding=true; P.capeSup=sup; P.glideMax=maxT; if(P.glideT>=maxT) floatText(P.x+P.w/2,P.y-20,sup?'¡Fin del planeo!':'Planeo corto: la Supercapa de la forja dura más',C.cream); } }
   if(P.gliding && Math.random()<0.3) parts.push({x:P.x+P.w/2-P.face*18,y:P.y+14,vx:-P.face*40,vy:-30,life:0.35,max:0.35,color:'#8FD3FFcc',size:4,grav:0});
   if(!L.movers) return false;
   const pbx = P.crouch ? {x:P.x,y:P.y+26,w:P.w,h:P.h-26} : pb;
