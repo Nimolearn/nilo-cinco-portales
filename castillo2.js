@@ -118,7 +118,7 @@ function castillo2Draw(lv,G){ const gy=G-cam.y; if(lv.falls) c2DrawFalls(lv);
       lamp(ox+25.5,oy+13,12,'#FF5A4A',k.boom>0?Math.floor(gt*20)%2===0:(k.near&&k.lit)); lamp(ox+64,oy+13,12,'#7BE07B',k.near&&k.green&&!(k.boom>0));
       for(let i=0;i<k.n;i++){ const on=(k.near&&k.step>i)||(k.near&&k.step===i&&k.lit), cx=ox+46+(i-(k.n-1)/2)*11, cy=oy+58; g.fillStyle='#17181f'; g.beginPath(); g.arc(cx,cy,4.6,0,7); g.fill(); g.fillStyle=on?'#FF5A4A':'#4a4d5e'; g.beginPath(); g.arc(cx,cy,3.2,0,7); g.fill(); }
       g.globalAlpha=1;
-      if(k.near && !(k.boom>0)){ const pu=1+(k.green?Math.sin(gt*30)*0.12:0), ks=46*pu; g.fillStyle=k.green?'#7BE07B':'#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(bx+42-ks/2,by-68-ks/2,ks,ks,9); g.fill(); g.stroke(); text('W',bx+42,by-68,26,'#1F1B5C','center',FONT_T); if(k.green) outlined('¡AHORA!',bx+42,by-108,20,'#7BE07B','#17181f','center',5); } } }
+      if(k.near && !(k.boom>0)){ const pu=1+(k.green?Math.sin(gt*30)*0.12:0), ks=46*pu; g.fillStyle=k.green?'#7BE07B':'#FFF6DE'; g.strokeStyle='#1F1B5C'; g.lineWidth=4; rr(bx+42-ks/2,by-68-ks/2,ks,ks,9); g.fill(); g.stroke(); text(isTouch?'▲':'W',bx+42,by-68,26,'#1F1B5C','center',FONT_T); if(k.green) outlined('¡AHORA!',bx+42,by-108,20,'#7BE07B','#17181f','center',5); } } }
   // palanca: la barra gira dentro de su base de piedra
   { const lev=lv.lever, x=lev.x-cam.x; if(x>-100&&x<W+100){ const a=lev.on?0.8:-0.8; if(ok(IMG.c2_lever)){ g.save(); g.translate(x,gy-22); g.rotate(a); g.drawImage(IMG.c2_lever,-11.5,-86,23,92); g.restore(); } if(ok(IMG.c2_base)) g.drawImage(IMG.c2_base,x-36,gy-60,72,64); if(lev.near&&!lev.on) hint(x,gy-128,'Tecla E: tirar de la palanca'); } }
   // reja del final: sube hasta esconderse tras el capitel
